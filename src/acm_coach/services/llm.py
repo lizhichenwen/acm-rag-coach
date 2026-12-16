@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import re
+import threading
 from collections.abc import Iterator
 
 from acm_coach.config import get_settings
@@ -99,6 +100,63 @@ class LLMClient:
             continues += 1
             convo = _continue_messages(messages, gathered)
             is_continuing = True
+
+    def complete(self, messages: list[dict], *, temperature: float = 0.0,
+                 max_tokens: int | None = None,
+                 timeout: float | None = None) -> dict:
+        """非流式单次生成（离线评测 / 批处理用）。
+
+        返回 ``{content, finish_reason, usage, model}``。未配置 Key 时抛
+        RuntimeError，让调用方明确降级，避免把空字符串当成模型回答混进评测数据。
+        与生产链路的区别仅在于不流式、不自动续写。
+        """
+        if self._client is None:
+            raise RuntimeError("未配置 DEEPSEEK_API_KEY，无法调用大模型")
+        settings = self.settings
+        resp = self._client.chat.completions.create(
+            model=settings.deepseek_model,
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_tokens or settings.llm_max_tokens,
+            timeout=timeout or settings.llm_timeout,
+        )
+        choice = resp.choices[0]
+        usage = getattr(resp, "usage", None)
+        return {
+            "content": (choice.message.content or "").strip(),
+            "finish_reason": choice.finish_reason,
+            "model": getattr(resp, "model", settings.deepseek_model),
+            "usage": {
+                "prompt_tokens": getattr(usage, "prompt_tokens", 0) or 0,
+                "completion_tokens": getattr(usage, "completion_tokens", 0) or 0,
+                "total_tokens": getattr(usage, "total_tokens", 0) or 0,
+            } if usage else {},
+        }
+
+
+# ---------------- 进程级客户端单例 ----------------
+# 旧实现在每个 ChatService 里 new 一个 LLMClient：首次会重新 `import openai`
+# （约 0.7s）并新建 HTTP 客户端；问答/诊断每个请求都付一次，纯属浪费。
+# 服务进程内复用同一个客户端即可（OpenAI 客户端线程安全），配置变更需重启。
+_LLM_CLIENT: LLMClient | None = None
+_LLM_LOCK = threading.Lock()
+
+
+def get_llm_client() -> LLMClient:
+    """返回进程内共享的 LLMClient（懒加载 + 双检锁）。未配置 Key 时 available=False。"""
+    global _LLM_CLIENT
+    if _LLM_CLIENT is None:
+        with _LLM_LOCK:
+            if _LLM_CLIENT is None:
+                _LLM_CLIENT = LLMClient()
+    return _LLM_CLIENT
+
+
+def reset_llm_client() -> None:
+    """测试用：清空单例，让下一次 get_llm_client() 重新读取配置。"""
+    global _LLM_CLIENT
+    with _LLM_LOCK:
+        _LLM_CLIENT = None
 
 
 def _continue_messages(messages: list[dict], gathered: list[str]) -> list[dict]:

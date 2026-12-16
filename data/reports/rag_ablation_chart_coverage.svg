@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="340">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="410.0" y="26" text-anchor="middle" font-size="17" font-family="Microsoft YaHei, sans-serif" fill="#16233d">关键点覆盖率 / 幻觉率（题内 20 题）</text>
+<line x1="60" y1="48" x2="60" y2="270" stroke="#94a3b8"/>
+<line x1="60" y1="270" x2="800" y2="270" stroke="#94a3b8"/>
+<line x1="60" y1="270.0" x2="800" y2="270.0" stroke="#eef2f7"/>
+<text x="52" y="274.0" text-anchor="end" font-size="11" font-family="Microsoft YaHei, sans-serif" fill="#64748b">0%</text>
+<line x1="60" y1="214.5" x2="800" y2="214.5" stroke="#eef2f7"/>
+<text x="52" y="218.5" text-anchor="end" font-size="11" font-family="Microsoft YaHei, sans-serif" fill="#64748b">25%</text>
+<line x1="60" y1="159.0" x2="800" y2="159.0" stroke="#eef2f7"/>
+<text x="52" y="163.0" text-anchor="end" font-size="11" font-family="Microsoft YaHei, sans-serif" fill="#64748b">50%</text>
+<line x1="60" y1="103.5" x2="800" y2="103.5" stroke="#eef2f7"/>
+<text x="52" y="107.5" text-anchor="end" font-size="11" font-family="Microsoft YaHei, sans-serif" fill="#64748b">75%</text>
+<line x1="60" y1="48.0" x2="800" y2="48.0" stroke="#eef2f7"/>
+<text x="52" y="52.0" text-anchor="end" font-size="11" font-family="Microsoft YaHei, sans-serif" fill="#64748b">100%</text>
+<text x="245.0" y="292" text-anchor="middle" font-size="12" font-family="Microsoft YaHei, sans-serif" fill="#334155">关键点覆盖</text>
+<rect x="106.2" y="77.4" width="88.5" height="192.6" fill="#f59e0b" rx="3"/>
+<text x="150.5" y="73.4" text-anchor="middle" font-size="10" font-family="Microsoft YaHei, sans-serif" fill="#334155">87%</text>
+<rect x="198.8" y="115.7" width="88.5" height="154.3" fill="#3b82f6" rx="3"/>
+<text x="243.0" y="111.7" text-anchor="middle" font-size="10" font-family="Microsoft YaHei, sans-serif" fill="#334155">70%</text>
+<rect x="291.2" y="104.6" width="88.5" height="165.4" fill="#10b981" rx="3"/>
+<text x="335.5" y="100.6" text-anchor="middle" font-size="10" font-family="Microsoft YaHei, sans-serif" fill="#334155">74%</text>
+<text x="615.0" y="292" text-anchor="middle" font-size="12" font-family="Microsoft YaHei, sans-serif" fill="#334155">幻觉率</text>
+<rect x="476.2" y="258.9" width="88.5" height="11.1" fill="#f59e0b" rx="3"/>
+<text x="520.5" y="254.9" text-anchor="middle" font-size="10" font-family="Microsoft YaHei, sans-serif" fill="#334155">5%</text>
+<rect x="568.8" y="258.9" width="88.5" height="11.1" fill="#3b82f6" rx="3"/>
+<text x="613.0" y="254.9" text-anchor="middle" font-size="10" font-family="Microsoft YaHei, sans-serif" fill="#334155">5%</text>
+<rect x="661.2" y="270.0" width="88.5" height="0.0" fill="#10b981" rx="3"/>
+<text x="705.5" y="266.0" text-anchor="middle" font-size="10" font-family="Microsoft YaHei, sans-serif" fill="#334155">0%</text>
+<rect x="60" y="312" width="12" height="12" fill="#f59e0b" rx="2"/>
+<text x="77" y="323" font-size="12" font-family="Microsoft YaHei, sans-serif" fill="#334155">A 原生</text>
+<rect x="170" y="312" width="12" height="12" fill="#3b82f6" rx="2"/>
+<text x="187" y="323" font-size="12" font-family="Microsoft YaHei, sans-serif" fill="#334155">B 仅提示词</text>
+<rect x="280" y="312" width="12" height="12" fill="#10b981" rx="2"/>
+<text x="297" y="323" font-size="12" font-family="Microsoft YaHei, sans-serif" fill="#334155">C 完整RAG</text>
+</svg>

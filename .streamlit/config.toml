@@ -1,0 +1,11 @@
+# Streamlit 运行配置（答辩演示用）
+# 目的：减少首屏等待与空转 CPU。
+[server]
+# 不打印"欢迎/邮箱"引导，直接起服务
+headless = true
+# 关闭文件监视：演示时不需要热重载，也避免启动阶段扫描目录
+fileWatcherType = "none"
+
+[browser]
+# 关闭匿名使用统计上报，首屏少一次外网请求
+gatherUsageStats = false

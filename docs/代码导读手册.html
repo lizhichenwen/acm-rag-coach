@@ -1,0 +1,4881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACM 智能陪练系统 v4 · 代码导读手册</title>
+<style>
+  :root {
+    --bg: #f7f8fb;
+    --panel: #ffffff;
+    --ink: #1b2436;
+    --ink-2: #4a5568;
+    --ink-3: #7b8798;
+    --line: #e4e9f2;
+    --brand: #1e3a8a;
+    --brand-2: #2563eb;
+    --soft: #eef3ff;
+    --code-bg: #f5f7fa;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    font-size: 15.5px; line-height: 1.85;
+  }
+  .layout { display: flex; align-items: flex-start; max-width: 1560px; margin: 0 auto; }
+  aside {
+    position: sticky; top: 0; width: 292px; flex: 0 0 292px;
+    height: 100vh; overflow-y: auto; padding: 22px 16px 60px 22px;
+    background: var(--panel); border-right: 1px solid var(--line);
+  }
+  aside .brand { font-weight: 700; color: var(--brand); font-size: 16px; line-height: 1.4; }
+  aside .sub { font-size: 12px; color: var(--ink-3); margin: 4px 0 16px; }
+  aside .hint { font-size: 12px; color: var(--ink-3); background: var(--soft); border-radius: 8px; padding: 8px 10px; margin-bottom: 14px; }
+  nav ul { list-style: none; margin: 0; padding: 0; }
+  nav li.l2 > a { display: block; padding: 6px 8px; border-radius: 6px; color: var(--ink); font-weight: 600; font-size: 13.5px; }
+  nav li.l3 > a { display: block; padding: 3px 8px 3px 20px; border-radius: 6px; color: var(--ink-2); font-size: 12.8px; }
+  nav a { text-decoration: none; }
+  nav a:hover { background: var(--soft); color: var(--brand-2); }
+  nav li.l3 { border-left: 2px solid transparent; margin-left: 10px; }
+  main { flex: 1 1 auto; min-width: 0; padding: 34px 56px 120px; background: var(--bg); }
+  article { max-width: 900px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 40px 48px 56px; box-shadow: 0 6px 24px rgba(23,43,77,.05); }
+  h1 { font-size: 27px; line-height: 1.4; margin: 0 0 6px; color: #12203c; }
+  h2 { font-size: 21px; margin: 46px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: #12203c; }
+  h3 { font-size: 17px; margin: 32px 0 10px; color: #1b2c4f; }
+  p { margin: 10px 0; }
+  strong { color: #0f1d38; }
+  a { color: var(--brand-2); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 34px 0; }
+  blockquote { margin: 16px 0; padding: 10px 16px; background: #f8fafc; border-left: 3px solid var(--brand-2); color: var(--ink-2); border-radius: 0 8px 8px 0; }
+  blockquote p { margin: 4px 0; }
+  ul, ol { padding-left: 24px; }
+  li { margin: 5px 0; }
+  code { background: var(--code-bg); border: 1px solid #e8edf5; border-radius: 5px; padding: 1px 5px; font-size: 13.2px; font-family: "JetBrains Mono", Consolas, "Courier New", monospace; color: #b03a4a; }
+  pre { background: #fbfcfe; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; line-height: 1.62; }
+  pre code { background: none; border: 0; padding: 0; color: #26324a; font-size: 12.9px; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 13.6px; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; }
+  th { background: #f2f6fd; font-weight: 600; color: #16233d; white-space: nowrap; }
+  tr:nth-child(even) td { background: #fcfdff; }
+  .topbar { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
+  .topbar .tag { font-size: 12px; color: #fff; background: var(--brand-2); border-radius: 999px; padding: 3px 12px; }
+  .topbar .meta { font-size: 12.5px; color: var(--ink-3); }
+  @media (max-width: 1100px) {
+    aside { display: none; }
+    main { padding: 18px 14px 80px; }
+    article { padding: 24px 18px 40px; }
+  }
+  @media print {
+    aside, .topbar { display: none; }
+    body { background: #fff; }
+    main { padding: 0; }
+    article { border: 0; box-shadow: none; max-width: none; padding: 0; }
+    h2 { page-break-after: avoid; }
+    pre, table { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">ACM 智能陪练系统 v4</div>
+    <div class="sub">代码导读手册 · 与 v4.0.0 对齐</div>
+    <div class="hint">答辩赶时间：读 §1 → §4.1 → §7</div>
+    <nav><ul>
+<li class="l2"><a href="#0-这份文档怎么用">0. 这份文档怎么用</a></li>
+<li class="l2"><a href="#1-先建立全局图景">1. 先建立全局图景</a></li>
+<li class="l3"><a href="#1-1-这系统到底在干什么">1.1 这系统到底在干什么</a></li>
+<li class="l3"><a href="#1-2-必读-一次提问-代码到底怎么跑的">1.2 【必读】一次提问，代码到底怎么跑的</a></li>
+<li class="l3"><a href="#1-3-三层视角看同一个系统">1.3 三层视角看同一个系统</a></li>
+<li class="l3"><a href="#1-4-必读-目录结构与分层">1.4 【必读】目录结构与分层</a></li>
+<li class="l3"><a href="#1-5-技术栈-每个库是干嘛的">1.5 技术栈：每个库是干嘛的</a></li>
+<li class="l2"><a href="#2-python-语法补丁-看懂这份代码所需的-10-个点">2. Python 语法补丁：看懂这份代码所需的 10 个点</a></li>
+<li class="l3"><a href="#2-1-类型注解-x-int-str-none-list-dict">2.1 类型注解：x: int、str | None、list[dict]</a></li>
+<li class="l3"><a href="#2-2-dataclass-自动生成初始化方法">2.2 @dataclass：自动生成初始化方法</a></li>
+<li class="l3"><a href="#2-3-装饰器-property-classmethod-staticmethod">2.3 装饰器：@property、@classmethod、@staticmethod</a></li>
+<li class="l3"><a href="#2-4-with-与-contextmanager-自动收尾">2.4 with 与 @contextmanager：自动收尾</a></li>
+<li class="l3"><a href="#2-5-必读-生成器-yield-流式输出的根基">2.5 【必读】生成器 yield：流式输出的根基</a></li>
+<li class="l3"><a href="#2-6-必读-pydantic-入参校验与配置">2.6 【必读】Pydantic：入参校验与配置</a></li>
+<li class="l3"><a href="#2-7-sqlalchemy-的-mapped-与-mapped_column">2.7 SQLAlchemy 的 Mapped[...] 与 mapped_column</a></li>
+<li class="l3"><a href="#2-8-异常-raise-try-自定义异常">2.8 异常：raise / try / 自定义异常</a></li>
+<li class="l3"><a href="#2-9-模块级全局变量与单例">2.9 模块级全局变量与单例</a></li>
+<li class="l3"><a href="#2-10-线程锁与事件-lock-event">2.10 线程锁与事件：Lock / Event</a></li>
+<li class="l3"><a href="#2-11-附-其他会看到但不用深究的">2.11 附：其他会看到但不用深究的</a></li>
+<li class="l2"><a href="#3-逐模块精读">3. 逐模块精读</a></li>
+<li class="l3"><a href="#3-1-config-py-全局配置-207-行">3.1 config.py — 全局配置（207 行）</a></li>
+<li class="l3"><a href="#3-2-core-基础设施-4-个文件-约-440-行">3.2 core/ — 基础设施（4 个文件，约 440 行）</a></li>
+<li class="l3"><a href="#3-3-db-数据层-3-个文件-约-860-行">3.3 db/ — 数据层（3 个文件，约 860 行）</a></li>
+<li class="l3"><a href="#3-4-rag-检索层-8-个文件-约-1-300-行">3.4 rag/ — 检索层（8 个文件，约 1,300 行）</a></li>
+<li class="l3"><a href="#3-5-services-编排层-5-个文件-约-850-行">3.5 services/ — 编排层（5 个文件，约 850 行）</a></li>
+<li class="l3"><a href="#3-6-diagnosis-代码诊断-3-个文件-约-540-行">3.6 diagnosis/ — 代码诊断（3 个文件，约 540 行）</a></li>
+<li class="l3"><a href="#3-7-crawler-语料抓取-4-个文件-约-550-行">3.7 crawler/ — 语料抓取（4 个文件，约 550 行）</a></li>
+<li class="l3"><a href="#3-8-evaluation-评测-4-个文件-约-520-行">3.8 evaluation/ — 评测（4 个文件，约 520 行）</a></li>
+<li class="l3"><a href="#3-9-api-接口层-app-deps-schemas-7-个路由-约-1-200-行">3.9 api/ — 接口层（app + deps + schemas + 7 个路由，约 1,200 行）</a></li>
+<li class="l3"><a href="#3-10-cli-py-239-行-命令行入口">3.10 cli.py（239 行）— 命令行入口</a></li>
+<li class="l3"><a href="#3-11-frontend-app-py-1-463-行-streamlit-前端">3.11 frontend/app.py（1,463 行）— Streamlit 前端</a></li>
+<li class="l3"><a href="#3-12-scripts-与-tests-16-个文件-约-1-400-行">3.12 scripts/ 与 tests/（16 个文件，约 1,400 行）</a></li>
+<li class="l2"><a href="#4-五条主线串讲">4. 五条主线串讲</a></li>
+<li class="l3"><a href="#4-1-必读-一条消息的完整旅程-含时间与异常">4.1 【必读】一条消息的完整旅程（含时间与异常）</a></li>
+<li class="l3"><a href="#4-2-必读-检索四段式-为什么这么设计-以及实测结果">4.2 【必读】检索四段式：为什么这么设计，以及实测结果</a></li>
+<li class="l3"><a href="#4-3-必读-三档门控-怎么判定-阈值怎么来的">4.3 【必读】三档门控：怎么判定，阈值怎么来的</a></li>
+<li class="l3"><a href="#4-4-诊断三组对比-为什么必须分三组">4.4 诊断三组对比：为什么必须分三组</a></li>
+<li class="l3"><a href="#4-5-五条降级链-系统-任何零件坏了都还能转">4.5 五条降级链：系统&quot;任何零件坏了都还能转&quot;</a></li>
+<li class="l2"><a href="#5-公式速查-论文与答辩用">5. 公式速查（论文与答辩用）</a></li>
+<li class="l3"><a href="#5-1-bm25">5.1 BM25</a></li>
+<li class="l3"><a href="#5-2-bm25-归一化-本项目自定义">5.2 BM25 归一化（本项目自定义）</a></li>
+<li class="l3"><a href="#5-3-余弦相似度">5.3 余弦相似度</a></li>
+<li class="l3"><a href="#5-4-rrf-倒数排名融合">5.4 RRF（倒数排名融合）</a></li>
+<li class="l3"><a href="#5-5-精讲加权">5.5 精讲加权</a></li>
+<li class="l3"><a href="#5-6-sigmoid-重排分归一化">5.6 sigmoid（重排分归一化）</a></li>
+<li class="l3"><a href="#5-7-ndcg-k">5.7 NDCG@k</a></li>
+<li class="l3"><a href="#5-8-mrr-k">5.8 MRR@k</a></li>
+<li class="l3"><a href="#5-9-jaccard-自动标注相关性用">5.9 Jaccard（自动标注相关性用）</a></li>
+<li class="l3"><a href="#5-10-掌握度更新">5.10 掌握度更新</a></li>
+<li class="l3"><a href="#5-11-复杂度估算-诊断用">5.11 复杂度估算（诊断用）</a></li>
+<li class="l2"><a href="#6-数据库表速查">6. 数据库表速查</a></li>
+<li class="l2"><a href="#7-答辩高频-30-问-附答案要点">7. 答辩高频 30 问（附答案要点）</a></li>
+<li class="l3"><a href="#a-选题与动机">A. 选题与动机</a></li>
+<li class="l3"><a href="#b-架构与分层">B. 架构与分层</a></li>
+<li class="l3"><a href="#c-检索算法-重点区">C. 检索算法（重点区）</a></li>
+<li class="l3"><a href="#d-提示词与防幻觉">D. 提示词与防幻觉</a></li>
+<li class="l3"><a href="#e-诊断">E. 诊断</a></li>
+<li class="l3"><a href="#f-安全与合规">F. 安全与合规</a></li>
+<li class="l3"><a href="#g-工程与局限">G. 工程与局限</a></li>
+<li class="l2"><a href="#8-必读-已知限制与真实性红线">8. 【必读】已知限制与真实性红线</a></li>
+<li class="l3"><a href="#8-1-必须主动说明的七条限制">8.1 必须主动说明的七条限制</a></li>
+<li class="l3"><a href="#8-2-五条绝对不能说的话">8.2 五条绝对不能说的话</a></li>
+<li class="l3"><a href="#8-3-怎么把-不足-答成加分项">8.3 怎么把&quot;不足&quot;答成加分项</a></li>
+<li class="l2"><a href="#9-自己跑一遍-验证清单">9. 自己跑一遍：验证清单</a></li>
+<li class="l2"><a href="#附录-a-术语表-老师问到时能一句话解释">附录 A：术语表（老师问到时能一句话解释）</a></li>
+<li class="l2"><a href="#附录-b-文件总表-按行数排序-方便你定位">附录 B：文件总表（按行数排序，方便你定位）</a></li>
+<li class="l2"><a href="#附录-c-读不懂时-这样问-ai">附录 C：读不懂时，这样问 AI</a></li>
+<li class="l2"><a href="#最后-三句话总结这个系统">最后：三句话总结这个系统</a></li>
+    </ul></nav>
+  </aside>
+  <main>
+    <div class="topbar">
+      <span class="tag">代码导读</span>
+      <span class="meta">建议先在编辑器打开对应源码，边读边对照</span>
+    </div>
+    <article>
+<h1>ACM 智能陪练系统 v4 · 代码导读手册</h1>
+<blockquote>
+<p>面向对象：要读这份毕设代码、准备答辩的本人。
+写作前提：Python 只学到&quot;能看懂循环和函数&quot;的程度，其余靠 AI 生成。
+目标：读完之后，你能指着任意一个文件说出「它负责什么、关键函数在干什么、为什么这么写」。</p>
+</blockquote>
+<hr />
+<h2 id="0-这份文档怎么用">0. 这份文档怎么用</h2>
+<p>别从头读到尾。按你的目的选一条路线：</p>
+<table>
+<thead>
+<tr>
+<th>你的处境</th>
+<th>读哪几节</th>
+<th>大概花多久</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>明天就要答辩，只想知道系统在干嘛</td>
+<td>§1 → §4.1 → §7</td>
+<td>40 分钟</td>
+</tr>
+<tr>
+<td>老师要逐行问代码</td>
+<td>§1 → §2 → §3（按模块挑） → §7</td>
+<td>3~4 小时，分几次</td>
+</tr>
+<tr>
+<td>要改代码 / 加功能</td>
+<td>§2 → §3 相关模块 → §4 → §6</td>
+<td>边改边查</td>
+</tr>
+<tr>
+<td>想复现实验数据</td>
+<td>§4.2~4.4 → §5 → §8</td>
+<td>1 小时</td>
+</tr>
+</tbody>
+</table>
+<p>文档里的标记：</p>
+<ul>
+<li><strong>【必读】</strong> 答辩大概率会问，或者读不懂就串不起来。</li>
+<li><strong>【会问】</strong> 我已经预判了老师会怎么问，答案在 §7。</li>
+<li><strong>【坑】</strong> AI 写的代码里最容易被打穿的地方，提前知道比被问住好。</li>
+</ul>
+<p>一句话交代这份代码的来历：它是 v3（Streamlit 单体 + 77 条题库）重写成的 v4（四层架构 + 8,558 条语料）。所以你会看到很多注释在解释&quot;为什么不用 v3 的写法&quot;——那些注释不是废话，是答辩素材。</p>
+<hr />
+<h2 id="1-先建立全局图景">1. 先建立全局图景</h2>
+<h3 id="1-1-这系统到底在干什么">1.1 这系统到底在干什么</h3>
+<p>一句话：<strong>学生问 ACM 算法题，系统先去题库里找资料，再让大模型&quot;照着资料&quot;用引导的方式回答，找不到就说找不到。</strong></p>
+<p>它要解决的是通用大模型的两个坏毛病：</p>
+<pre><code>学生：01 背包内层循环为什么必须倒序？
+通用大模型 A：这是完整代码，拿去提交。      ← 学会抄
+通用大模型 B：（编一个不存在的题解）        ← 学会错
+本系统：先检索题库 → 命中「01背包」精讲 → 只依据这条讲思路 + 反问你一句
+        检索不到 → 直接说「题库未收录」，不硬答
+</code></pre>
+<p>所以整个系统的技术重心不在&quot;怎么调大模型&quot;，而在<strong>检索</strong>：怎么从 8,558 条语料里把对的那条捞出来，以及<strong>怎么在捞不到的时候承认捞不到</strong>。</p>
+<h3 id="1-2-必读-一次提问-代码到底怎么跑的">1.2 【必读】一次提问，代码到底怎么跑的</h3>
+<p>这是全篇最重要的一张图。答辩时老师问&quot;你说说你这系统怎么工作的&quot;，你背这一段就够。</p>
+<pre><code>① 你在 Streamlit 输入框敲一句问题
+      frontend/app.py :: render_chat()          ← 页面函数
+      frontend/app.py :: stream_chat()          ← 发 SSE 请求
+                │
+                │  POST /api/v1/sessions/{id}/messages  {&quot;prompt&quot;: &quot;...&quot;, &quot;stream&quot;: true}
+                ▼
+② FastAPI 路由接住
+      api/routers/chat.py :: send_message()
+      ├─ deps.py :: get_current_user()          验 JWT，取出当前用户
+      ├─ audit(...)                             写一条审计日志 chat.ask
+      └─ 返回 StreamingResponse(event_stream())
+                │
+                ▼
+③ 编排层开始干活（这层不含 SQL、不含 HTTP）
+      services/chat_service.py :: ChatService.stream()
+      ├─ intent.classify_intent()               规则判断：这是问候？要代码？问算法？
+      ├─ chat.recent_messages()                 取最近 3 轮历史
+      ├─ chat.last_matched_titles()             取上一轮命中的题名（追问时的&quot;锚点&quot;）
+      ├─ rag/query.py :: build_query()           把口语问题改造成检索查询
+      │     ├─ split_code()                     把粘贴的代码剥出去（代码会污染检索）
+      │     ├─ extract_code_signals()           从代码里认出&quot;这是 DP / 这是并查集&quot;
+      │     ├─ topic_anchor()                   追问时补上&quot;01 背包&quot;这个主语
+      │     └─ expand_query()                   TLE → &quot;超时 时间复杂度 优化&quot;
+      └─ _maybe_rewrite()                       可选：让大模型改写一次查询
+                │
+                ▼
+④ 检索（系统的核心，四个阶段）
+      rag/index.py :: HybridRetriever.search()
+      ├─ 阶段一 召回：BM25 词法 top-24  +  向量语义 top-24
+      ├─ 阶段二 融合：加权 RRF 把两路排名合成一个分
+      ├─ 阶段三 重排：cross-encoder 对头部 24 条精排
+      └─ 阶段四 截断：三档相关性判定 strong / weak / none
+                      → none 就返回空，让上层老实说&quot;没找到&quot;
+                │
+                ▼
+⑤ 打包 + 拼提示词
+      rag/packer.py :: pack()                   去重 + 按字符预算装入
+      services/chat_service.py :: build_messages()
+      ├─ SYSTEM_PROMPT                          教练人设 + 六条教学原则 + 代码分析例外
+      ├─ 历史消息（代码感知截断）
+      ├─ INTENT_GUIDANCE[意图]                   不同意图不同策略
+      └─ 【参考资料】[1] xxx / 【学生本次问题】xxx
+                │
+                ▼
+⑥ 生成
+      services/llm.py :: LLMClient.stream()     调 DeepSeek，逐 token 吐
+      （没有 API Key 时 → extractive_answer()   降级成&quot;只摘录不推理&quot;）
+                │
+                │  SSE 事件流：meta → token × N → done
+                ▼
+⑦ 落库 + 埋点
+      写 messages 表（含来源、耗时、trace）
+      写 retrieval_logs 表（查询只存指纹，不存原文）
+      打点 metrics（chat_requests_total 等）
+                │
+                ▼
+⑧ 前端边收边显示，收完再一次性渲染 Markdown
+</code></pre>
+<p><strong>能背下这条链路，你就掌握了 70% 的答辩主动权。</strong> 后面每个模块都是在给这条链路的某一段做展开。</p>
+<h3 id="1-3-三层视角看同一个系统">1.3 三层视角看同一个系统</h3>
+<p>老师可能从三个不同角度切入，你先分清他在问哪层：</p>
+<table>
+<thead>
+<tr>
+<th>视角</th>
+<th>关心什么</th>
+<th>对应文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用户视角</td>
+<td>我能点哪些页面、每个页面干嘛</td>
+<td><code>frontend/app.py</code></td>
+</tr>
+<tr>
+<td>接口视角</td>
+<td>有哪些 API、入参出参、权限</td>
+<td><code>api/routers/*.py</code>、<code>api/schemas.py</code></td>
+</tr>
+<tr>
+<td>算法视角</td>
+<td>检索怎么排、诊断怎么判、指标怎么算</td>
+<td><code>rag/*</code>、<code>diagnosis/*</code>、<code>evaluation/*</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="1-4-必读-目录结构与分层">1.4 【必读】目录结构与分层</h3>
+<pre><code>acm_rag_v4/
+├─ src/acm_coach/                 ← 后端全部代码（约 6,700 行）
+│  ├─ config.py                   ① 配置：所有开关、阈值、路径都在这
+│  ├─ core/                       ② 基础设施：日志 / 安全 / 异常 / 指标
+│  ├─ db/                         ③ 数据层：表结构 / 连接 / 查询封装
+│  ├─ rag/                        ④ 检索层：分词 / BM25 / 向量 / 重排 / 查询构造 / 打包
+│  ├─ services/                   ⑤ 编排层：把检索+大模型+数据库串起来
+│  ├─ diagnosis/                  ⑥ 诊断：静态特征 / 标签体系 / 判定引擎
+│  ├─ crawler/                    ⑦ 语料：抓 Codeforces / AtCoder 元数据
+│  ├─ evaluation/                 ⑧ 评测：指标 / 消融 / 阈值标定
+│  ├─ api/                        ⑨ 接口层：FastAPI 应用、路由、出入参
+│  └─ cli.py                      ⑩ 命令行：init-db / ingest / index / eval / serve
+├─ frontend/app.py                ⑪ Streamlit 前端，9 个页面（1,463 行，单文件最大）
+├─ scripts/                       ⑫ 一次性运维脚本（冒烟、报告、清理）
+├─ tests/                         ⑬ 9 个测试文件，锁住关键行为不被改坏
+└─ data/                          ⑭ 语料 / 索引 / 数据库 / 报告（运行产物，不是代码）
+</code></pre>
+<p><strong>分层规则（这是 v4 相对 v3 最大的改动，一定要能讲）：</strong></p>
+<pre><code>前端  →  API 路由  →  服务层  →  ├─ 检索层
+                                 └─ 仓储层  →  数据库
+</code></pre>
+<ul>
+<li>上层可以调下层，下层<strong>绝不能</strong>反向调上层。</li>
+<li>路由里不写 SQL（SQL 全在 <code>db/repositories.py</code>）；服务层里不写 HTTP（不 import fastapi）。</li>
+<li>好处：换向量库、换模型、换前端，都不用动别的层。答辩问&quot;为什么要分这么多层&quot;，答案是这句。</li>
+</ul>
+<p>判断有没有违规的土办法：打开任意文件看 import。如果 <code>rag/</code> 里出现 <code>from fastapi</code>，就是分层破了。</p>
+<h3 id="1-5-技术栈-每个库是干嘛的">1.5 技术栈：每个库是干嘛的</h3>
+<p>老师问&quot;你用了什么技术&quot;，别背名字，要说&quot;为了解决什么问题&quot;。</p>
+<table>
+<thead>
+<tr>
+<th>库</th>
+<th>干什么</th>
+<th>在本项目里替代了什么</th>
+<th>为什么选它</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FastAPI</td>
+<td>写 HTTP 接口</td>
+<td>Flask / Django</td>
+<td>自动生成 <code>/docs</code> 交互文档，答辩现场可点；原生支持流式响应</td>
+</tr>
+<tr>
+<td>uvicorn</td>
+<td>跑 FastAPI 的服务器</td>
+<td>gunicorn</td>
+<td>轻量，一条命令启动</td>
+</tr>
+<tr>
+<td>Pydantic v2</td>
+<td>校验入参、定义配置</td>
+<td>手写 if 判断</td>
+<td>类型不对直接 422，不用自己写校验</td>
+</tr>
+<tr>
+<td>pydantic-settings</td>
+<td>从 <code>.env</code> 读配置</td>
+<td><code>os.getenv</code> 到处飞</td>
+<td>配置集中一处，还能做类型转换</td>
+</tr>
+<tr>
+<td>SQLAlchemy 2.0</td>
+<td>操作数据库的 ORM</td>
+<td>手写 SQL 字符串</td>
+<td>用 Python 对象操作表，防注入，换数据库不用改代码</td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td>实际存的数据库</td>
+<td>MySQL / PostgreSQL</td>
+<td>单文件、零部署，毕设规模足够</td>
+</tr>
+<tr>
+<td>ChromaDB</td>
+<td>向量数据库</td>
+<td>FAISS / Milvus</td>
+<td>嵌入式，不用单独起服务</td>
+</tr>
+<tr>
+<td>sentence-transformers</td>
+<td>加载向量模型和重排模型</td>
+<td>—</td>
+<td>bge 系列的标准加载方式</td>
+</tr>
+<tr>
+<td>jieba</td>
+<td>中文分词</td>
+<td>—</td>
+<td>能正确切出&quot;并查集&quot;&quot;树状数组&quot;</td>
+</tr>
+<tr>
+<td>openai</td>
+<td>调 DeepSeek 的 SDK</td>
+<td>requests 手搓</td>
+<td>DeepSeek 兼容 OpenAI 接口，直接复用</td>
+</tr>
+<tr>
+<td>httpx</td>
+<td>发 HTTP（爬虫 + 前端调后端）</td>
+<td>requests</td>
+<td>支持流式读取（SSE 必须）</td>
+</tr>
+<tr>
+<td>PyJWT</td>
+<td>签发/校验登录令牌</td>
+<td>session</td>
+<td>无状态，服务重启不掉登录</td>
+</tr>
+<tr>
+<td>Streamlit</td>
+<td>前端页面</td>
+<td>Vue / React</td>
+<td>纯 Python 写页面，不用学前端</td>
+</tr>
+<tr>
+<td>pytest</td>
+<td>跑测试</td>
+<td>unittest</td>
+<td>写法简单，断言直观</td>
+</tr>
+</tbody>
+</table>
+<p><strong>【坑】</strong> 别把&quot;我用了 ChromaDB&quot;当成亮点说。老师更想听的是&quot;为什么向量检索单独用效果很差（Hit@1 只有 0.240），所以我做了混合检索&quot;。见 §4.2。</p>
+<hr />
+<h2 id="2-python-语法补丁-看懂这份代码所需的-10-个点">2. Python 语法补丁：看懂这份代码所需的 10 个点</h2>
+<p>这一节只讲&quot;这份代码里真的出现了、而且你不熟就会卡住&quot;的语法。每条都给你：长什么样 → 什么意思 → 在本项目哪儿。</p>
+<h3 id="2-1-类型注解-x-int-str-none-list-dict">2.1 类型注解：<code>x: int</code>、<code>str | None</code>、<code>list[dict]</code></h3>
+<pre><code class="language-python">def search(self, query: str, top_k: int = 6) -&gt; list[tuple[str, float]]:
+</code></pre>
+<p>冒号后面是<strong>参数类型</strong>，箭头后面是<strong>返回值类型</strong>。Python 运行时<strong>不检查</strong>这些标注，它们的作用是：给人和 IDE 看、能提前发现错误。</p>
+<p><code>str | None</code> 读作&quot;字符串或者空&quot;（Python 3.10+ 写法，等价于旧版的 <code>Optional[str]</code>）。
+<code>list[dict]</code> 是&quot;由字典组成的列表&quot;。
+<code>dict[str, float]</code> 是&quot;键是字符串、值是浮点数的字典&quot;。</p>
+<p><strong>【坑】</strong> 你会在几乎所有文件第一行看到：</p>
+<pre><code class="language-python">from __future__ import annotations
+</code></pre>
+<p>这句话让 Python <strong>把类型注解当成字符串暂存，不立即求值</strong>。好处是可以在类型里写还没定义的类名（比如 <code>User</code> 在 <code>ChatSession</code> 之前引用），也让启动快一点。<strong>它不影响任何逻辑，别被它吓到。</strong></p>
+<h3 id="2-2-dataclass-自动生成初始化方法">2.2 <code>@dataclass</code>：自动生成初始化方法</h3>
+<pre><code class="language-python">@dataclass
+class Document:
+    id: str
+    title: str
+    content: str
+    difficulty: str = &quot;中等&quot;
+</code></pre>
+<p>等价于你手写：</p>
+<pre><code class="language-python">class Document:
+    def __init__(self, id, title, content, difficulty=&quot;中等&quot;):
+        self.id = id
+        self.title = title
+        ...
+</code></pre>
+<p><code>@dataclass</code> 装饰器自动帮你生成 <code>__init__</code>、<code>__repr__</code>（打印好看）、<code>__eq__</code>（能比较相等）。</p>
+<p>本项目用在：<code>rag/index.py</code> 的 <code>Document</code>（一篇文档）、<code>Hit</code>（一条检索结果）、<code>RetrievalResult</code>（一次检索的完整结果）。<code>crawler/sources.py</code> 的 <code>RawProblem</code>（一条抓来的题目）。</p>
+<p><code>field(default_factory=list)</code> 的意思是&quot;默认值是个新列表&quot;——不能直接写 <code>= []</code>，否则所有实例会共享同一个列表（Python 经典坑，AI 这里写对了）。</p>
+<p><code>Document</code> 里的 <code>__post_init__</code> 是 dataclass 的钩子：初始化完自动执行，这里用来给 <code>problem_id</code> 兜默认值。</p>
+<h3 id="2-3-装饰器-property-classmethod-staticmethod">2.3 装饰器：<code>@property</code>、<code>@classmethod</code>、<code>@staticmethod</code></h3>
+<p>装饰器就是&quot;给函数套一层壳，改变它的行为&quot;。本项目出现四种：</p>
+<pre><code class="language-python"># ① @property：把方法当属性用，不用加括号
+@property
+def chroma_dir(self) -&gt; Path:
+    return self.data_dir / &quot;chroma&quot;
+# 用法：settings.chroma_dir    而不是   settings.chroma_dir()
+
+# ② @classmethod：第一个参数是类本身（cls）而不是实例，用来当&quot;备用构造函数&quot;
+@classmethod
+def load(cls, path: Path) -&gt; &quot;BM25Index | None&quot;:
+    ...
+# 用法：BM25Index.load(路径)
+
+# ③ @staticmethod：不碰实例也不碰类，就是个挂在类下面的普通函数
+@staticmethod
+def _make_hit(doc: Document) -&gt; Hit:
+    ...
+
+# ④ FastAPI 的路由装饰器：把函数注册成 HTTP 接口
+@router.post(&quot;/sessions&quot;, response_model=SessionResponse, status_code=201)
+def create_session(...):
+    ...
+</code></pre>
+<p><code>@router.post(...)</code> 是 FastAPI 的核心魔法：被它装饰的函数，在服务启动时会被登记进路由表，收到对应请求就调用它。括号里的 <code>response_model=</code> 表示&quot;返回值按这个模型过滤后再发出去&quot;——这是防止数据库字段（比如密码哈希）漏给前端的保险。</p>
+<h3 id="2-4-with-与-contextmanager-自动收尾">2.4 <code>with</code> 与 <code>@contextmanager</code>：自动收尾</h3>
+<p><code>with</code> 保证&quot;进去时准备，出来时一定清理&quot;，哪怕中间报错。</p>
+<pre><code class="language-python">with session_scope() as db:        # 进去：开数据库会话
+    repo.upsert_many(records)      # 干活
+# 出来：自动 commit；如果抛异常则 rollback；无论如何 close
+</code></pre>
+<p><code>session_scope</code> 自己是怎么定义的？用 <code>@contextmanager</code> + <code>yield</code>：</p>
+<pre><code class="language-python">@contextmanager
+def session_scope() -&gt; Iterator[Session]:
+    db = get_session_factory()()
+    try:
+        yield db          # ← 把 db 交给 with 块里的代码
+        db.commit()       # ← with 块正常结束后执行
+    except Exception:
+        db.rollback()     # ← 出错就回滚
+        raise
+    finally:
+        db.close()        # ← 无论如何都关掉
+</code></pre>
+<p><strong>记住这个模式</strong>：<code>yield</code> 之前的代码 = <code>__enter__</code>，<code>yield</code> 之后的代码 = <code>__exit__</code>。本项目里所有&quot;自动提交/回滚/关闭&quot;都是这么写的。</p>
+<p>其他 <code>with</code> 的用法：<code>with engine.connect() as conn:</code>（数据库连接）、<code>with st.chat_message(&quot;user&quot;):</code>（Streamlit 的区块）、<code>with metrics.timer(&quot;retrieval&quot;):</code>（计时）。</p>
+<h3 id="2-5-必读-生成器-yield-流式输出的根基">2.5 【必读】生成器 <code>yield</code>：流式输出的根基</h3>
+<p>普通函数 <code>return</code> 一次就结束。生成器用 <code>yield</code>，<strong>每 yield 一次就交出一个值，然后暂停，等你下次来取再继续</strong>。</p>
+<pre><code class="language-python">def stream(self, ...) -&gt; Iterator[dict]:
+    yield {&quot;event&quot;: &quot;meta&quot;, &quot;data&quot;: {...}}      # 先交出元信息
+    for delta in gen:
+        yield {&quot;event&quot;: &quot;token&quot;, &quot;data&quot;: delta} # 一个字一个字交出去
+    yield {&quot;event&quot;: &quot;done&quot;, &quot;data&quot;: {...}}      # 最后交结束信号
+</code></pre>
+<p>为什么必须这样？因为<strong>大模型是一个 token 一个 token 生成的</strong>。如果用 <code>return</code>，用户要盯着空白等 20 秒才看到整段话；用 <code>yield</code>，第一个字生成出来就能推给前端。</p>
+<p>前端怎么接：</p>
+<pre><code class="language-python">for event, data in stream_chat(session_id, prompt):   # 每收到一个事件就进一次循环
+    if event == &quot;token&quot;:
+        text += data
+        placeholder.text(text + &quot; ▌&quot;)                 # 立刻刷新屏幕
+</code></pre>
+<p><strong>【坑】</strong> 老师可能问&quot;生成器和你说的迭代器什么关系&quot;。答：生成器是迭代器的一种简便写法，函数里出现 <code>yield</code> 就自动变成生成器，可以被 <code>for</code> 循环消费，也省内存（不会一次性把所有结果放内存里）。</p>
+<h3 id="2-6-必读-pydantic-入参校验与配置">2.6 【必读】Pydantic：入参校验与配置</h3>
+<p>两套用法，别混：</p>
+<p><strong>① <code>BaseModel</code> 用来定义接口的入参/出参</strong>（<code>api/schemas.py</code>）</p>
+<pre><code class="language-python">class ChatRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=8000)
+    stream: bool = True
+</code></pre>
+<p>前端发来 <code>{&quot;prompt&quot;: &quot;&quot;}</code>，Pydantic 直接返回 422，函数体根本不会执行。这就是为什么代码里几乎看不到&quot;判断参数是否为空&quot;。</p>
+<p>自定义校验用 <code>@field_validator</code>：</p>
+<pre><code class="language-python">@field_validator(&quot;verdict&quot;)
+@classmethod
+def _verdict(cls, v: str) -&gt; str:
+    allowed = {&quot;AC&quot;, &quot;WA&quot;, &quot;TLE&quot;, ...}
+    v = (v or &quot;WA&quot;).upper()
+    if v not in allowed:
+        raise ValueError(...)     # 抛 ValueError → 自动变成 422 响应
+    return v
+</code></pre>
+<p><strong>② <code>BaseSettings</code> 用来读配置</strong>（<code>config.py</code>）</p>
+<pre><code class="language-python">class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=&quot;.env&quot;, extra=&quot;ignore&quot;)
+    deepseek_api_key: str = &quot;&quot;      # 字段名对应 .env 里的 DEEPSEEK_API_KEY
+    top_k: int = 6
+</code></pre>
+<p>规则：字段名大写后去 <code>.env</code> 里找同名环境变量，找到就覆盖默认值，还会自动转类型（<code>&quot;6&quot;</code> → <code>6</code>）。</p>
+<h3 id="2-7-sqlalchemy-的-mapped-与-mapped_column">2.7 SQLAlchemy 的 <code>Mapped[...]</code> 与 <code>mapped_column</code></h3>
+<pre><code class="language-python">class User(Base, TimestampMixin):
+    __tablename__ = &quot;users&quot;
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    username: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+</code></pre>
+<p>读法：</p>
+<ul>
+<li><code>__tablename__</code> → 数据库里的表名</li>
+<li><code>Mapped[int]</code> → 这一列在 Python 里的类型</li>
+<li><code>mapped_column(Integer, ...)</code> → 数据库里的类型和约束（主键 / 唯一 / 索引）</li>
+<li><code>Mapped[str | None]</code> → 这一列可以为 NULL</li>
+</ul>
+<p>查询用的是 2.0 风格：</p>
+<pre><code class="language-python">select(User).where(User.username == username)     # 不是 User.query.filter_by(...)
+</code></pre>
+<p><code>self.db.scalar(...)</code> 取第一行第一列，<code>self.db.scalars(...)</code> 取一列结果，<code>self.db.get(User, 1)</code> 按主键取。</p>
+<h3 id="2-8-异常-raise-try-自定义异常">2.8 异常：<code>raise</code> / <code>try</code> / 自定义异常</h3>
+<pre><code class="language-python">class AppError(Exception):          # core/errors.py
+    status_code = 400
+    code = &quot;bad_request&quot;
+
+class NotFound(AppError):
+    status_code = 404
+</code></pre>
+<p>业务代码只 <code>raise NotFound(&quot;条目不存在&quot;)</code>，不关心怎么变 HTTP 响应。转换在 <code>api/app.py</code> 里统一做：</p>
+<pre><code class="language-python">@app.exception_handler(AppError)
+async def app_error_handler(request, exc):
+    return JSONResponse(status_code=exc.status_code, content={
+        &quot;code&quot;: exc.code, &quot;message&quot;: exc.message, &quot;trace_id&quot;: get_trace_id(), ...
+    })
+</code></pre>
+<p>好处：所有接口的错误格式统一，前端只需处理一种结构。</p>
+<p><code>try/except</code> 在本项目的三种典型用法：</p>
+<pre><code class="language-python">try:                       # ① 能降级就降级，不打断主流程
+    self._init()
+except Exception as exc:
+    log.warning(&quot;向量检索不可用，降级为 BM25 单路：%s&quot;, exc)   # available 保持 False
+
+try:                       # ② 把内部异常翻译成自己的异常
+    payload = decode_token(token)
+except TokenError as exc:
+    raise Unauthorized(str(exc)) from exc
+
+try:                       # ③ 清理工作放 finally
+    ...
+finally:
+    db.close()
+</code></pre>
+<h3 id="2-9-模块级全局变量与单例">2.9 模块级全局变量与单例</h3>
+<pre><code class="language-python">_retriever: HybridRetriever | None = None
+
+def get_retriever() -&gt; HybridRetriever:
+    global _retriever
+    if _retriever is None:
+        _retriever = HybridRetriever()
+    return _retriever
+</code></pre>
+<p>这就是&quot;单例&quot;：整个进程只创建一个检索器（索引加载一次，约 12 秒，不能每次请求都重建）。第一次调用时创建，之后都复用。</p>
+<p><code>set_retriever(None)</code> 是给测试用的注入口——测试里塞一个假的检索器进去，不用真加载索引。</p>
+<p>同理还有 <code>services/llm.py</code> 的 <code>_MODEL</code>、<code>rag/rerank.py</code> 的 <code>_CACHE</code>、<code>core/metrics.py</code> 的 <code>_COUNTERS</code>。<strong>看到下划线开头的变量，就是&quot;模块内部私有，外面别碰&quot;。</strong></p>
+<h3 id="2-10-线程锁与事件-lock-event">2.10 线程锁与事件：<code>Lock</code> / <code>Event</code></h3>
+<pre><code class="language-python">self._load_lock = threading.Lock()
+self._load_event = threading.Event()
+
+def ensure_loaded(self):
+    if self._load_event.is_set():      # 快路径：已加载，直接返回
+        return
+    with self._load_lock:              # 慢路径：加锁，只让一个线程去加载
+        if self._load_event.is_set():  # 双检：等锁期间别人可能已经加载完了
+            return
+        ...加载...
+        self._load_event.set()         # 加载完才通知所有等待者
+</code></pre>
+<p>这段代码解决的问题：服务启动时后台线程在加载索引（12 秒），同时用户可能已经发问了。如果不管，请求会读到&quot;半加载的空索引&quot;，返回&quot;题库没找到&quot;。</p>
+<ul>
+<li><code>Lock</code> = 互斥锁，保证同一时刻只有一个线程进这段代码。</li>
+<li><code>Event</code> = 一个旗子，<code>set()</code> 插旗，<code>is_set()</code> 查旗，<code>wait()</code> 等旗。</li>
+<li>这个写法叫<strong>双重检查锁</strong>，是并发编程的标准套路，答辩可以主动说。</li>
+</ul>
+<h3 id="2-11-附-其他会看到但不用深究的">2.11 附：其他会看到但不用深究的</h3>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>f&quot;{name}（{meta}）&quot;</code></td>
+<td>f-string，花括号里直接塞变量</td>
+</tr>
+<tr>
+<td><code>[h.id for h in hits]</code></td>
+<td>列表推导式，等价于 for 循环 append</td>
+</tr>
+<tr>
+<td><code>{k: v for k, v in items}</code></td>
+<td>字典推导式</td>
+</tr>
+<tr>
+<td><code>sorted(x, key=lambda h: h.score, reverse=True)</code></td>
+<td>按 score 排序，<code>lambda</code> 是匿名函数</td>
+</tr>
+<tr>
+<td><code>**fields</code></td>
+<td>把字典拆成关键字参数</td>
+</tr>
+<tr>
+<td><code>json.dumps(x, ensure_ascii=False)</code></td>
+<td>转 JSON 字符串，<code>False</code> 表示中文不转成 <code>\u4e2d</code></td>
+</tr>
+<tr>
+<td><code>re.sub(r&quot;\s+&quot;, &quot; &quot;, text)</code></td>
+<td>正则替换：把连续空白压成一个空格</td>
+</tr>
+<tr>
+<td><code>text[:900]</code></td>
+<td>取前 900 个字符（切片）</td>
+</tr>
+<tr>
+<td><code>x or 默认值</code></td>
+<td>x 为空/None 时用默认值（<code>hit.tags or &quot;未标注&quot;</code>）</td>
+</tr>
+<tr>
+<td><code>@lru_cache(maxsize=1)</code></td>
+<td>缓存函数结果，第二次调用直接返回，不重算</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-逐模块精读">3. 逐模块精读</h2>
+<p>下面按&quot;从底层往上&quot;的顺序讲，因为这样每个模块用到的东西前面都讲过。<strong>每个模块都给三样东西：一句话职责、关键函数表、必须能讲出去的设计点。</strong></p>
+<h3 id="3-1-config-py-全局配置-207-行">3.1 <code>config.py</code> — 全局配置（207 行）</h3>
+<p><strong>一句话职责</strong>：全项目所有可调参数（阈值、模型名、路径、密钥、开关）都在这一个文件里，其他文件只准 <code>get_settings()</code> 拿，不准自己读环境变量。</p>
+<p><strong>关键内容</strong></p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>内容</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Settings</code> 类 19~134 行</td>
+<td>9 组配置</td>
+<td>应用 / 安全 / 存储 / 大模型 / 检索 / 爬虫</td>
+</tr>
+<tr>
+<td><code>_check_env</code> 136~142 行</td>
+<td>校验 <code>APP_ENV</code> 只能是 dev/test/prod</td>
+<td>配错了启动就炸，不让你带病运行</td>
+</tr>
+<tr>
+<td><code>chroma_dir</code> 等 145~184 行</td>
+<td>派生路径</td>
+<td>由 <code>data_dir</code> 拼出来，不用重复配</td>
+</tr>
+<tr>
+<td><code>resolve_secret_key</code> 186~198 行</td>
+<td>JWT 密钥</td>
+<td>优先环境变量；没有就生成一次存 <code>data/.secret</code></td>
+</tr>
+<tr>
+<td><code>get_settings</code> 201~207 行</td>
+<td>单例入口</td>
+<td><code>@lru_cache(maxsize=1)</code> 保证只读一次 <code>.env</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>必须讲出去的三个点</strong></p>
+<p>① <strong>为什么配置要集中</strong>：十二要素应用（12-Factor App）的原则——配置与代码分离。代码里不出现任何密钥常量，换环境只改 <code>.env</code>，不用改代码。答辩被问&quot;你怎么保证密钥不泄露&quot;，第一句就是&quot;密钥只在 <code>.env</code>，<code>.env</code> 在 <code>.gitignore</code> 里&quot;。</p>
+<p>② <strong>那些看着奇怪的阈值是什么意思</strong>（老师最爱挑这种数字问）：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>值</th>
+<th>含义</th>
+<th>怎么来的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>strong_threshold</code></td>
+<td>0.9382</td>
+<td>强相关门槛</td>
+<td><code>calibrate</code> 在 8,558 条语料上测出的<strong>域内查询下四分位</strong></td>
+</tr>
+<tr>
+<td><code>weak_threshold</code></td>
+<td>0.572</td>
+<td>弱相关门槛</td>
+<td><strong>域外查询的 p90 + 0.02</strong></td>
+</tr>
+<tr>
+<td><code>rrf_k</code></td>
+<td>60</td>
+<td>RRF 公式里的平滑常数</td>
+<td>文献默认值（原论文就是 60）</td>
+</tr>
+<tr>
+<td><code>bm25_k1</code></td>
+<td>1.5</td>
+<td>词频饱和参数</td>
+<td>BM25 常用默认值</td>
+</tr>
+<tr>
+<td><code>bm25_b</code></td>
+<td>0.75</td>
+<td>文档长度归一化强度</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><code>top_k</code></td>
+<td>6</td>
+<td>最终给大模型几条资料</td>
+<td>超过 6 条会挤占上下文且引入噪声</td>
+</tr>
+<tr>
+<td><code>recall_k</code></td>
+<td>24</td>
+<td>每路召回多少条</td>
+<td>再大重排会变慢，收益递减</td>
+</tr>
+<tr>
+<td><code>bm25_score_scale</code></td>
+<td>8.0</td>
+<td>BM25 分转 0-1 的尺度</td>
+<td>见 §5.1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>【坑】</strong> 一定会有人问&quot;0.9382 这个数怎么来的&quot;。你必须能答：<strong>不是拍的，是跑 <code>python -m acm_coach.cli calibrate</code> 用分位数标定出来的</strong>，而且它跟&quot;语料规模 + 向量模型 + 距离度量&quot;三者绑定，换任何一个都要重新标定——<code>calibration.json</code> 里有指纹字段 <code>n=8558;model=bge-small-zh-v1.5;metric=cosine</code> 就是干这个的。</p>
+<p>③ <strong><code>resolve_secret_key</code> 为什么要落盘</strong>：JWT 密钥每次启动随机生成的话，服务一重启所有用户就被踢下线。落盘到 <code>data/.secret</code> 后重启还能验旧令牌，同时这个文件不进 git。</p>
+<hr />
+<h3 id="3-2-core-基础设施-4-个文件-约-440-行">3.2 <code>core/</code> — 基础设施（4 个文件，约 440 行）</h3>
+<p>这层不含任何业务逻辑，就是&quot;所有模块都要用的工具&quot;。</p>
+<h4>3.2.1 <code>core/logging.py</code>（120 行）— 结构化日志</h4>
+<p><strong>一句话职责</strong>：让每条日志都带一个 <code>trace_id</code>，一次请求里的检索、生成、数据库操作能被串起来查。</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new_trace_id()</code></td>
+<td>生成 16 位随机 id，存进 <code>ContextVar</code></td>
+</tr>
+<tr>
+<td><code>get_trace_id()</code></td>
+<td>取当前请求的 trace_id</td>
+</tr>
+<tr>
+<td><code>mask(value)</code></td>
+<td>敏感值脱敏成 <code>abcd***wxyz</code></td>
+</tr>
+<tr>
+<td><code>JsonFormatter</code></td>
+<td>生产模式：一行一个 JSON，方便 ELK/Loki 采集</td>
+</tr>
+<tr>
+<td><code>HumanFormatter</code></td>
+<td>开发模式：人眼可读</td>
+</tr>
+<tr>
+<td><code>setup_logging()</code></td>
+<td>进程级初始化，幂等（重复调用不出错）</td>
+</tr>
+<tr>
+<td><code>log_event(logger, &quot;retrieval.done&quot;, **fields)</code></td>
+<td>业务事件日志</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键概念：<code>ContextVar</code></strong></p>
+<pre><code class="language-python">_trace_id: ContextVar[str] = ContextVar(&quot;trace_id&quot;, default=&quot;-&quot;)
+</code></pre>
+<p>普通全局变量在多线程/异步下会互相覆盖；<code>ContextVar</code> 是&quot;每个执行上下文各有一份&quot;。所以 A 用户的请求和 B 用户的请求各带各的 trace_id，不会串。</p>
+<p><code>api/app.py</code> 的中间件负责给每个请求分配：</p>
+<pre><code class="language-python">trace_id = request.headers.get(&quot;x-trace-id&quot;) or new_trace_id()
+...
+response.headers[&quot;x-trace-id&quot;] = trace_id
+</code></pre>
+<p>于是：前端报错时显示 trace_id → 你去 <code>data/logs/app.log</code> 里搜这个 id → 这个请求的所有日志都出来了。<strong>这是答辩很好用的一招，现场演示&quot;我能在 5 秒内定位一次故障&quot;。</strong></p>
+<p><code>SENSITIVE_KEYS</code> 那段的逻辑：日志字段名里含 <code>api_key</code>/<code>password</code>/<code>token</code>/<code>secret</code> 就自动打码。防止有人 <code>log.info(f&quot;config={settings}&quot;)</code> 把密钥打进日志。</p>
+<h4>3.2.2 <code>core/security.py</code>（156 行）— 认证与脱敏</h4>
+<p><strong>一句话职责</strong>：口令怎么存、令牌怎么发、登录怎么防爆破、查询怎么脱敏。</p>
+<table>
+<thead>
+<tr>
+<th>函数/类</th>
+<th>干什么</th>
+<th>关键细节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hash_password</code></td>
+<td>存口令</td>
+<td>PBKDF2-HMAC-SHA256，<strong>60 万次迭代</strong>，16 字节随机盐</td>
+</tr>
+<tr>
+<td><code>verify_password</code></td>
+<td>验口令</td>
+<td>用 <code>hmac.compare_digest</code> 比对（防时序攻击）</td>
+</tr>
+<tr>
+<td><code>password_strength</code></td>
+<td>口令强度</td>
+<td>≥8 位 + 字母 + 数字</td>
+</tr>
+<tr>
+<td><code>create_access_token</code></td>
+<td>签发 JWT</td>
+<td>claims 只有 <code>sub/role/ver/iat/nbf/exp/jti/iss</code></td>
+</tr>
+<tr>
+<td><code>decode_token</code></td>
+<td>校验 JWT</td>
+<td>强制要求 <code>exp</code> 和 <code>sub</code> 存在</td>
+</tr>
+<tr>
+<td><code>fingerprint_query</code></td>
+<td>查询脱敏</td>
+<td><code>sha256 前16位 + #len=长度</code></td>
+</tr>
+<tr>
+<td><code>LoginThrottle</code></td>
+<td>防爆破</td>
+<td>同账号 5 次失败锁 5 分钟</td>
+</tr>
+</tbody>
+</table>
+<p><strong>必须讲出去的三个点</strong></p>
+<p>① <strong>为什么口令不能明文存、也不能只做一次 SHA256</strong>：一次 SHA256 在显卡上每秒能算几十亿次。PBKDF2 故意把计算变慢（60 万次迭代，本机约 258ms/次），攻击者爆破成本上升 5 个数量级。而正常登录只付一次 258ms，可以接受。</p>
+<p>哈希串格式是自描述的：</p>
+<pre><code>pbkdf2_sha256$600000$&lt;盐的十六进制&gt;$&lt;摘要的十六进制&gt;
+</code></pre>
+<p>校验时从串里读迭代次数，所以以后调高迭代数，老口令还能验（这就是&quot;向后兼容&quot;）。</p>
+<p>② <strong>JWT 怎么做到&quot;改密即失效&quot;</strong>：JWT 本身是无状态的，签发后服务端没法撤回。这里的办法是在令牌里塞一个 <code>ver</code>（版本号），数据库 <code>users.token_version</code> 也存一份。改密/改角色/停用时把数据库里的版本 +1，之后旧令牌的 <code>ver</code> 就对不上，直接被拒。见 <code>api/deps.py:56</code>。</p>
+<p>③ 【坑】<strong>为什么查询原文不落库</strong>：<code>retrieval_logs</code> 只存指纹。理由是 PIPL 的最小化原则——运维统计只需要知道&quot;命中率、耗时、有几条结果&quot;，不需要知道&quot;用户问了什么&quot;。而查询内容属于用户行为轨迹，属于个人信息。</p>
+<p>被问&quot;那你还怎么排障&quot;，答：指纹能区分&quot;两次请求是不是同一句话&quot;（对比 hash 是否相同），长度也能看出来，足够定位问题，但反推不出原文。</p>
+<h4>3.2.3 <code>core/errors.py</code>（60 行）— 统一异常体系</h4>
+<p><strong>一句话职责</strong>：定义 7 个异常类，每个自带 HTTP 状态码和错误码。</p>
+<table>
+<thead>
+<tr>
+<th>异常</th>
+<th>状态码</th>
+<th>code</th>
+<th>什么时候抛</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AppError</code></td>
+<td>400</td>
+<td>bad_request</td>
+<td>基类，一般不直接用</td>
+</tr>
+<tr>
+<td><code>Unauthorized</code></td>
+<td>401</td>
+<td>unauthorized</td>
+<td>没令牌/令牌过期</td>
+</tr>
+<tr>
+<td><code>Forbidden</code></td>
+<td>403</td>
+<td>forbidden</td>
+<td>角色不够 / 访问他人资源</td>
+</tr>
+<tr>
+<td><code>NotFound</code></td>
+<td>404</td>
+<td>not_found</td>
+<td>不存在 / 无权可见（故意合并）</td>
+</tr>
+<tr>
+<td><code>Conflict</code></td>
+<td>409</td>
+<td>conflict</td>
+<td>用户名已占用、口令太弱</td>
+</tr>
+<tr>
+<td><code>RateLimited</code></td>
+<td>429</td>
+<td>rate_limited</td>
+<td>登录被锁</td>
+</tr>
+<tr>
+<td><code>ServiceUnavailable</code></td>
+<td>503</td>
+<td>service_unavailable</td>
+<td>索引没建好（readyz 用）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>【坑】</strong> <code>NotFound</code> 这一行有个容易被问的设计：<strong>&quot;不存在&quot;和&quot;是别人的&quot;都返回 404，不返回 403。</strong> 原因是 403 等于告诉攻击者&quot;这个 id 确实存在，只是你没权限&quot;，可以拿来枚举系统里有多少数据。这叫&quot;防枚举&quot;。</p>
+<h4>3.2.4 <code>core/metrics.py</code>（103 行）— 轻量指标</h4>
+<p><strong>一句话职责</strong>：自己实现计数器 + 直方图，不引入 prometheus_client 依赖，直接把数据渲染成 Prometheus 文本格式给 <code>/metrics</code> 抓。</p>
+<table>
+<thead>
+<tr>
+<th>函数/类</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>inc(name, labels)</code></td>
+<td>计数器 +1</td>
+</tr>
+<tr>
+<td><code>observe(name, value)</code></td>
+<td>记录一次观测值（延迟）</td>
+</tr>
+<tr>
+<td><code>timer(&quot;retrieval&quot;)</code></td>
+<td>上下文管理器，自动计时并记录，出异常还记一笔错误</td>
+</tr>
+<tr>
+<td><code>render_prometheus()</code></td>
+<td>输出 Prometheus 文本格式</td>
+</tr>
+<tr>
+<td><code>snapshot()</code></td>
+<td>给 <code>/ops/overview</code> 用的 p50/p95 快照</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么不用官方库</strong>：官方库会起一个独立 HTTP 端口，还多一个依赖。这里只需要&quot;能被 Prometheus 抓&quot;这一个功能，自己写 100 行就够了。</p>
+<p><code>_MAX_SAMPLES = 2048</code> 的意思是内存里最多留 2048 个观测值，超了丢最老的——防止长期运行把内存吃光。</p>
+<hr />
+<h3 id="3-3-db-数据层-3-个文件-约-860-行">3.3 <code>db/</code> — 数据层（3 个文件，约 860 行）</h3>
+<h4>3.3.1 <code>db/models.py</code>（224 行）— 12 张表</h4>
+<p><strong>一句话职责</strong>：用 Python 类描述数据库表结构。一张表一个类。</p>
+<p><strong>12 张表分五个域（这个分法答辩可以直接讲）：</strong></p>
+<table>
+<thead>
+<tr>
+<th>域</th>
+<th>表</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>账号域</td>
+<td><code>users</code></td>
+<td>用户、口令哈希、角色、令牌版本</td>
+</tr>
+<tr>
+<td>对话域</td>
+<td><code>chat_sessions</code></td>
+<td>会话（一个学生可以有多个会话）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>messages</code></td>
+<td>消息（含来源 JSON、检索 trace、耗时）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>message_feedbacks</code></td>
+<td>点赞/点踩</td>
+</tr>
+<tr>
+<td>知识域</td>
+<td><code>knowledge_items</code></td>
+<td>8,558 条语料（主键是字符串 id）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>practice_marks</code></td>
+<td>&quot;我已练过这题&quot;的标记</td>
+</tr>
+<tr>
+<td>诊断域</td>
+<td><code>diag_submissions</code></td>
+<td>学生提交的代码 + 判题结果</td>
+</tr>
+<tr>
+<td></td>
+<td><code>diag_results</code></td>
+<td>诊断结论（错因、知识点、证据、置信度）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>user_skills</code></td>
+<td>知识点掌握度画像</td>
+</tr>
+<tr>
+<td>治理域</td>
+<td><code>audit_logs</code></td>
+<td>审计日志（append-only）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>crawl_runs</code></td>
+<td>抓取任务记录</td>
+</tr>
+<tr>
+<td></td>
+<td><code>retrieval_logs</code></td>
+<td>检索行为日志（已脱敏）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>几个值得单独讲的设计</strong></p>
+<p>① <code>knowledge_items</code> 的<strong>合规字段</strong>（117~120 行）：</p>
+<pre><code class="language-python">status       # draft / reviewing / published / retired
+visibility   # internal / public / restricted
+sensitivity  # L1 / L2
+retention_days
+</code></pre>
+<p>这四个字段被做成<strong>独立列而不是塞 JSON</strong>，因为它们要在 SQL 的 <code>WHERE</code> 里过滤（检索时&quot;未发布的不许进候选池&quot;），还得建索引。<code>meta_json</code> 才是塞 JSON 的——它只用于展示和审计，不参与查询。</p>
+<p>② <code>messages.trace_json</code>：把整次检索的元信息（召回数、重排后端、耗时）存进消息里，答辩时可以点开任意一条历史回答，看到&quot;当时是用什么参数检索的&quot;。这是&quot;可复现&quot;的技术落点。</p>
+<p>③ <code>audit_logs</code> 的 append-only 不在代码里保证，在<strong>数据库层</strong>保证（见 3.3.2 的触发器）。</p>
+<h4>3.3.2 <code>db/session.py</code>（161 行）— 连接与迁移</h4>
+<p><strong>一句话职责</strong>：创建数据库连接、管理会话生命周期、建表、做轻量迁移、装审计触发器。</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>干什么</th>
+<th>关键细节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_engine()</code></td>
+<td>创建引擎（单例）</td>
+<td>SQLite 时注入 4 条 PRAGMA</td>
+</tr>
+<tr>
+<td><code>session_scope()</code></td>
+<td>会话上下文</td>
+<td>自动 commit / rollback / close</td>
+</tr>
+<tr>
+<td><code>init_db(seed_admin)</code></td>
+<td>建表 + 迁移 + 初始化管理员</td>
+<td>幂等，可重复调用</td>
+</tr>
+<tr>
+<td><code>_ensure_audit_guards()</code></td>
+<td>装审计触发器</td>
+<td>拒绝 UPDATE / DELETE</td>
+</tr>
+<tr>
+<td><code>_ensure_columns()</code></td>
+<td>轻量迁移</td>
+<td>缺列就 <code>ALTER TABLE ADD COLUMN</code></td>
+</tr>
+<tr>
+<td><code>reset_engine()</code></td>
+<td>测试用</td>
+<td>丢掉连接，按新配置重建</td>
+</tr>
+</tbody>
+</table>
+<p><strong>必须讲出去的三个点</strong></p>
+<p>① <strong>为什么必须开 WAL</strong>（41~49 行）：</p>
+<pre><code class="language-python">cur.execute(&quot;PRAGMA journal_mode=WAL&quot;)       # 读写不互斥
+cur.execute(&quot;PRAGMA synchronous=NORMAL&quot;)     # 性能与安全的折中
+cur.execute(&quot;PRAGMA foreign_keys=ON&quot;)        # 外键约束生效
+cur.execute(&quot;PRAGMA busy_timeout=15000&quot;)     # 等锁最多 15 秒
+</code></pre>
+<p>SQLite 默认是 rollback journal 模式，<strong>一个写事务会阻塞所有读</strong>。这里的场景是&quot;流式对话边生成边写库，同时前端还在轮询会话列表&quot;，默认模式必然 <code>SQLITE_BUSY</code> 报错。WAL（Write-Ahead Logging）让读写可以并发。</p>
+<p>这条是真实踩坑改出来的，能讲出&quot;我遇到过 SQLITE_BUSY&quot;比背概念可信得多。</p>
+<p>② <strong>审计表为什么用数据库触发器保护</strong>：</p>
+<pre><code class="language-sql">CREATE TRIGGER audit_logs_no_update
+BEFORE UPDATE ON audit_logs
+BEGIN SELECT RAISE(ABORT, 'audit_logs is append-only'); END
+</code></pre>
+<p>逻辑：应用层没提供&quot;改审计&quot;的接口，但&quot;没接口&quot;≠&quot;改不了&quot;——任何人拿到 sqlite 命令行就能改。所以把约束下沉到存储层。<strong>这是&quot;防御性设计&quot;的典型例子</strong>，答辩很加分。</p>
+<p>③ <strong>为什么要手写 <code>_ensure_columns</code> 而不上 Alembic</strong>：Alembic 是标准的数据库迁移工具，但要写迁移脚本、维护版本链。这里只有 4 张表加过列，20 行 <code>PRAGMA table_info</code> + <code>ALTER TABLE</code> 就够。这是&quot;规模决定工具选择&quot;的取舍，能说出来就说明你想过。</p>
+<h4>3.3.3 <code>db/repositories.py</code>（478 行）— 仓储层</h4>
+<p><strong>一句话职责</strong>：所有 SQL 都关在这个文件里。上层只调方法名，不写 SQL。</p>
+<p>7 个仓储类，一个类管一个域：</p>
+<table>
+<thead>
+<tr>
+<th>类</th>
+<th>管什么</th>
+<th>典型方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UserRepository</code></td>
+<td>用户</td>
+<td><code>by_username</code> / <code>create</code> / <code>bump_token_version</code></td>
+</tr>
+<tr>
+<td><code>ChatRepository</code></td>
+<td>会话与消息</td>
+<td><code>create_session</code> / <code>add_message</code> / <code>recent_messages</code> / <code>last_matched_titles</code></td>
+</tr>
+<tr>
+<td><code>KnowledgeRepository</code></td>
+<td>知识条目</td>
+<td><code>upsert_many</code> / <code>search</code> / <code>get_visible</code> / <code>all_for_index</code></td>
+</tr>
+<tr>
+<td><code>PracticeRepository</code></td>
+<td>练习标记</td>
+<td><code>mark</code> / <code>list</code></td>
+</tr>
+<tr>
+<td><code>DiagnosisRepository</code></td>
+<td>诊断记录</td>
+<td><code>create_submission</code> / <code>save_result</code> / <code>update_skills</code></td>
+</tr>
+<tr>
+<td><code>AuditRepository</code></td>
+<td>审计</td>
+<td><code>write</code> / <code>recent</code></td>
+</tr>
+<tr>
+<td><code>OpsRepository</code></td>
+<td>爬取与检索日志</td>
+<td><code>start_crawl</code> / <code>log_retrieval</code> / <code>retrieval_stats</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>重点函数逐个说</strong></p>
+<p><strong><code>upsert_many</code>（185~209 行）</strong> —— &quot;有则更新，无则新增&quot;，还返回 <code>(新增数, 更新数)</code>。</p>
+<pre><code class="language-python">existing = {row.id: row for row in select(...).where(id.in_(ids))}   # 一次查出所有已存在的
+for item in items:
+    row = existing.get(item[&quot;id&quot;])
+    if row is None:
+        self.db.add(KnowledgeItem(**item))    # 新增
+    else:
+        for key, value in item.items():       # 逐字段比对
+            if getattr(row, key) != value:
+                setattr(row, key, value)      # 只在真的变了才改
+</code></pre>
+<p>为什么要&quot;只在变了才改&quot;？因为要准确统计&quot;更新了几条&quot;。如果无脑全改，每次 ingest 都会报&quot;更新 8558 条&quot;，看起来像有问题。</p>
+<p><strong>【坑】</strong> <code>KnowledgeItem(**item)</code> 里 <code>**item</code> 是把字典拆成关键字参数，要求字典的键和表字段名<strong>完全一致</strong>。所以 <code>knowledge_service.to_records()</code> 返回的字典必须严格对上——这两个文件是强耦合的，改一个要改另一个。</p>
+<p><strong><code>update_skills</code>（368~396 行）</strong> —— 知识点掌握度更新，这是&quot;知识点画像&quot;的核心公式：</p>
+<pre><code class="language-python">row.attempts = attempts + 1
+row.mastery = round(max(0.0, min(1.0, mastery + (0.12 if accepted else -0.06))), 3)
+</code></pre>
+<ul>
+<li>初始掌握度 <strong>0.3</strong></li>
+<li>判题结果 <strong>AC</strong> → <strong>+0.12</strong></li>
+<li>其他结果 → <strong>-0.06</strong></li>
+<li>钳制在 <strong>[0, 1]</strong></li>
+</ul>
+<p><strong>为什么 AC 加得多、错扣得少</strong>：加 0.12 大约 6 次 AC 到 1.0，扣 0.06 大约 5 次错到 0；不对称是刻意的——学生做对一次比做错一次更能说明掌握，而一次失误不该把之前积累的全抹掉。</p>
+<p><strong>【坑】</strong> 注释里写明这里改过一个方向性 bug：旧版是&quot;AC 反而扣分、做错反而加分&quot;，导致整个画像和薄弱点推荐全反了。<strong>这种&quot;我发现并修正了自己的 bug&quot;的故事，答辩讲出来比讲功能更有说服力。</strong></p>
+<p><strong><code>last_matched_titles</code>（112~124 行）</strong> —— 取上一轮回答命中的题名。这是多轮追问能接上话题的关键：学生问&quot;那内层为什么倒序&quot;，单看这句完全不知道在说什么，但加上上一轮命中的&quot;01 背包&quot;，检索就能对上。</p>
+<p><strong><code>retrieval_stats</code>（454~468 行）</strong> —— 算命中率和 p95 延迟。注意 p95 的算法：</p>
+<pre><code class="language-python">costs = sorted(r.cost_ms for r in rows)
+&quot;p95_ms&quot;: costs[int(len(costs) * 0.95) - 1]
+</code></pre>
+<p>排序后取 95% 位置的值。<strong>p95 比平均值有意义</strong>：平均值会被少数极慢请求拉高，p95 反映&quot;最慢的那 5% 有多慢&quot;，这才对应真实体验。</p>
+<hr />
+<h3 id="3-4-rag-检索层-8-个文件-约-1-300-行">3.4 <code>rag/</code> — 检索层（8 个文件，约 1,300 行）</h3>
+<p><strong>这是整个系统技术含量最高的地方，也是答辩的主战场。</strong> 建议这一节读两遍。</p>
+<p>先看全景：</p>
+<pre><code>               学生的问题
+                   │
+        ┌──────────┴──────────┐
+        │  query.py           │  把口语问题改造成检索查询
+        │  剥代码/补锚点/扩同义词│
+        └──────────┬──────────┘
+                   │  1~3 条查询
+        ┌──────────┴──────────┐
+        │                     │
+   ┌────▼─────┐        ┌──────▼──────┐
+   │  bm25.py │        │  vector.py  │      阶段一：召回
+   │  词法召回 │        │  语义召回   │      （各取 top-24）
+   └────┬─────┘        └──────┬──────┘
+        │ 排名                 │ 排名
+        └──────────┬──────────┘
+                   │
+              ┌────▼─────┐
+              │ index.py │  阶段二：加权 RRF 融合
+              └────┬─────┘
+                   │ 融合分 top-24
+              ┌────▼─────┐
+              │rerank.py │  阶段三：cross-encoder 精排
+              └────┬─────┘
+                   │
+              ┌────▼─────┐
+              │ index.py │  阶段四：三档门控截断
+              │ _select  │  strong / weak / none
+              └────┬─────┘
+                   │
+              ┌────▼─────┐
+              │ packer.py│  去重 + 按预算装箱
+              └──────────┘
+</code></pre>
+<h4>3.4.1 <code>rag/text.py</code>（104 行）— 分词与同义词</h4>
+<p><strong>一句话职责</strong>：把中文句子切成检索词，并把学生口语扩成题库用词。</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>normalize</code></td>
+<td>全角转半角、压缩空白</td>
+</tr>
+<tr>
+<td><code>tokenize</code></td>
+<td>分词（优先 jieba，没有就退化成汉字二元组）</td>
+</tr>
+<tr>
+<td><code>expand_query</code></td>
+<td>口语缩写扩展</td>
+</tr>
+</tbody>
+</table>
+<p><code>tokenize</code> 的逻辑：</p>
+<pre><code class="language-python">if _HAS_JIEBA:
+    for piece in jieba.lcut(text):        # jieba 切词
+        if 是纯中文: 丢停用词后加入
+        else: 用正则抽英文/数字
+else:
+    汉字切二元组（&quot;并查集&quot;→&quot;并查&quot;,&quot;查集&quot;）+ 抽英文
+</code></pre>
+<p><strong>为什么要退化方案</strong>：jieba 是可选依赖，装不上（比如某些精简容器）时不能让整个检索崩掉。二元组召回质量差一点，但不会挂。这叫<strong>优雅降级</strong>。</p>
+<p><code>SYNONYMS</code> 那张表（35~48 行）值得单独看：</p>
+<pre><code class="language-python">&quot;tle&quot;: &quot;超时 时间复杂度 优化&quot;,
+&quot;wa&quot;: &quot;答案错误 边界 调试&quot;,
+&quot;板子&quot;: &quot;模板 代码框架&quot;,
+&quot;对拍&quot;: &quot;随机数据 验证&quot;,
+</code></pre>
+<p><strong>问题</strong>：学生说&quot;我 TLE 了&quot;，题库里的条目写的是&quot;时间复杂度不达标&quot;，字面上一个词都不重合，BM25 直接 0 分。扩同义词后查询变成&quot;我 TLE 了 超时 时间复杂度 优化&quot;，就能对上了。</p>
+<p><strong>注意只作用于查询侧</strong>——不能改语料，否则索引要重建。</p>
+<h4>3.4.2 【必读】<code>rag/bm25.py</code>（143 行）— 手写 BM25</h4>
+<p><strong>一句话职责</strong>：自己实现 BM25 倒排索引，能存盘、能算&quot;命中了哪些词&quot;。</p>
+<p><strong>先说 BM25 是什么（人话版）</strong></p>
+<p>你搜&quot;背包 循环 倒序&quot;，系统要给每篇文档打分。打分的直觉：</p>
+<ol>
+<li>你搜的词在这篇文档里出现得越多，越相关 → <strong>词频 tf</strong></li>
+<li>但&quot;的&quot;&quot;是&quot;这种词哪都有，没有区分度 → <strong>逆文档频率 idf</strong>，越常见的词权重越低</li>
+<li>一篇 1 万字的长文档出现 5 次&quot;背包&quot;，不该比一篇 500 字短文出现 5 次更相关 → <strong>长度归一化</strong></li>
+</ol>
+<p>公式（代码第 100 行就是这一行）：</p>
+<pre><code>score(q, d) = Σ  idf(t) · tf · (k1+1) / (tf + k1 · (1 - b + b · |d| / avgdl))
+
+其中  idf(t) = ln(1 + (N - df + 0.5) / (df + 0.5))
+</code></pre>
+<ul>
+<li><code>tf</code> = 词 t 在文档 d 里出现几次</li>
+<li><code>df</code> = 有多少篇文档包含 t，<code>N</code> = 总文档数</li>
+<li><code>|d|</code> = 文档 d 的词数，<code>avgdl</code> = 平均词数</li>
+<li><code>k1=1.5</code> 控制&quot;词频收益的饱和速度&quot;（出现 100 次不会比 10 次强 10 倍）</li>
+<li><code>b=0.75</code> 控制&quot;长度惩罚的强度&quot;</li>
+</ul>
+<p><strong>数据结构：倒排表</strong></p>
+<pre><code class="language-python">postings: dict[str, dict[str, int]]   # 词 → {文档 id: 出现次数}
+</code></pre>
+<p>比如：</p>
+<pre><code class="language-python">{
+  &quot;背包&quot;: {&quot;KP-a1b2&quot;: 3, &quot;CF-1845C&quot;: 1},
+  &quot;倒序&quot;: {&quot;KP-a1b2&quot;: 2},
+}
+</code></pre>
+<p>查询时只遍历查询词对应的那几个字典，不用扫全部文档——这是 BM25 快的原因（实测 P50 = 2.4ms）。</p>
+<p><strong>必须讲出去的三个点</strong></p>
+<p>① 【坑】<strong>为什么不用现成的 <code>rank_bm25</code> 库</strong>（注释第 4~7 行写了三条，务必背）：</p>
+<table>
+<thead>
+<tr>
+<th>理由</th>
+<th>具体</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>需要持久化</td>
+<td>8,000 条每次启动重建要 2~3 秒且占内存，这里用 pickle 存盘，启动直接 load</td>
+</tr>
+<tr>
+<td>分词策略要可控</td>
+<td>现成库的分词是英文思路，中文要接 jieba，还要能配停用词</td>
+</tr>
+<tr>
+<td>需要&quot;命中词&quot;</td>
+<td>检索日志和论文分析要展示&quot;这条命中了哪几个词&quot;，现成库不返回</td>
+</tr>
+</tbody>
+</table>
+<p>② <strong><code>INDEX_VERSION = 3</code> 是干什么的</strong>：存盘文件里带版本号，加载时版本不对就忽略、重建。因为 BM25 的构建逻辑改过（v3 加了字段加权），旧缓存结构不同，直接用会出错。<strong>这是&quot;缓存失效&quot;的标准做法。</strong></p>
+<p>③ <strong><code>save()</code> 为什么先写 <code>.tmp</code> 再 <code>replace</code></strong>：</p>
+<pre><code class="language-python">tmp = path.with_suffix(&quot;.tmp&quot;)
+with tmp.open(&quot;wb&quot;) as fh:
+    pickle.dump(payload, fh)
+tmp.replace(path)      # 原子替换
+</code></pre>
+<p>如果直接往 <code>bm25.pkl</code> 里写，写到一半进程被杀，就留下一个损坏的文件，下次启动直接崩。先写临时文件再原子改名，任何时刻 <code>bm25.pkl</code> 要么是旧的完整版、要么是新的完整版，不存在半个。</p>
+<p><strong>这个套路在本项目出现 3 次</strong>（BM25 存盘、docstore 存盘、报告写文件），是个可以主动讲的一致设计。</p>
+<h4>3.4.3 <code>rag/vector.py</code>（132 行）— 向量检索</h4>
+<p><strong>一句话职责</strong>：把文档转成向量存进 ChromaDB，查询时算余弦相似度取最近的。</p>
+<p><strong>核心概念：什么是&quot;向量检索&quot;</strong></p>
+<p>把一句话变成一串数字（比如 512 个浮点数），语义相近的句子，这串数字在空间里也靠得近。</p>
+<pre><code>&quot;01背包内层循环为什么倒序&quot;  → [0.12, -0.34, 0.56, ...]  ┐
+                                                        ├ 夹角小 → 余弦相似度高 → 判定相关
+&quot;完全背包的遍历顺序问题&quot;    → [0.11, -0.31, 0.58, ...]  ┘
+</code></pre>
+<p>好处：学生用词和题库用词不一致时也能召回（&quot;倒着写&quot; ≈ &quot;倒序&quot;）。
+坏处：短文本上很不准（见 §4.2 的实测数据，向量单独用 Hit@1 只有 0.240）。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>干什么</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_init</code></td>
+<td>加载模型 + 连 Chroma</td>
+<td><code>local_files_only=True</code>，绝不联网</td>
+</tr>
+<tr>
+<td><code>upsert</code></td>
+<td>批量写向量</td>
+<td>每批 64 条，<code>normalize_embeddings=True</code></td>
+</tr>
+<tr>
+<td><code>query</code></td>
+<td>查最近的</td>
+<td><code>similarity = 1 - distance</code>（cosine 空间）</td>
+</tr>
+<tr>
+<td><code>existing_ids</code></td>
+<td>已入库的 id 集合</td>
+<td>支持增量续跑</td>
+</tr>
+<tr>
+<td><code>delete_ids</code></td>
+<td>按 id 删</td>
+<td>合规清除用</td>
+</tr>
+<tr>
+<td><code>reset</code></td>
+<td>清空重建</td>
+<td><code>index --reset</code> 用</td>
+</tr>
+</tbody>
+</table>
+<p><strong>必须讲出去的两个点</strong></p>
+<p>① <strong><code>local_files_only=True</code> + <code>available</code> 标志 = 不联网 + 可降级</strong></p>
+<pre><code class="language-python">try:
+    self._init()
+except Exception as exc:
+    log.warning(&quot;向量检索不可用，降级为 BM25 单路：%s&quot;, exc)
+</code></pre>
+<p>模型只从本地缓存加载。国内直连 HuggingFace 会长时间重试然后超时，卡住整个页面。所以：模型不在本地 → 直接判 <code>available=False</code> → 上层自动退化成纯词法检索 → 系统仍然能用。</p>
+<p><strong>【坑】</strong> 这是最容易问的点：&quot;如果向量库挂了你的系统还能用吗？&quot; 答：能，退化成 BM25 单路，检索质量下降但服务不中断，日志里会明说&quot;向量检索不可用&quot;。</p>
+<p>② <strong>为什么用余弦相似度而不是欧氏距离</strong>：文档长短不一，欧氏距离会被&quot;向量长度&quot;干扰；余弦只看方向，不受长度影响。代码里用了 <code>normalize_embeddings=True</code>，向量先归一化，此时余弦相似度就等于内积，算得快。</p>
+<h4>3.4.4 <code>rag/rerank.py</code>（178 行）— 重排</h4>
+<p><strong>一句话职责</strong>：对融合后的头部候选做精排；模型不在就用融合打分兜底。</p>
+<p><strong>为什么需要重排</strong>（这是概念题，必须懂）</p>
+<ul>
+<li>向量召回是<strong>双塔</strong>结构：query 和 doc <strong>各自</strong>编码成向量，再算相似度。好处是 doc 的向量可以离线算好，快；坏处是两者从来没有&quot;见过面&quot;，抓不住细粒度语义。</li>
+<li>cross-encoder 把 <code>(query, doc)</code> <strong>拼在一起</strong>送进模型，能判断&quot;问的是内层为什么倒序&quot;和&quot;倒序写法的解释&quot;之间的精细对应。准，但必须实时算，慢（O(n) 次前向）。</li>
+</ul>
+<p>所以流程是：<strong>双塔粗筛 24 条 → cross-encoder 精排 24 条</strong>。用少量算力换精度。</p>
+<p><strong>三种后端（代码里叫 backend）</strong></p>
+<table>
+<thead>
+<tr>
+<th>backend</th>
+<th>什么时候</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cross-encoder</code></td>
+<td>模型已缓存且加载成功</td>
+<td>真重排</td>
+</tr>
+<tr>
+<td><code>fusion-fallback</code></td>
+<td>开了重排但模型没缓存</td>
+<td>退化成 <code>0.55×语义 + 0.30×词面重合 + 0.15×词法分</code></td>
+</tr>
+<tr>
+<td><code>off</code></td>
+<td>配置里关了重排</td>
+<td>原样返回，保持 RRF 顺序</td>
+</tr>
+</tbody>
+</table>
+<p><strong>这个 <code>rerank_backend()</code> 的结果会写进检索结果的 meta 里</strong>，答辩时可以打开任意一条回答，看到&quot;这次到底走的哪条路&quot;。<strong>这是&quot;可观测性&quot;的具体例子。</strong></p>
+<p><strong>三个工程细节</strong></p>
+<p>① <strong>LRU 缓存</strong>（129~167 行）：键是 <code>(query, 候选 id 序列, 模型名, max_length)</code>。</p>
+<pre><code class="language-python">if key in _CACHE:
+    cached = _CACHE.pop(key)   # 命中：先取出
+    _CACHE[key] = cached       # 再放回队尾 → 变成&quot;最近使用&quot;
+</code></pre>
+<p>效果：同一句话重复问，冷启动 2.85 秒 → <strong>14 毫秒</strong>。答辩现场反复问同一道题不会卡。</p>
+<p><strong>【坑】</strong> 缓存键必须带&quot;候选 id 序列&quot;，不能只用 query。因为同一句话在不同召回状态下候选可能不同，只按 query 缓存会返回错的分。</p>
+<p>② <strong>sigmoid 归一化</strong>（158 行）：</p>
+<pre><code class="language-python">hit.rerank_score = 1.0 / (1.0 + math.exp(-float(raw)))
+</code></pre>
+<p>cross-encoder 输出的是无界 logits（可能是 -8，可能是 +6）。sigmoid 压到 0~1，方便和别的分数量纲对齐。</p>
+<p>为什么不用 min-max 归一化？因为一批里只要有一个极端值，其他分全被压扁到 0.1 附近，排序信息就丢了。sigmoid 是逐条独立的，不受同批其他样本影响。</p>
+<p>③ 【坑】<strong>为什么 <code>rerank()</code> 必须接收调用方传入的 <code>settings</code>，不能用 <code>get_settings()</code></strong>（模块注释 15~18 行）：</p>
+<p>评测时 G1/G2/G3 这三组要&quot;关掉重排&quot;，G4 要&quot;打开重排&quot;。如果这里读全局配置，那模型一旦缓存好，G1/G2/G3 也会被静默重排 —— 消融实验就全废了。所以每个评测分组深拷贝一份 settings 传进来。</p>
+<p><strong>这是一个&quot;看起来多余、实际救命&quot;的参数。答辩如果被问&quot;你的消融实验怎么保证公平&quot;，这就是答案。</strong></p>
+<h4>3.4.5 【必读】<code>rag/index.py</code>（447 行）— 检索主引擎</h4>
+<p><strong>一句话职责</strong>：整个检索的门面。对外只有 <code>search()</code> 一个方法，内部做完召回、融合、重排、截断。</p>
+<p><strong>先看三个数据结构（dataclass）</strong></p>
+<table>
+<thead>
+<tr>
+<th>类</th>
+<th>是什么</th>
+<th>关键字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Document</code></td>
+<td>一篇文档（存在 docstore 里）</td>
+<td>id / title / content / tags / source / <code>problem_id</code> / 合规字段</td>
+</tr>
+<tr>
+<td><code>Hit</code></td>
+<td>一条检索结果</td>
+<td>各路分数 + 排名 + 命中词</td>
+</tr>
+<tr>
+<td><code>RetrievalResult</code></td>
+<td>一次检索的完整结果</td>
+<td>hits / level / cost_ms / meta</td>
+</tr>
+</tbody>
+</table>
+<p><code>Hit</code> 里为什么有那么多分数字段？</p>
+<pre><code class="language-python">score           # 最终排序分（重排分或相似度）
+similarity      # 门控用的置信度（max(向量, BM25归一化)）
+bm25_score      # BM25 原始分
+vector_score    # 余弦相似度
+rrf_score       # 融合分
+rerank_score    # 重排分（可能为 None）
+rank_bm25       # 在 BM25 那一路排第几
+rank_vector     # 在向量那一路排第几
+</code></pre>
+<p><strong>保留全部分数是为了可解释</strong>：答辩时能指着一条结果说&quot;它在 BM25 排第 2、向量排第 7、融合后第 3、重排后第 1&quot;。这是&quot;检索过程不是黑盒&quot;的证据。</p>
+<p><code>Document.problem_id</code> 是个巧妙设计（注释 37~39 行）：同一道题可能被切成多个片段，共享一个 <code>problem_id</code>。融合前先按它合并，否则一道长题解切成 5 片，就会吃掉 5 份融合分数，把别的题挤出去。</p>
+<p><strong><code>search()</code> 逐段拆解（这是全篇最需要读懂的函数）</strong></p>
+<p><strong>第 1 段：BM25 多查询并集（192~208 行）</strong></p>
+<pre><code class="language-python">for q in queries:                      # 最多 3 条查询
+    seen = set()
+    position = 0
+    for doc_id, score, terms in self.bm25.search(q, recall_k):
+        doc = self.docs.get(doc_id)
+        if doc is None or doc.problem_id in seen or not self._visible(doc):
+            continue                    # 跳过：不存在 / 同题重复 / 合规不可见
+        seen.add(doc.problem_id)
+        position += 1                   # 名次只在&quot;有效结果&quot;里递增
+        ...
+        bm25_ranks.setdefault(doc.problem_id, position)   # 只记最好名次
+        hit.bm25_score = max(hit.bm25_score, score)       # 只留最高分
+</code></pre>
+<p>三个细节：</p>
+<ul>
+<li><code>position</code> 手动计数而不是用循环下标 <code>i</code> —— 因为跳过了一些结果，名次要连续。</li>
+<li><code>setdefault</code> + <code>max</code> —— 同一道题被多条 query 命中时，只保留<strong>最好</strong>的名次和分数，不能累加（否则多问几个同义句就能把某条刷上去）。</li>
+<li><code>_visible(doc)</code> —— 合规闸门，放在召回<strong>入口</strong>而不是生成前。注释讲得很清楚：先取回再剔除，意味着泄露已经发生了（日志、trace、调试页面都留痕迹）。</li>
+</ul>
+<p><strong>第 2 段：向量召回（210~227 行）</strong></p>
+<pre><code class="language-python">if self.vector and self.vector.available:
+    vec_hits = self.vector.query(queries[0], recall_k)   # 只用主查询
+</code></pre>
+<p><strong>为什么只有主查询走向量</strong>：向量编码比 BM25 慢一个数量级（12.9ms vs 2.4ms），多查询会让延迟翻倍。BM25 快，所以允许它多跑几条。</p>
+<p><strong>第 3 段：元数据过滤（229~235 行）</strong></p>
+<pre><code class="language-python">if domain:
+    filtered = {k: v for k, v in hits.items()
+                if v.domain == domain or v.domain in (&quot;未分类&quot;, &quot;&quot;)}
+    hits = filtered or hits       # 过滤后为空就退回原集合
+</code></pre>
+<p><strong>【坑】</strong> 注意 <code>&quot;未分类&quot;</code> 必须放行。注释给了理由：&quot;不知道属于哪类&quot; ≠ &quot;不属于这类&quot;。如果严格过滤，AtCoder 那 1,510 条无标签语料在按领域检索时会集体消失。</p>
+<p><code>filtered or hits</code> 是保守兜底：宁可不按领域过滤，也不要返回空。</p>
+<p><strong>第 4 段：加权 RRF 融合（237~252 行）</strong></p>
+<pre><code class="language-python">k = settings.rrf_k        # 60
+for pid, hit in hits.items():
+    score = 0.0
+    if pid in bm25_ranks:
+        score += settings.weight_bm25 / (k + bm25_ranks[pid])
+    if pid in vec_ranks:
+        score += settings.weight_vector / (k + vec_ranks[pid])
+    if settings.type_boost and hit.source == &quot;curated&quot;:
+        score *= settings.curated_weight       # 精讲条目 ×1.15
+    hit.rrf_score = score
+</code></pre>
+<p><strong>为什么用 RRF 而不是&quot;分数加权求和&quot;</strong>：BM25 分是无界的（可能 3.7，可能 28.5），余弦相似度是 0~1，两者量纲不同，直接相加没有意义。RRF 只用<strong>排名</strong>，把量纲问题绕过去了。</p>
+<p>公式（<code>k=60</code>）：</p>
+<pre><code>RRF(d) = Σ  1 / (60 + rank_i(d))
+</code></pre>
+<p>排第 1 得 <code>1/61 ≈ 0.0164</code>，排第 24 得 <code>1/84 ≈ 0.0119</code>。<strong>注意这个衰减很平缓</strong>——这正是 RRF 的特点：它不相信任何单路的绝对分数，只相信&quot;两路都排前面&quot;。</p>
+<p><code>k=60</code> 的作用是压平头部差异：k 越大，第 1 名和第 10 名的差距越小，融合更&quot;民主&quot;。60 是原论文的默认值。</p>
+<p><code>curated_weight = 1.15</code> 是<strong>结构性倾斜</strong>：8,558 条里只有 96 条是人工精讲，剩下 8,462 条是薄的考点提示。不倾斜的话，精讲会被数量淹没。</p>
+<p><strong>第 5 段：重排（254~257 行）</strong></p>
+<pre><code class="language-python">from acm_coach.rag.rerank import rerank
+ranked = rerank(query, ranked, settings)    # 注意传的是自己的 settings
+</code></pre>
+<p><code>ranked</code> 在上一步已经截到 <code>rerank_top_n = 24</code> 条——只对头部 24 条做 cross-encoder，因为它是 O(n) 次前向。</p>
+<p><strong>第 6 段：归一化 + 三档判定（259~357 行）</strong></p>
+<p>这段是全系统最需要理解的算法，单独放在 §4.2 讲。这里先记住两个函数名：<code>_normalize()</code> 算置信度，<code>_select()</code> 决定留几条、返回什么 level。</p>
+<p><strong>第 7 段：返回 + 日志（264~282 行）</strong></p>
+<pre><code class="language-python">meta={
+    &quot;bm25_candidates&quot;: len(bm25_ranks),
+    &quot;vector_candidates&quot;: len(vec_ranks),
+    &quot;rerank&quot;: bool(...),
+    &quot;rerank_backend&quot;: rerank_backend(),      # cross-encoder / fusion-fallback / off
+    &quot;quota_applied&quot;: quota_applied,
+    &quot;queries&quot;: queries,                      # 实际检索用的查询，便于复现
+}
+</code></pre>
+<p><strong>这些 meta 会一路传到前端</strong>，在&quot;检索过程&quot;折叠面板里显示。答辩现场点开，就能自证&quot;我的混合检索真的两路都跑了&quot;。</p>
+<p><strong>另外两个函数</strong></p>
+<p><code>keyword_search(text, top_k)</code>（359~371 行）：纯词法、毫秒级，专门给&quot;相似题推荐&quot;用。为什么不走完整 <code>search()</code>？因为详情页只需要&quot;沾边就行&quot;的推荐，不需要三档门控和重排，用完整流程是浪费。</p>
+<p><code>start_warmup()</code>（414~443 行）：后台线程预热。见 §4.5。</p>
+<h4>3.4.6 <code>rag/query.py</code>（170 行）— 查询构造</h4>
+<p><strong>一句话职责</strong>：把&quot;学生怎么说&quot;翻译成&quot;检索怎么查&quot;。这是检索质量的第一道闸门。</p>
+<p><strong>它解决的三类真实失败</strong>（注释 4~7 行）：</p>
+<table>
+<thead>
+<tr>
+<th>失败</th>
+<th>例子</th>
+<th>后果</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整段粘代码</td>
+<td>学生贴 80 行 C++</td>
+<td>代码 token 落进向量空间的无意义区域，召回全跑偏</td>
+<td><code>split_code()</code> 剥掉</td>
+</tr>
+<tr>
+<td>多轮追问丢主语</td>
+<td>&quot;那内层为什么倒序&quot;</td>
+<td>丢了&quot;01 背包&quot;锚点，检索漂移</td>
+<td><code>topic_anchor()</code> 补上</td>
+</tr>
+<tr>
+<td>口语 vs 书面语</td>
+<td>&quot;TLE&quot;&quot;板子&quot;&quot;对拍&quot;</td>
+<td>字面不匹配，召回率低</td>
+<td><code>SYNONYMS</code> 扩展</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>split_code()</code>（62~74 行）怎么判断一行是不是代码</strong></p>
+<pre><code class="language-python">if not s or _CJK.search(s):        # 含中文 → 认为是自然语言
+    return False
+return any(tok in s for tok in _CODE_TOKENS)   # 含 ; { } #include 等 → 代码
+</code></pre>
+<p>策略：<strong>含中文的行算自然语言，纯 ASCII 且带代码符号的算代码</strong>。简单但有效（学生题面是中文，代码是英文）。</p>
+<pre><code class="language-python">if len(code_lines) &gt;= 2:                     # 至少 2 行像代码才拆分
+    return &quot; &quot;.join(kept), &quot;\n&quot;.join(fenced + [...])
+return &quot; &quot;.join(kept + code_lines), ...      # 否则全当自然语言
+</code></pre>
+<p>为什么要&quot;至少 2 行&quot;？因为一句话里带个分号不该被误判成代码。</p>
+<p><strong><code>CODE_SIGNALS</code>（24~42 行）怎么从代码反推算法</strong></p>
+<pre><code class="language-python">(r&quot;dp\s*\[&quot;, &quot;动态规划&quot;),
+(r&quot;priority_queue|heapq&quot;, &quot;堆 优先队列&quot;),
+(r&quot;parent\s*\[|fa\s*\[|find\s*\(&quot;, &quot;并查集&quot;),
+(r&quot;0x3f3f3f3f|INF|dist\s*\[&quot;, &quot;最短路&quot;),
+...
+</code></pre>
+<p>正则匹配 → 得到算法术语 → 拼到查询里。于是&quot;帮我看看这段代码&quot;（+ 一段带 <code>dp[</code> 的代码）会变成&quot;帮我看看这段代码 动态规划&quot;。</p>
+<p><strong>【坑】</strong> 这是规则匹配，会有误判（比如变量名叫 <code>dp</code> 但其实不是 DP）。答辩如果被问&quot;这准确吗&quot;，诚实答：<strong>这是启发式补充，只用于提升召回，判错了最多多召回几条噪声，由后面的三档门控兜住</strong>。</p>
+<p><strong><code>topic_anchor()</code>（104~121 行）</strong></p>
+<pre><code class="language-python">for title in (last_titles or [])[:1]:      # 优先用上一轮命中的题名
+    parts.append(title)
+for msg in reversed(history):              # 再往前找用户消息
+    if msg[&quot;role&quot;] != &quot;user&quot;: continue
+    nl, _ = split_code(msg[&quot;content&quot;])     # 只要自然语言部分
+    if not nl or _SMALLTALK.match(nl): continue   # 跳过&quot;你好&quot;&quot;谢谢&quot;
+    parts.append(nl[:50])
+    if used &gt;= max_turns: break            # 最多 2 轮
+return squash(&quot; &quot;.join(parts))[:90]         # 总长不超过 90 字
+</code></pre>
+<p><strong>注意 <code>[:50]</code> 和 <code>[:90]</code> 两个截断</strong>：锚点只是&quot;提示话题&quot;，不需要完整复述历史，太长会污染查询。</p>
+<p><strong><code>build_query()</code>（124~161 行）最终产出</strong></p>
+<pre><code class="language-python">{
+  &quot;query&quot;: &quot;...&quot;,        # 主查询
+  &quot;queries&quot;: [...],      # 1~3 条（有代码信号时会多一条纯术语查询）
+  &quot;mode&quot;: &quot;direct|code|anchor|rule&quot;,   # 查询是怎么构造的
+  &quot;anchor&quot;: &quot;...&quot;,       # 话题锚点
+  &quot;signals&quot;: [...],      # 识别出的算法术语
+  &quot;is_followup&quot;: bool,
+  &quot;is_code&quot;: bool,
+}
+</code></pre>
+<p><code>mode</code> 有四种取值，<strong>这个值会显示在前端&quot;检索过程&quot;里</strong>，让人一眼看出&quot;这次是纯代码提问，所以走了规则扩展路径&quot;。</p>
+<h4>3.4.7 <code>rag/packer.py</code>（59 行）— 上下文打包</h4>
+<p><strong>一句话职责</strong>：把检索结果压进大模型的上下文预算，并编好 <code>[1][2]</code> 引用号。</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dedupe(hits)</code></td>
+<td>按标题去重（同题不同切片只留一条）</td>
+</tr>
+<tr>
+<td><code>pack(hits, budget)</code></td>
+<td>按字符预算贪心装入，返回 <code>(装入的条目, 拼好的文本)</code></td>
+</tr>
+<tr>
+<td><code>citation_hint(hits)</code></td>
+<td>生成&quot;可用引用&quot;提示</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">for hit in dedupe(hits):
+    snippet = hit.content[:PER_ITEM_CHAR_CAP]      # 每条最多 900 字
+    cost = len(snippet) + len(hit.title) + 40      # 粗估字符开销
+    if selected and used + cost &gt; budget:          # 预算不够就停
+        break
+    selected.append(hit)
+</code></pre>
+<p><strong>三个约束</strong>（注释 4~7 行）：</p>
+<ol>
+<li><strong>同题去重</strong> —— 否则 6 个名额被同一道题占满。</li>
+<li><strong>预算控制</strong> —— 默认 4,000 字符。中文大致 1 字 ≈ 1 token 量级，留了安全边际。</li>
+<li><strong>可溯源编号</strong> —— <code>[1][2]</code> 与前端显示的 sources 列表<strong>顺序一致</strong>。</li>
+</ol>
+<p><strong>【坑】</strong> 注释里那句&quot;<code>pack</code> 可能因预算丢弃条目，保持引用编号与实际上文一致&quot;（<code>chat_service.py:175</code>）是个关键细节。因为 <code>pack</code> 会丢条目，所以后面拼提示词用的是 <code>pack</code> 返回的 <code>hits</code>，不是原始的 <code>result.hits</code>。如果这里用错了，会出现&quot;回答里引用 [3]，但参考资料只有 2 条&quot;的尴尬。</p>
+<h4>3.4.8 <code>rag/docstore.py</code>（47 行）— 文档快照</h4>
+<p><strong>一句话职责</strong>：把全部文档落成一个 JSONL 文件，检索时从内存读，不回数据库查。</p>
+<p><strong>为什么要有这个</strong>：如果每次检索都去数据库 <code>SELECT</code> 8,558 条正文，一次请求就要几百毫秒。改成启动时把快照全读进内存（一个 dict），检索时 O(1) 查表。</p>
+<p><strong>为什么用 JSONL 而不是 pickle</strong>：可读、可 diff、可以直接给论文附录做样本核查。一行一个 JSON 对象。</p>
+<hr />
+<hr />
+<h3 id="3-5-services-编排层-5-个文件-约-850-行">3.5 <code>services/</code> — 编排层（5 个文件，约 850 行）</h3>
+<p><strong>这一层的定位</strong>：不含检索算法、不含 SQL、不含 HTTP，只负责&quot;按顺序把别人做好的零件接起来&quot;。换向量库、换模型、换前端都不用改这层。</p>
+<h4>3.5.1 <code>services/intent.py</code>（89 行）— 意图识别</h4>
+<p><strong>一句话职责</strong>：把学生的话分成 5 类，决定用哪套提示词策略。</p>
+<table>
+<thead>
+<tr>
+<th>意图</th>
+<th>中文</th>
+<th>典型输入</th>
+<th>后续策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>greeting</code></td>
+<td>问候/自我介绍</td>
+<td>&quot;你好&quot;&quot;你能做什么&quot;</td>
+<td>不检索，直接介绍能力</td>
+</tr>
+<tr>
+<td><code>chitchat</code></td>
+<td>闲聊/学习方法</td>
+<td>&quot;怎么才能上分&quot;</td>
+<td>给建议，不硬套题目</td>
+</tr>
+<tr>
+<td><code>code_request</code></td>
+<td>索要完整代码</td>
+<td>&quot;直接给我代码&quot;</td>
+<td><strong>必须拒绝</strong>，给伪代码骨架 + 反问</td>
+</tr>
+<tr>
+<td><code>algorithm</code></td>
+<td>算法题目/知识点</td>
+<td>&quot;01背包为什么倒序&quot;</td>
+<td>引导式讲解 + 检索</td>
+</tr>
+<tr>
+<td><code>strategy</code></td>
+<td>竞赛策略/训练规划</td>
+<td>&quot;帮我定个训练计划&quot;</td>
+<td>给可执行计划</td>
+</tr>
+</tbody>
+</table>
+<p><strong>判定顺序（这个顺序是设计出来的，不是随便排的）</strong></p>
+<pre><code class="language-python">1. 命中&quot;给我代码&quot;类短语  → code_request     ← 优先级最高，因为最需要拦
+2. 短句 + 问候词        → greeting
+3. 策略关键词           → strategy
+4. 算法关键词           → algorithm
+5. 代码复盘正则         → algorithm         ← 关键：先关键词，再正则
+6. 算法提问正则         → algorithm
+7. 含&quot;代码/这段&quot;兜底    → algorithm         ← 宁可当算法题，不当闲聊
+8. 其他                 → chitchat
+</code></pre>
+<p><strong>【坑】<code>CODE_REVIEW_PATTERNS</code>（41~48 行）为什么单独存在</strong>：</p>
+<pre><code class="language-python">r&quot;(看|读|检查|分析|讲|解释|看懂|读懂|看完).{0,6}(代码|这段|上面|刚才)&quot;,
+r&quot;(复杂度|时间复杂度|空间复杂度).{0,6}(多少|是|怎么算|对吗)&quot;,
+r&quot;我(刚|写|做|贴|AC)(完|的|了)?.{0,6}(代码|题|思维题)&quot;,
+</code></pre>
+<p>问题背景：学生贴了自己的代码问&quot;这段对不对&quot;，如果被判成 <code>chitchat</code>，提示词会告诉模型&quot;这是闲聊，不要引入具体题目&quot;，模型就会拒绝分析代码 —— 而学生明明只是想让 AI 看看自己的代码。</p>
+<p>所以这类<strong>必须落到 <code>algorithm</code></strong>。这是真实踩坑改出来的。</p>
+<p><strong>为什么用规则不用分类模型</strong>（注释 4~7 行，三条理由背下来）：</p>
+<ol>
+<li>意图集合小、边界清晰，规则可达 95%+ 准确率，且<strong>完全可解释</strong>（能指出是哪条规则命中的）；</li>
+<li>零延迟、零成本，答辩可断言&quot;这一层不依赖任何外部服务，断网也能跑&quot;；</li>
+<li><strong>误判代价低</strong> —— 意图只影响提示词策略，不影响是否检索（除问候外都要检索）。判错了最多是回答风格不对，不会答错题。</li>
+</ol>
+<p>第 3 条是最有说服力的：<strong>决策的影响面决定了它值不值得上模型。</strong></p>
+<h4>3.5.2 <code>services/llm.py</code>（139 行）— 大模型访问</h4>
+<p><strong>一句话职责</strong>：封装 DeepSeek 调用，流式输出，超长自动续写，无 Key 自动降级。</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LLMClient.__init__</code></td>
+<td>有 API Key 就建 OpenAI 客户端，没有就留 <code>None</code></td>
+</tr>
+<tr>
+<td><code>LLMClient.available</code></td>
+<td>属性，<code>_client is not None</code></td>
+</tr>
+<tr>
+<td><code>LLMClient.stream</code></td>
+<td>流式生成 + 续写 + 去重</td>
+</tr>
+<tr>
+<td><code>_continue_messages</code></td>
+<td>构造&quot;接着写&quot;的对话</td>
+</tr>
+<tr>
+<td><code>_strip_overlap</code></td>
+<td>裁掉续写时重复的结尾</td>
+</tr>
+<tr>
+<td><code>extractive_answer</code></td>
+<td>无大模型时的降级作答</td>
+</tr>
+</tbody>
+</table>
+<p><strong>难点一：为什么会有&quot;续写&quot;逻辑</strong></p>
+<p>大模型单次输出有 <code>max_tokens</code> 上限（这里 4096）。回答被截断时，API 返回的 <code>finish_reason</code> 是 <code>&quot;length&quot;</code> 而不是 <code>&quot;stop&quot;</code>。</p>
+<pre><code class="language-python">if finished != &quot;length&quot;:
+    return                       # 正常结束
+if continues &gt;= max_continue:
+    yield &quot;（回答较长，已达单次上限，回复「继续」我接着讲。）&quot;
+    return
+continues += 1
+convo = _continue_messages(messages, gathered)   # 带上已生成的内容，要求接着写
+</code></pre>
+<p><code>_continue_messages</code> 做的事：</p>
+<pre><code class="language-python">return messages + [
+    {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;&quot;.join(gathered)[-800:]},   # 只带最后 800 字
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;你的上一条回复被截断了，请从断开那句接着写&quot;},
+]
+</code></pre>
+<p><strong>为什么只带最后 800 字</strong>：全带会浪费 token；不带模型就不知道写到哪了。</p>
+<p><strong>难点二：<code>_strip_overlap</code> 为什么必要</strong></p>
+<p>续写时模型经常把上一段的结尾重复一遍。比如上段结尾是&quot;因此内层必须&quot;，续写开头又是&quot;因此内层必须倒序&quot;。不处理就会出现&quot;因此内层必须因此内层必须倒序&quot;。</p>
+<pre><code class="language-python">for k in range(min(len(text), len(prev), 200), 3, -1):
+    if prev.endswith(text[:k]):     # 从长到短试：新文本的前 k 个字符 == 旧文本的结尾？
+        return text[k:]             # 裁掉重复部分
+return text
+</code></pre>
+<p>思路：从最长可能的重叠（200 字符）往下试，找到第一个匹配就裁掉。<strong>从长到短是关键</strong>，从短到长会裁掉不该裁的。</p>
+<p><strong>难点三：没有 API Key 怎么办</strong></p>
+<pre><code class="language-python">def extractive_answer(sources, question, level):
+    yield &quot;【未配置大模型，以下为题库检索结果摘录】\n\n&quot;
+    for idx, src in enumerate(sources, 1):
+        solution = re.search(r&quot;解题思路[:：]\s*(.+?)(?:\n常见错误|$)&quot;, body, re.S)
+        ...
+</code></pre>
+<p>只摘录、不推理。<strong>为什么要有这个</strong>（注释第 5~6 行）：</p>
+<ul>
+<li>任何环境都能演示（答辩现场断网也能跑通全流程）</li>
+<li>自动化测试不依赖外部 API（否则测试会因为欠费/限流随机失败）</li>
+<li>降级路径本身是系统鲁棒性的证明</li>
+</ul>
+<p><strong>【坑】</strong> 别把这个说成&quot;我们的备用方案很完善&quot;。如实说：<strong>这是保证可演示、可测试的降级路径，回答质量明显低于大模型模式</strong>。</p>
+<h4>3.5.3 【必读】<code>services/chat_service.py</code>（273 行）— 对话编排</h4>
+<p><strong>一句话职责</strong>：把意图、查询、检索、打包、提示词、生成、落库串成一条流水线。<strong>这是全系统的中枢，读懂这一个文件就懂了 60% 的架构。</strong></p>
+<p><strong>模块级常量：<code>SYSTEM_PROMPT</code>（33~52 行）</strong></p>
+<p>这是给大模型的人设 + 规则，<strong>答辩时老师很可能让你念一段</strong>。它由两部分组成：</p>
+<p>教学原则 6 条：</p>
+<pre><code>1. 引导优先：不给可提交的完整代码，用提问、提示、反例引导
+2. 忠于资料：具体题目的解法只依据【参考资料】，没有就说&quot;题库未收录&quot;
+3. 来源分级：【精讲】可作题解依据；【考点提示】只描述考查方向
+4. 可溯源：引用时用 [1][2] 标注
+5. 一次只问一个关键问题
+6. 语气严厉但耐心
+</code></pre>
+<p><strong>代码分析例外</strong>（45~52 行，优先级高于原则 2 和 5）：</p>
+<pre><code>当学生贴出自己的代码，这段代码属于&quot;学生提供的材料&quot;，不是题库资料。
+你可以、也应当就代码本身逐段分析：做了什么、逻辑对不对、复杂度多少。
+不得因为【参考资料】未收录该题就拒绝分析，也不得说&quot;我没看完代码&quot;。
+</code></pre>
+<p><strong>【坑】这段&quot;例外&quot;是本项目最有价值的一个细节，一定要会讲。</strong></p>
+<p>问题背景：原则 2 说&quot;资料没有就不许答&quot;。但学生贴代码问&quot;这段对不对&quot;时，模型会机械套用原则 2，回答&quot;题库未收录该题，我无法判断&quot; —— 明明代码就在眼前，这就是<strong>过度保守导致的失效</strong>。</p>
+<p>修复方式：在提示词里显式划清边界 —— <strong>&quot;标准解法&quot;归原则 2 管，&quot;分析学生给的代码&quot;不归它管</strong>。并且给出可执行的判断依据：&quot;如果本轮上下文里没有代码，才说明看不到&quot;。</p>
+<p>这体现的是&quot;约束要有边界，不能一刀切&quot;，比单纯说&quot;我加了防幻觉提示词&quot;深刻得多。</p>
+<p><strong><code>INTENT_GUIDANCE</code>（54~70 行）</strong></p>
+<p>五种意图五段提示词。以 <code>code_request</code> 为例：</p>
+<pre><code>【意图】学生索要完整代码。必须拒绝直接给代码：先指出关键步骤，
+再给伪代码骨架或关键片段，最后用一个问题引导学生补全。
+</code></pre>
+<p><strong>注意这是&quot;提示词层的拒绝&quot;，不是代码层的拒绝。</strong> 系统没有写 <code>if &quot;给我代码&quot; in prompt: return &quot;不给&quot;</code>，而是告诉模型&quot;遇到这种要这样处理&quot;。因为生硬的代码层拦截会把&quot;帮我写一下这个思路的代码片段&quot;也拦掉。</p>
+<p><strong><code>keep_history_content()</code>（73~101 行）— 代码感知的历史截断</strong></p>
+<p>这个函数值得单独讲，因为它是&quot;看起来简单、实际很讲究&quot;的典型。</p>
+<p>问题：多轮对话要把历史消息塞进上下文，但历史可能很长，必须截断。旧做法是 <code>content[:1500]</code> —— <strong>从头截 1500 字</strong>。</p>
+<p>后果：学生先贴了 800 字题面，再贴代码。截断后代码整段被切掉，模型看不到代码，只能说&quot;我没看完代码&quot;。</p>
+<p>新做法：</p>
+<pre><code class="language-python">if len(content) &lt;= text_cap:        # 短消息（≤3000 字）原样保留
+    return content
+
+nl, code = split_code(content)
+if not code.strip():               # 纯文本长消息：只保留尾部
+    return content[-text_cap:]     # ← 因为结论在尾部
+
+# 含代码的消息：拆成两段分别保留
+kept_code = code[:code_cap]        # 代码按 6000 字上限完整保留
+if len(nl) &lt;= 2 * nl_keep:
+    kept_nl = nl
+else:
+    kept_nl = f&quot;{nl[:600]}\n…（中间省略）…\n{nl[-600:]}&quot;   # 自然语言保头尾
+return f&quot;{kept_nl}\n\n【学生代码】\n{kept_code}&quot;
+</code></pre>
+<p>三个上限都在 <code>config.py</code> 里可调：<code>history_text_cap=3000 / history_code_cap=6000 / history_nl_keep=600</code>。</p>
+<p><strong>为什么纯文本留尾部、代码留全部</strong>：纯文本对话的结论在后面（&quot;所以我觉得是这样&quot;）；代码没有&quot;尾部更重要&quot;这回事，但必须完整才看得懂。</p>
+<p><strong><code>build_messages()</code>（117~142 行）— 拼提示词</strong></p>
+<p>结构是：</p>
+<pre><code class="language-python">messages = [
+    {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: SYSTEM_PROMPT},
+    ...最近 3 轮历史（经 keep_history_content 处理）...,
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_block},
+]
+</code></pre>
+<p><code>user_block</code> 的拼法：</p>
+<pre><code>{意图指引}
+
+{检索约束}          ← 根据 level 三选一
+【参考资料】
+[1] 01背包（难度：中等；标签：动态规划；类型：精讲）
+...正文...
+
+【学生本次问题】
+01背包内层循环为什么必须倒序？
+</code></pre>
+<p>三种检索约束（127~134 行）：</p>
+<table>
+<thead>
+<tr>
+<th>level</th>
+<th>提示词原文</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>none</code></td>
+<td>&quot;题库中未检索到相关条目，若问标准解法须先声明'题库未收录'&quot;</td>
+<td>强制拒答，防编造</td>
+</tr>
+<tr>
+<td><code>weak</code></td>
+<td>&quot;仅有弱相关条目，须提示'以下内容相关度有限'&quot;</td>
+<td>降级引用</td>
+</tr>
+<tr>
+<td><code>strong</code></td>
+<td>&quot;以下为强相关条目，可直接作为回答依据&quot;</td>
+<td>正常作答</td>
+</tr>
+</tbody>
+</table>
+<p><strong>这就是&quot;三档门控&quot;最终怎么影响回答质量的地方。</strong> 检索层的判定结果，直接变成提示词里的一句话。链条完整：<code>_select()</code> 出 level → <code>build_messages()</code> 翻译成约束 → 模型照做。</p>
+<p><strong><code>ChatService.stream()</code>（154~234 行）— 主流程</strong></p>
+<p>已经在前面的 §1.2 走过一遍，这里补充三个代码细节：</p>
+<pre><code class="language-python"># ① 问候语不检索
+if intent == &quot;greeting&quot;:
+    result = RetrievalResult(hits=[], level=&quot;none&quot;, query=query_text, mode=mode)
+else:
+    with metrics.timer(&quot;retrieval&quot;):
+        result = self.retriever.search(query_text, queries=queries, mode=mode)
+
+# ② 先落用户消息，再 yield meta
+self.chat.add_message(session.id, &quot;user&quot;, prompt, intent=intent)
+yield {&quot;event&quot;: &quot;meta&quot;, &quot;data&quot;: {...}}
+
+# ③ 无大模型时切降级路径
+if self.llm.available:
+    gen = self.llm.stream(messages)
+else:
+    gen = extractive_answer([...], prompt, result.level)
+</code></pre>
+<p><strong>为什么先写用户消息再 yield</strong>：前端收到 <code>meta</code> 就会渲染&quot;检索到 N 条&quot;，此时用户消息必须已经落库，否则用户刷新页面会看到&quot;回答有、问题没有&quot;。</p>
+<p><strong><code>_maybe_rewrite()</code>（249~273 行）— 可选的查询改写</strong></p>
+<pre><code class="language-python">if settings.query_rewrite == &quot;off&quot; or not self.llm.available:
+    return &quot;&quot;
+if settings.query_rewrite != &quot;on&quot; and not qinfo[&quot;is_followup&quot;]:
+    return &quot;&quot;              # auto 模式：只有追问才改写
+if not qinfo[&quot;anchor&quot;]:
+    return &quot;&quot;              # 没有话题锚点，改了也没用
+# 调大模型，temperature=0.0，max_tokens=64
+</code></pre>
+<p>三道闸门：<strong>关着的、不是追问、没锚点 → 都不改</strong>。因为改写要多花一次大模型调用（几百毫秒 + 钱），只在&quot;确实会丢主语&quot;的场景才值得。</p>
+<p>返回前还有一层过滤：</p>
+<pre><code class="language-python">if 2 &lt;= len(candidate) &lt;= 60 and not any(w in candidate for w in (&quot;抱歉&quot;, &quot;无法&quot;, &quot;作为&quot;)):
+    return candidate
+</code></pre>
+<p><strong>为什么过滤&quot;抱歉/无法/作为&quot;</strong>：模型有时候不按指令输出，而是回答&quot;抱歉，我无法……&quot;。这种垃圾结果如果拿去检索，比不改写更糟。</p>
+<h4>3.5.4 <code>services/knowledge_service.py</code>（251 行）— 知识入库</h4>
+<p><strong>一句话职责</strong>：把多来源语料（txt / jsonl / 爬虫结果）解析成统一的入库契约。</p>
+<p><strong>语料的两类边界（这是全项目的核心约定，必须记住）</strong></p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th><code>source</code> 值</th>
+<th>内容</th>
+<th>可信度</th>
+<th>数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>人工精讲</td>
+<td><code>curated</code></td>
+<td>题解 / 知识点卡 / 竞赛元知识</td>
+<td><strong>可作题解依据</strong></td>
+<td>96</td>
+</tr>
+<tr>
+<td>平台元数据</td>
+<td><code>cf</code> / <code>atcoder</code></td>
+<td>标题/难度/标签加工的考点摘要</td>
+<td><strong>只能提示考点</strong></td>
+<td>8,462</td>
+</tr>
+</tbody>
+</table>
+<p><strong>这个边界不是技术问题，是内容责任问题</strong>：AI 如果拿&quot;考点提示&quot;当题解讲，就会编造复杂度细节。所以来源分级一路传到提示词（<code>format_sources</code> 里把 <code>curated</code> 标成【精讲】，其余标成【考点提示】）。</p>
+<p><strong><code>parse_curated_text()</code>（52~90 行）— 解析 txt 格式</strong></p>
+<p>语料格式契约：</p>
+<pre><code>题目：01 背包
+难度：中等
+标签：动态规划,背包
+描述：...
+题解思路：...
+常见错误：...
+---
+题目：下一个...
+</code></pre>
+<p>解析逻辑：</p>
+<pre><code class="language-python">blocks = re.split(r&quot;\n\s*---\s*\n&quot;, text)      # 按 --- 切块
+for line in block.splitlines():
+    m = re.match(r&quot;^([\u4e00-\u9fff]{2,6})[:：]\s*(.*)$&quot;, line.strip())
+    if m and m.group(1) in {&quot;题目&quot;, &quot;难度&quot;, ...}:   # 是字段名
+        current = m.group(1)
+        fields[current] = m.group(2)
+    elif current:
+        fields[current] = f&quot;{fields[current]}\n{line.strip()}&quot;   # 续行拼到上一个字段
+</code></pre>
+<p>正则 <code>[\u4e00-\u9fff]{2,6}</code> 的意思是&quot;2 到 6 个汉字&quot;——正好覆盖&quot;题目&quot;&quot;难度&quot;&quot;题解思路&quot;&quot;常见错误&quot;这些字段名，又不会把正文误判成字段名。<strong>这个 <code>{2,6}</code> 是有依据的，被问到要说得出。</strong></p>
+<p><strong><code>quality_gate()</code>（187~204 行）— 入库门禁</strong></p>
+<pre><code class="language-python">if not item.get(&quot;title&quot;) or not item.get(&quot;tags&quot;):
+    return False                                   # 必填缺失
+max_chars = 500 if entry_type == &quot;考点提示&quot; else 2400
+if not (MIN_CONTENT_CHARS &lt;= len(content) &lt;= max_chars):
+    return False                                   # 长度越界
+for pattern in _REJECT_PATTERNS:                   # 版权特征
+    if pattern.search(content):
+        return False
+</code></pre>
+<p><code>_REJECT_PATTERNS</code> 拦的是什么：</p>
+<pre><code class="language-python">re.compile(r&quot;样例输入|样例输出|sample input|sample output&quot;, re.I)
+re.compile(r&quot;输入格式[:：].{80,}&quot;, re.S)
+</code></pre>
+<p><strong>【坑】这是版权合规的技术落点，一定要会讲：</strong></p>
+<ul>
+<li>只存平台 API 返回的元数据 + 自撰的考点摘要，<strong>不抓题面、不存样例</strong>。</li>
+<li>门禁按形态限长度：考点提示 ≤ 500 字。原因很直接——2,400 字足够塞下一整段题面，而正则只能拦带&quot;样例输入&quot;标记的，那就等于给&quot;偷偷存题面&quot;留了口子。</li>
+<li>所以用长度做第二道闸。</li>
+</ul>
+<p><strong><code>to_records()</code>（151~184 行）— 转成入库契约</strong></p>
+<p>输出字典的键必须和 <code>KnowledgeItem</code> 的列<strong>一一对应</strong>（因为用了 <code>KnowledgeItem(**item)</code>）。核心字段：</p>
+<pre><code class="language-python">{
+  &quot;id&quot;: &quot;KP-a1b2c3d4e5&quot;,          # 标题哈希前 10 位，稳定 id → upsert 幂等
+  &quot;title&quot;, &quot;difficulty&quot;, &quot;tags&quot;, &quot;domain&quot;, &quot;source&quot;, &quot;url&quot;,
+  &quot;content&quot;, &quot;content_hash&quot;, &quot;chunk_index&quot;, &quot;quality_score&quot;,
+  &quot;status&quot;: &quot;published&quot;,
+  &quot;visibility&quot;: &quot;internal&quot;,        # 精讲内部可见，爬取的公开
+  &quot;sensitivity&quot;: &quot;L2&quot;,             # 精讲 L2，爬取 L1
+  &quot;retention_days&quot;: 0,
+  &quot;meta_json&quot;: &quot;{...8 个溯源键...}&quot;
+}
+</code></pre>
+<p><strong><code>slug_id()</code> 为什么用标题哈希</strong>：同一标题永远得到同一个 id，重复导入不会产生副本。这是&quot;幂等&quot;的基础。</p>
+<p><strong><code>_meta_contract()</code>（116~148 行）— 8 键溯源契约</strong></p>
+<pre><code class="language-json">{
+  &quot;entry_type&quot;: &quot;solution&quot;,           // solution/concept/strategy/hint
+  &quot;entry_type_label&quot;: &quot;题解&quot;,
+  &quot;content_origin&quot;: &quot;self_written&quot;,   // self_written / metadata
+  &quot;processed_by&quot;: &quot;knowledge_service.to_records/v4&quot;,
+  &quot;owner_type&quot;: &quot;user&quot;,               // user / platform
+  &quot;fetched_at&quot;: &quot;n/a(self_written)&quot;,  // 或真实抓取时间
+  &quot;crawl_batch&quot;: &quot;n/a(self_written)&quot;,
+  &quot;license&quot;: &quot;internal-only&quot;,         // 或 Codeforces-Terms / AtCoder-Terms
+  &quot;mirror&quot;: &quot;n/a(self_written)&quot;,      // 或 official-api / kenkoooo
+  &quot;source_url&quot;: &quot;...&quot;
+}
+</code></pre>
+<p><strong>【坑】这套字段的意义</strong>：如果 Codeforces 或 AtCoder 主张删除，你要能回答&quot;这条数据是从哪个通道来的、什么时候抓的、依据哪个条款&quot;。<code>mirror</code> 字段就是干这个的 —— AtCoder 的数据是从 kenkoooo 镜像拿的，不是官网。<strong>权利人要求下架时，你要知道该停哪个通道。</strong></p>
+<p><code>fetched_at</code> 写 <code>n/a(self_written)</code> 而不是空、也不是用 <code>created_at</code> 冒充 —— 注释里那句&quot;不用 created_at 冒充&quot;就是这个意思：<strong>没有抓取时间就是没有，不能伪造一个看起来像的。</strong></p>
+<h4>3.5.5 <code>services/index_service.py</code>（98 行）— 索引构建</h4>
+<p><strong>一句话职责</strong>：把数据库里的知识条目编成三个产物，而且必须<strong>同源同批</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>产物</th>
+<th>路径</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bm25.pkl</code></td>
+<td><code>data/index/</code></td>
+<td>词法倒排索引</td>
+</tr>
+<tr>
+<td><code>docstore.jsonl</code></td>
+<td><code>data/index/</code></td>
+<td>文档快照（检索时用）</td>
+</tr>
+<tr>
+<td><code>chroma/</code></td>
+<td><code>data/</code></td>
+<td>向量索引</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么必须同源同批</strong>：如果 BM25 是昨天的快照、docstore 是今天的，检索出来的 <code>doc_id</code> 可能对不上，或者拿到的正文是旧的。</p>
+<pre><code class="language-python">bm25 = BM25Index.build({k: f&quot;{v.title} {v.tags} {v.content}&quot; for k, v in docs.items()}, ...)
+bm25.save(...)
+save_docstore(...)              # 紧接着存，用同一份 docs
+
+# 向量单独处理（慢，支持分批续跑）
+existing = set() if reset_vector else store.existing_ids()
+todo = [d for d in docs.values() if d.id not in existing]
+if max_vectors is not None:
+    todo = todo[:max_vectors]                   # 本次最多补多少条
+written = store.upsert(records)
+</code></pre>
+<p><strong>注意 BM25 的输入是 <code>title + tags + content</code> 拼起来的</strong>，而向量只 embed <code>content</code>（<code>embed_text_mode=&quot;content_only&quot;</code>）。为什么不一样？</p>
+<ul>
+<li>BM25 靠字面匹配，标题里的题名是最强的信号，必须带上。</li>
+<li>向量要和 v3 基线逐条对比（验证&quot;同一句话的余弦相似度是否一致&quot;），所以必须严格只 embed content。</li>
+</ul>
+<p>这个不一致是<strong>刻意保留的</strong>，<code>embed_text_mode</code> 就是它的开关。被问到要能解释。</p>
+<p><strong><code>max_vectors</code> 分批续跑的设计</strong>：8,558 条向量在 CPU 上要跑几十分钟。如果一次跑完中途断了，全部白做。所以支持&quot;每次最多补 1,500 条，中断后重跑只补缺的&quot;：</p>
+<pre><code class="language-bash">python -m acm_coach.cli index --max-vectors 1500   # 跑 6 次就全了，中途断了几次都没关系
+</code></pre>
+<p>这是&quot;长任务必须可续&quot;的工程常识。</p>
+<hr />
+<h3 id="3-6-diagnosis-代码诊断-3-个文件-约-540-行">3.6 <code>diagnosis/</code> — 代码诊断（3 个文件，约 540 行）</h3>
+<p><strong>这是毕设的第二个研究点</strong>，和检索并列。它的目标是：学生提交代码 + 判题结果，系统告诉他&quot;错在哪、涉及哪些知识点、怎么改&quot;。</p>
+<p><strong>整体思路（一句话）</strong>：<strong>能用规则判的绝不给大模型猜，必须读语义的才让模型判，模型输出必须过三道校验。</strong></p>
+<pre><code>代码 + 判题结果
+      │
+      ├─→ features.py   正则提取 22 个静态特征（不执行代码）
+      │
+      ├─→ engine.rule_candidates()   规则给出高置信度候选（可解释）
+      │
+      └─→ 大模型（受白名单约束）→ _validate() 三道校验 → 通过才采纳
+                                    │
+                              不通过 → 保留规则结论
+</code></pre>
+<h4>3.6.1 <code>diagnosis/knowledge.py</code>（55 行）— 标签体系</h4>
+<p><strong>一句话职责</strong>：定义 30 个知识点 + 15 种错因，<strong>大模型只能从这里面选，不许自造</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>体系</th>
+<th>编号</th>
+<th>数量</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>知识点</td>
+<td>KP01~KP30</td>
+<td>30</td>
+<td>KP24 背包 DP、KP19 并查集、KP30 复杂度分析</td>
+</tr>
+<tr>
+<td>错因</td>
+<td>ET01~ET15</td>
+<td>15</td>
+<td>ET07 复杂度不达标、ET14 整数溢出</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么必须白名单</strong>：不加约束的话，模型会输出&quot;算法逻辑错误&quot;&quot;边界处理不当&quot;这种自由文本，既没法统计，也没法跟规则结果比对。有了编号，才能算&quot;诊断准确率&quot;。</p>
+<p><code>kp_prompt_list()</code> / <code>et_prompt_list()</code> 就是把这张表拼成 <code>&quot;KP01 输入输出与格式 / KP02 循环与模拟 / ...&quot;</code> 塞进提示词。</p>
+<h4>3.6.2 <code>diagnosis/features.py</code>（236 行）— 静态特征提取</h4>
+<p><strong>一句话职责</strong>：<strong>不运行代码</strong>，只用正则和栈扫描，从源码里提取 22 个特征。</p>
+<p><strong>为什么不执行代码</strong>（注释 4~8 行，三条）：</p>
+<ol>
+<li>判题结果是学生手填的（WA/TLE/RE），没有真实运行数据；</li>
+<li>静态特征能覆盖&quot;可规则判定&quot;的错因（越界、溢出、递归深度、循环层数），让大模型只在需要语义理解的地方出力，<strong>降低幻觉与成本</strong>；</li>
+<li>特征本身可解释，答辩可逐条展示&quot;为什么判成复杂度不达标&quot;。</li>
+</ol>
+<p><strong>【坑】第 3 条最关键</strong>：如果诊断结果是纯大模型黑盒，老师问&quot;你凭什么说他复杂度不达标&quot;，你答不出来。有了特征，你可以说&quot;因为循环嵌套 3 层，数据规模 10^5，O(n³) 必然超时&quot;。<strong>可解释性是这个模块的设计目标，不是副产品。</strong></p>
+<p><strong><code>loop_nesting()</code>（61~117 行）— 最值得讲的一个函数</strong></p>
+<p>目标：算&quot;同一条链路上最多几层循环&quot;。</p>
+<p><strong>旧版 bug（注释 82~90 行写得很清楚，这是绝佳的答辩素材）：</strong></p>
+<blockquote>
+<p>旧版只在遇到 <code>for/while</code> 时入栈，却对<strong>每一个</strong> <code>}</code> 都出栈并减层数。于是循环体里任意一个 <code>if</code> 块的 <code>}</code> 都会把循环层数抵消掉 —— &quot;for 里先写 if 再嵌一层 for&quot;本应是 2 层，旧版只算出 1 层。</p>
+</blockquote>
+<p>后果：<code>loop_nesting &gt;= 3</code> 的判定失效，ET07（复杂度不达标/TLE）被漏诊，<strong>直接影响诊断准确率这个核心指标</strong>。</p>
+<p><strong>修复思路</strong>：栈里存的不是&quot;有没有循环&quot;，而是&quot;这个 <code>{</code> 是不是由循环引入的&quot;：</p>
+<pre><code class="language-python">stack: list[bool] = []      # 每个 { 入栈一个标记：True=循环块
+pending_loop = False        # 已见到 for/while 头，等它的 { 落地
+paren = 0                   # 括号深度，用来区分 for 头里的 ; 和语句的 ;
+
+for line in code.splitlines():
+    if re.match(r&quot;(for|while)\b&quot;, line.strip()):
+        pending_loop = True
+    for ch in line:
+        if ch == &quot;(&quot;: paren += 1
+        elif ch == &quot;)&quot;: paren -= 1
+        elif ch == &quot;{&quot;:
+            stack.append(pending_loop)      # 标记这个块的性质
+            if pending_loop:
+                current += 1
+                best = max(best, current)
+            pending_loop = False
+        elif ch == &quot;}&quot;:
+            if stack and stack.pop():       # 只有循环块出栈才减
+                current = max(0, current - 1)
+        elif ch == &quot;;&quot; and paren == 0:
+            pending_loop = False            # for(...) stmt; 单语句循环体不产生块
+</code></pre>
+<p><strong>Python 版本单独处理</strong>（67~80 行）：Python 没有花括号，用<strong>缩进层级</strong>近似 —— 每 4 个空格算一层，维护一个&quot;缩进栈&quot;，遇到 <code>for/while</code> 且缩进比栈顶深就入栈。</p>
+<p><code>while stack and indent &lt;= stack[-1]: stack.pop()</code> 这行的作用：遇到缩进回到上层，说明上一个循环块结束了，弹出去。</p>
+<p><strong><code>recursion_used()</code>（120~142 行）— 检测递归</strong></p>
+<p>思路：找到一个函数定义 → 在它的函数体里搜索&quot;同名标识符 + 左括号&quot;。</p>
+<pre><code class="language-python">pattern = r&quot;\b(?:int|long long|void|double|bool|ll)\s+(\w+)\s*\([^;]*?\)\s*\{&quot;   # C++
+for match in re.finditer(pattern, code):
+    name = match.group(1)
+    body = code[match.end():]
+    if re.search(rf&quot;\b{name}\s*\(&quot;, body[:4000]):     # 函数体里又出现自己的名字
+        return True, name
+</code></pre>
+<p><code>body[:4000]</code> 是限制搜索范围——只看函数定义后面 4,000 字符，再远就不是这个函数体了。这是个粗糙但够用的近似。</p>
+<p><strong>【坑】</strong> 这个方法会误判：如果 A 函数里调用了同名的全局函数，也会被判成递归；间接递归（A→B→A）检测不到。<strong>答辩被问就说：&quot;这是近似检测，用于提示 RE 场景下的栈深度风险，不作为确定结论。&quot;</strong> 诚实比硬撑好。</p>
+<p><strong><code>extract_features()</code>（145~209 行）— 22 个特征清单</strong></p>
+<table>
+<thead>
+<tr>
+<th>特征</th>
+<th>含义</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lines</code> / <code>chars</code></td>
+<td>行数/字符数</td>
+<td>展示</td>
+</tr>
+<tr>
+<td><code>verdict</code></td>
+<td>判题结果</td>
+<td>规则分支的入口</td>
+</tr>
+<tr>
+<td><code>loop_nesting</code></td>
+<td>循环嵌套层数</td>
+<td>ET07 复杂度</td>
+</tr>
+<tr>
+<td><code>brace_depth</code></td>
+<td>花括号最大深度</td>
+<td>辅助判断代码复杂度</td>
+</tr>
+<tr>
+<td><code>recursion</code> / <code>recursion_func</code></td>
+<td>是否递归 / 函数名</td>
+<td>ET06 栈溢出</td>
+</tr>
+<tr>
+<td><code>has_cin_cout</code> / <code>sync_with_stdio</code></td>
+<td>是否用 cin/cout / 是否关同步</td>
+<td>ET09 常数过大</td>
+</tr>
+<tr>
+<td><code>uses_endl</code></td>
+<td>是否用 endl</td>
+<td>ET09（endl 每次 flush）</td>
+</tr>
+<tr>
+<td><code>long_long</code></td>
+<td>是否用 long long</td>
+<td>ET14 溢出</td>
+</tr>
+<tr>
+<td><code>mod_usage</code></td>
+<td>是否取模</td>
+<td>ET14</td>
+</tr>
+<tr>
+<td><code>division</code></td>
+<td>是否有除法</td>
+<td>除零风险</td>
+</tr>
+<tr>
+<td><code>abs_int</code> / <code>sqrt_as_int</code></td>
+<td>abs / sqrt 转 int</td>
+<td>ET14 精度</td>
+</tr>
+<tr>
+<td><code>large_array</code></td>
+<td>大数组尺寸列表</td>
+<td>ET03 越界/内存</td>
+</tr>
+<tr>
+<td><code>memset</code> / <code>sort_used</code> / <code>lower_bound</code></td>
+<td>用了哪些标准操作</td>
+<td>辅助</td>
+</tr>
+<tr>
+<td><code>dp_array</code> / <code>visited_array</code></td>
+<td>是否有 dp[] / vis[]</td>
+<td>推断算法类型</td>
+</tr>
+<tr>
+<td><code>risks</code></td>
+<td>由上述特征翻译的风险描述列表</td>
+<td>证据来源</td>
+</tr>
+</tbody>
+</table>
+<p><strong>多语言处理</strong>：三种语言共用同一套键（因为规则候选依赖这些键），但正则各按语法写。语言专属概念在不适用的语言上为 <code>False</code>：</p>
+<pre><code class="language-python">&quot;has_cin_cout&quot;: io if lang == &quot;cpp&quot; else False,      # Python 没有 cin
+&quot;long_long&quot;: long_long,                              # Python 整数无限精度 → 恒 False
+</code></pre>
+<p><strong>为什么要这么做</strong>：如果 Python 代码也算出 <code>has_cin_cout=False</code> 然后触发&quot;未关流同步&quot;的风险提示，就是胡说。<strong>&quot;概念不存在&quot;不能等于&quot;存在风险&quot;。</strong></p>
+<p><strong><code>detect_risks()</code>（212~236 行）— 特征翻译成人话</strong></p>
+<pre><code class="language-python">if f[&quot;loop_nesting&quot;] &gt;= 3:
+    risks.append(f&quot;循环嵌套 {f['loop_nesting']} 层，复杂度可能达到 O(n^{f['loop_nesting']})&quot;)
+if lang == &quot;cpp&quot; and f[&quot;has_cin_cout&quot;] and not f[&quot;sync_with_stdio&quot;]:
+    risks.append(&quot;使用 cin/cout 但未关闭流同步，大数据量下可能 TLE&quot;)
+</code></pre>
+<p>这些 <code>risks</code> 会作为<strong>规则诊断的证据</strong>返回给用户，也是前端&quot;静态特征&quot;面板显示的内容。</p>
+<h4>3.6.3 【必读】<code>diagnosis/engine.py</code>（244 行）— 判定引擎</h4>
+<p><strong>一句话职责</strong>：规则候选 + 大模型结构化判定 + 三道校验 + 降级。</p>
+<p><strong><code>diagnose()</code> 的完整分支（按执行顺序）</strong></p>
+<pre><code>① 判题结果 == &quot;AC&quot;？
+      → 直接返回&quot;已通过&quot;，不跑规则、不调模型     ← 短路，见下
+② 提取特征
+③ 跑规则，拿到最高置信度的候选 best_rule
+④ mode == &quot;rule&quot;？  → 到此为止，返回规则结论
+⑤ 没有大模型？      → 返回规则结论
+⑥ 调大模型，要求输出 JSON
+⑦ 解析 JSON（失败 → 返回规则结论）
+⑧ 三道校验（失败 → 返回规则结论 + 记录拒绝原因）
+⑨ mode == &quot;hybrid&quot; 且规则置信度 ≥0.7 且与模型冲突 → 以规则为准
+⑩ 采纳模型结论
+</code></pre>
+<p><strong>① AC 短路（149~162 行）—— 一个&quot;AI 会犯的低级错误&quot;</strong></p>
+<pre><code class="language-python">if (verdict or &quot;&quot;).upper() == &quot;AC&quot;:
+    return {
+        &quot;cause_code&quot;: &quot;AC&quot;,
+        &quot;cause_label&quot;: &quot;已通过（AC）&quot;,
+        &quot;points&quot;: [],
+        &quot;evidence&quot;: [&quot;判题结果为 AC：代码已通过全部测试点，无需错因诊断&quot;],
+        &quot;suggestions&quot;: [&quot;把本题的关键思路与边界条件写进复盘笔记&quot;, ...],
+        &quot;confidence&quot;: 1.0,
+        &quot;engine&quot;: &quot;rule&quot;,
+    }
+</code></pre>
+<p><strong>【坑】注释里写了这个 bug 的来历，非常值得讲：</strong></p>
+<blockquote>
+<p>旧版仍让模型&quot;从 ET01~ET15 里选一个最可能的错因&quot;，会在 AC 上凭空编造错误结论（例如&quot;输出格式错误&quot;），与用户的判题结果直接矛盾。</p>
+</blockquote>
+<p>这说明一个深刻的问题：<strong>LLM 是&quot;有问必答&quot;的，你给它一个&quot;选一个错因&quot;的任务，它不会说&quot;这题没错因&quot;。</strong> 所以凡是&quot;某类输入在逻辑上不可能有答案&quot;的情况，必须在代码层短路，不能指望模型自己意识到。</p>
+<p>这个例子答辩讲出来，比讲十个功能点都有说服力。</p>
+<p><strong>③ 规则候选（47~87 行）</strong></p>
+<pre><code class="language-python">if verdict == &quot;CE&quot;:
+    out.append({&quot;cause_code&quot;: &quot;ET01&quot;, &quot;confidence&quot;: 0.75, ...})
+if verdict == &quot;TLE&quot;:
+    if features[&quot;loop_nesting&quot;] &gt;= 3:
+        out.append({&quot;cause_code&quot;: &quot;ET07&quot;, &quot;confidence&quot;: 0.8, ...})     # 复杂度
+    if lang == &quot;cpp&quot; and features[&quot;has_cin_cout&quot;] and not features[&quot;sync_with_stdio&quot;]:
+        out.append({&quot;cause_code&quot;: &quot;ET09&quot;, &quot;confidence&quot;: 0.7, ...})     # IO 慢
+    if features[&quot;uses_endl&quot;]:
+        out.append({&quot;cause_code&quot;: &quot;ET09&quot;, &quot;confidence&quot;: 0.55, ...})    # endl
+if verdict == &quot;RE&quot;:
+    if features[&quot;recursion&quot;]:
+        out.append({&quot;cause_code&quot;: &quot;ET06&quot;, &quot;confidence&quot;: 0.65, ...})    # 栈溢出
+    if features[&quot;large_array&quot;]:
+        out.append({&quot;cause_code&quot;: &quot;ET03&quot;, &quot;confidence&quot;: 0.5, ...})     # 越界
+if features[&quot;mod_usage&quot;] and not features[&quot;long_long&quot;]:
+    out.append({&quot;cause_code&quot;: &quot;ET14&quot;, &quot;confidence&quot;: 0.6, ...})         # 溢出
+</code></pre>
+<p><strong>置信度是怎么定的</strong>：不是算出来的，是<strong>人按经验给的先验值</strong>。</p>
+<ul>
+<li>0.8 = &quot;循环 3 层 + TLE，几乎肯定是复杂度问题&quot;</li>
+<li>0.75 = &quot;CE 了，肯定是语法问题&quot;</li>
+<li>0.5 = &quot;有大数组 + RE，可能是越界，但也可能是别的&quot;</li>
+</ul>
+<p><strong>【坑】被问&quot;这些置信度有依据吗&quot;，诚实答：</strong> 是专家先验，不是统计出来的。它的作用是<strong>排序和阈值判断</strong>（≥0.7 视为&quot;可确定事实&quot;），不是概率意义上的&quot;80% 概率正确&quot;。这一点说清楚，比硬说&quot;经过实验验证&quot;可信。</p>
+<p><strong>⑧ 三道校验（102~126 行）—— 这是&quot;防幻觉&quot;的技术核心</strong></p>
+<pre><code class="language-python">def _validate(payload, features, code):
+    # 校验 1：错因编号必须在白名单
+    if payload.get(&quot;cause_code&quot;) not in ET_BY_ID:
+        return False, &quot;错因编号不在白名单&quot;
+
+    # 校验 2：知识点编号必须全部在白名单
+    if not all(p in KP_BY_ID for p in points):
+        return False, &quot;知识点编号不在白名单&quot;
+
+    # 校验 3：证据必须非空，且能在代码里找到依据
+    grounded = 0
+    for item in evidence:
+        tokens = re.findall(r&quot;[A-Za-z_]\w{2,}|\b\d+\b&quot;, str(item))
+        if any(tok in code for tok in tokens[:5]):
+            grounded += 1
+    if grounded == 0:
+        return False, &quot;证据无法在代码中定位&quot;
+
+    # 校验 4：置信度必须在 [0,1]
+    if not 0.0 &lt;= conf &lt;= 1.0:
+        return False, &quot;置信度越界&quot;
+</code></pre>
+<p><strong>校验 3 是最精妙的一个</strong>：模型说&quot;第 12 行的 <code>dp[i-1]</code> 越界&quot;，代码里必须真的能找到 <code>dp</code> 或 <code>12</code> 这个 token。找不到就说明它在编造行号或变量名。</p>
+<p>正则 <code>[A-Za-z_]\w{2,}|\b\d+\b</code> 抽的是&quot;长度 ≥3 的标识符&quot;和&quot;数字&quot;。为什么要长度 ≥3？因为 <code>i</code>、<code>n</code> 这种单字母在任何代码里都有，拿它当依据等于没校验。</p>
+<p><strong>⑨ 融合策略（211~216 行）</strong></p>
+<pre><code class="language-python">if (mode == &quot;hybrid&quot; and best_rule
+        and best_rule[&quot;confidence&quot;] &gt;= 0.7
+        and payload[&quot;cause_code&quot;] != best_rule[&quot;cause_code&quot;]):
+    result[&quot;evidence&quot;].append(f&quot;模型倾向 {payload['cause_code']}，但静态特征更支持 {best_rule['cause_code']}，以规则为准&quot;)
+    return result
+</code></pre>
+<p>规则：<strong>规则置信度 ≥0.7（可确定的事实）且模型不同意 → 以规则为准。</strong> 否则听模型的。</p>
+<p><code>mode=&quot;llm&quot;</code> 时跳过这一步 —— 否则&quot;仅大模型&quot;这一组会被规则覆盖，退化成 hybrid，三组对比就没意义了。<strong>这是实验设计的一致性考虑，值得讲。</strong></p>
+<hr />
+<h3 id="3-7-crawler-语料抓取-4-个文件-约-550-行">3.7 <code>crawler/</code> — 语料抓取（4 个文件，约 550 行）</h3>
+<p><strong>一句话职责</strong>：从 Codeforces / AtCoder 的公开 API 抓题目元数据，加工成&quot;考点提示&quot;条目。</p>
+<h4>3.7.1 <code>crawler/client.py</code>（82 行）— 抓取客户端</h4>
+<p><strong>一句话职责</strong>：限速、重试、缓存、UA 标识。这四条都是<strong>合规要求</strong>，不是性能优化。</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>实现</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>限速</td>
+<td><code>min_interval = 1/qps</code>，每次请求前 <code>sleep</code></td>
+<td>不给对方服务器压力（默认 1 req/s）</td>
+</tr>
+<tr>
+<td>重试</td>
+<td>指数退避 <code>min(2**attempt, 8)</code>，最多 3 次</td>
+<td>网络抖动不放弃</td>
+</tr>
+<tr>
+<td>缓存</td>
+<td>URL 哈希做文件名，TTL 24 小时</td>
+<td>增量抓取，不重复请求</td>
+</tr>
+<tr>
+<td>UA</td>
+<td><code>ACM-Coach-Bot/4.0 (+educational; contact: ...)</code></td>
+<td>让对方知道你是谁、能联系</td>
+</tr>
+</tbody>
+</table>
+<p><strong>403 的特殊处理（68~70 行）</strong>：</p>
+<pre><code class="language-python">if resp.status_code == 403:
+    raise CrawlError(f&quot;403 Forbidden：{url}（对方拒绝抓取，请降低频率或改用官方 API）&quot;)
+</code></pre>
+<p><strong>为什么 403 不重试</strong>：403 是&quot;明确拒绝&quot;，重试等于继续骚扰。注释写得很直白：&quot;视为拒绝服务，立即停止而不是重试打爆对方&quot;。<strong>这一条是合规意识的直接体现，答辩可以主动说。</strong></p>
+<h4>3.7.2 <code>crawler/sources.py</code>（137 行）— 数据源适配</h4>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>数据来源</th>
+<th>拿到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fetch_codeforces()</code></td>
+<td><code>codeforces.com/api/problemset.problems</code></td>
+<td>全量题目 + rating + tags + 通过人数</td>
+</tr>
+<tr>
+<td><code>fetch_atcoder()</code></td>
+<td>kenkoooo 镜像的 <code>problems.json</code> + <code>problem-models.json</code></td>
+<td>题号 + 标题 + 难度（约一半缺失）</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>stratified_sample()</code>（95~137 行）— 分层采样</strong></p>
+<p>为什么不直接取前 6,000 条：</p>
+<pre><code class="language-python">buckets = {&quot;易&quot;: [], &quot;中&quot;: [], &quot;难&quot;: []}     # 先按难度分桶
+quotas = {&quot;易&quot;: 45%, &quot;中&quot;: 35%, &quot;难&quot;: 20%}   # 按比例配额
+for key, quota in quotas.items():
+    pool.sort(key=lambda p: p.solved or 0, reverse=True)   # 优先热门题
+    head = pool[:int(quota * 0.7)]                          # 前 70% 按热度取
+    rng.shuffle(rest)                                       # 后 30% 随机取
+    picked.extend(head + rest[:quota - len(head)])
+</code></pre>
+<p><strong>两个设计点</strong>：</p>
+<p>① <strong>分层</strong>：直接按 rating 排序取前 N 条，语料难度会整体偏移（Codeforces 的题 rating 分布是偏低的）。分层保证三个难度档的占比稳定，<strong>评测里的&quot;困难档查询&quot;才有题可召回</strong>。</p>
+<p>② <strong>70% 热度 + 30% 随机</strong>：全按通过人数取，语料会全是&quot;经典老题&quot;；全随机，会混进大量没人做过的怪题。7:3 是折中。</p>
+<h4>3.7.3 <code>crawler/taxonomy.py</code>（156 行）— 标签归一化</h4>
+<p><strong>一句话职责</strong>：把 Codeforces 的英文 tag 映射成中文领域 + 知识点 + 提示。</p>
+<p><strong>必须讲的两个口径问题</strong>（注释 4~9 行）：</p>
+<p>① <strong>Codeforces 的 tags 是字母序，不是语义主次。</strong></p>
+<pre><code>[&quot;dfs and similar&quot;, &quot;graphs&quot;]     ← 按首个 tag 定域 → &quot;算法思想&quot;（错）
+[&quot;2-sat&quot;, &quot;graphs&quot;]              ← 按首个 tag 定域 → &quot;图论&quot;（对）
+</code></pre>
+<p>同样是图论题，因为 tag 字母序不同，被判成不同领域，导致图论占比掉到 2.2%。</p>
+<p><strong>解决</strong>：用显式优先级表，最具体的域优先：</p>
+<pre><code class="language-python">DOMAIN_PRIORITY = (&quot;计算几何&quot;, &quot;字符串&quot;, &quot;图论&quot;, &quot;动态规划&quot;, &quot;数据结构&quot;, &quot;数学&quot;, &quot;竞赛技巧&quot;, &quot;算法思想&quot;, &quot;基础与实现&quot;)
+</code></pre>
+<p>命中多个域时，取优先级最高的那个 —— 有&quot;图论&quot;就归图论，不再看&quot;算法思想&quot;。</p>
+<p>② <strong>AtCoder 约一半题目没有 difficulty。</strong> 缺失一律记 <code>未知</code> 并标来源，<strong>不得猜测</strong>（注释原话）。</p>
+<p><strong>难度映射（两张表，注意档位不一样）</strong></p>
+<pre><code class="language-python">def cf_tier(rating):            # Codeforces: rating 是 800~3500
+    &lt;1200 → &quot;入门&quot;/&quot;简单&quot;   &lt;1400 → &quot;简单&quot;/&quot;简单&quot;   &lt;1700 → &quot;中等&quot;/&quot;中等&quot;
+    &lt;2000 → &quot;较难&quot;/&quot;中等&quot;   ≥2000 → &quot;困难&quot;/&quot;困难&quot;
+
+def atcoder_tier(difficulty):  # AtCoder: difficulty 是 0~3000+，档位更低
+    &lt;400 → &quot;入门&quot;   &lt;800 → &quot;简单&quot;   &lt;1200 → &quot;中等&quot;   &lt;1600 → &quot;较难&quot;   ≥1600 → &quot;困难&quot;
+</code></pre>
+<p><strong>【坑】</strong> 为什么两套阈值不同？因为两个平台的分数标尺不一样 —— Codeforces 的 1200 已经是&quot;会基本算法&quot;，AtCoder 的 400 才是同样水平。<strong>如果强行用一套阈值，AtCoder 的题会全被判成&quot;简单&quot;，语料难度分布就废了。</strong> 这个点被问到能答出来，说明你真的看过数据。</p>
+<p>返回的是 <code>(五档, 三档展示)</code>：五档用于内部采样和提示语，三档（简单/中等/困难）用于展示和筛选。</p>
+<h4>3.7.4 <code>crawler/builder.py</code>（173 行）— 正文合成</h4>
+<p><strong>一句话职责</strong>：把元数据加工成&quot;考点提示&quot;正文。<strong>核心约束：只写元数据能支撑的话。</strong></p>
+<p><code>build_content()</code> 生成的正文长这样：</p>
+<pre><code>题目：1845C Strong Password
+平台：Codeforces｜编号：1845C｜难度：1400（简单）
+标签：动态规划、贪心
+考点拆解：先定义状态含义，再写转移与边界。
+关联知识点：状态设计、转移方程
+训练定位：适合巩固基本实现：重点检查边界条件与常数因子，确保复杂度达标。
+通过人数：约 12000 人（可作难度参照）
+同类练习：1830A xxx；1849B yyy
+说明：本条为平台元数据加工的考点提示，不含题面与题解，具体解法请结合精讲条目。
+原题链接：https://codeforces.com/problemset/problem/1845/C
+</code></pre>
+<p><strong>【坑】注意&quot;训练定位&quot;那段 —— <code>TIER_ADVICE</code> 表（21~28 行）是人工写的六段话，按难度档选一句。</strong></p>
+<p>这是&quot;只写能支撑的话&quot;的具体落实：难度 1400 的题，系统能说的就是&quot;适合巩固基本实现，检查边界和常数&quot;，<strong>绝不会说&quot;这题用单调队列优化到 O(n)&quot;</strong> —— 那是题解的职责，只有 curated 语料才配说。</p>
+<p>被问&quot;你的爬取语料有什么价值&quot;，答案是：<strong>它能回答&quot;这题考什么、什么难度、该拿什么题打底&quot;，不能回答&quot;怎么写&quot;。前者是检索定位价值，后者是题解价值，两者严格分开。</strong></p>
+<p><code>build_records()</code> 里还有个细节：<strong>同域近难度题互相作为&quot;同类练习&quot;</strong>。</p>
+<pre><code class="language-python">by_domain: dict[str, list[RawProblem]] = {}     # 先按域分组
+for pool in by_domain.values():
+    pool.sort(key=lambda x: (x.rating or 0))
+...
+neighbors.sort(key=lambda x: abs((x.rating or 0) - p.rating))   # 按 rating 差排序
+similar = neighbors[:2]                                          # 取最近 2 道
+</code></pre>
+<p>这是零成本的&quot;相似题推荐&quot;——不跑检索，纯靠元数据算距离。</p>
+<hr />
+<h3 id="3-8-evaluation-评测-4-个文件-约-520-行">3.8 <code>evaluation/</code> — 评测（4 个文件，约 520 行）</h3>
+<p><strong>这一层回答一个答辩必然被问的问题：&quot;你怎么证明你的检索是有效的？&quot;</strong></p>
+<h4>3.8.1 <code>evaluation/metrics.py</code>（96 行）— 指标实现</h4>
+<p><strong>一句话职责</strong>：所有指标的<strong>唯一实现</strong>，v3 和 v4 必须调同一份代码，否则&quot;提升 X%&quot;可能只是口径差异。</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>代码</th>
+<th>含义（人话）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hit_at_k</code></td>
+<td>19~21 行</td>
+<td>前 k 条里有没有至少一条相关？有=1，没有=0</td>
+</tr>
+<tr>
+<td><code>recall_at_k</code></td>
+<td>24~32 行</td>
+<td>前 k 条覆盖了全部相关条目的多大比例</td>
+</tr>
+<tr>
+<td><code>mrr_at_k</code></td>
+<td>35~39 行</td>
+<td>第一条相关结果排第几，取倒数（第 1 名=1，第 2 名=0.5…）</td>
+</tr>
+<tr>
+<td><code>ndcg_at_k</code></td>
+<td>42~49 行</td>
+<td>考虑&quot;排序位置 + 相关性等级&quot;的综合分</td>
+</tr>
+<tr>
+<td><code>percentile</code></td>
+<td>52~57 行</td>
+<td>分位数（p50/p95 延迟）</td>
+</tr>
+<tr>
+<td><code>aggregate</code></td>
+<td>60~96 行</td>
+<td>把一批查询的结果汇总成一张表</td>
+</tr>
+</tbody>
+</table>
+<p><strong>NDCG 的计算（这个最容易被追问，必须会讲）</strong></p>
+<pre><code class="language-python">gains = [qrels.get(doc_id, 0) for doc_id in ranked[:k]]        # 前 k 条各自的等级
+dcg = sum((2**g - 1) / math.log2(i + 1) for i, g in enumerate(gains, 1))
+ideal = sorted(相关等级, reverse=True)[:k]                      # 理想排序
+idcg = sum((2**g - 1) / math.log2(i + 1) for i, g in enumerate(ideal, 1))
+ndcg = dcg / idcg
+</code></pre>
+<p>三个部分：</p>
+<ul>
+<li><code>2^g - 1</code>：<strong>增益</strong>。等级 2 得 3 分，等级 1 得 1 分，等级 0 得 0 分。指数形式让&quot;高度相关&quot;远重于&quot;一般相关&quot;。</li>
+<li><code>/ log2(i+1)</code>：<strong>位置折扣</strong>。排第 1 不打折，排第 2 打 0.63 折，排第 10 打 0.29 折。越靠后越不值钱。</li>
+<li><code>/ idcg</code>：<strong>归一化</strong>。除以&quot;最理想排序能拿的分&quot;，结果落到 0~1，不同查询之间才能平均。</li>
+</ul>
+<p><strong>【坑】<code>aggregate</code> 里有个细节</strong>：<code>recall_at_k</code> 和 <code>ndcg_at_k</code> 对&quot;无相关条目&quot;的查询返回 <code>None</code>，汇总时要过滤掉：</p>
+<pre><code class="language-python">valid = [v for v in ndcgs if v is not None]
+out[&quot;ndcg@10&quot;] = round(mean(valid), 4) if valid else None
+</code></pre>
+<p><strong>为什么</strong>：如果一个查询压根没有标注相关条目，它的 NDCG 在数学上无定义（分母 IDCG=0）。算成 0 会把整体拉低，算成 1 会虚高。正确做法是不参与平均，并且<strong>在论文里写明&quot;分母是有正例的查询数&quot;</strong>。</p>
+<p>这种细节就是&quot;指标口径&quot;问题，被问到要能说清。</p>
+<h4>3.8.2 <code>evaluation/runner.py</code>（189 行）— 消融实验</h4>
+<p><strong>一句话职责</strong>：自动构造评测集，跑 G1/G2/G3/G4 四组配置，输出报告。</p>
+<p><strong>评测集怎么来的（47~88 行）</strong></p>
+<p>不追求&quot;人工标注 300 条&quot;，而是<strong>规则化构造 + 可复核</strong>：</p>
+<pre><code class="language-python">curated = [人工精讲]     # 一半
+crawled = [爬取条目]     # 一半
+picks = curated[:75] + crawled[:75]
+
+TEMPLATES = {
+    &quot;solution&quot;: [&quot;「{title}」这道题的思路是什么&quot;, &quot;{title} 怎么做，卡住了&quot;, &quot;{title} 的正解方向&quot;],
+    &quot;mistake&quot;:  [&quot;{title} 我总是 WA，为什么&quot;, &quot;{title} 写挂了怎么排查&quot;, ...],
+    &quot;concept&quot;:  [&quot;{tags} 这类问题怎么分析&quot;, ...],
+}
+</code></pre>
+<p>随机选一条语料 → 随机选一个模板 → 生成查询。<strong>这样查询分布可查、可复现（<code>seed=42</code>）。</strong></p>
+<p><strong>相关性怎么标（不需要人工）</strong></p>
+<pre><code class="language-python">qrels = {doc.id: 2}                              # 目标条目：等级 2
+for other_id, tokens in title_tokens.items():
+    if _jaccard(target_tokens, tokens) &gt;= 0.5:    # 标题词集 Jaccard ≥ 0.5
+        qrels[other_id] = 1                       # 等级 1
+</code></pre>
+<p>Jaccard = 交集 / 并集。两个标题的词重合一半以上，就算&quot;同题&quot;。</p>
+<p><strong>【坑】这套方法的局限必须在论文里写清楚</strong>：合成查询里含精确题名，所以 BM25 特别占便宜（关键词直接命中）。<strong>这也是 G4 重排反而变差的原因</strong>（见 §4.2）。诚实说明局限，比掩盖强。</p>
+<p><strong>四组消融配置（113~118 行）</strong></p>
+<pre><code class="language-python">CONFIGS = {
+    &quot;g1&quot;: (&quot;bm25&quot;,   False),   # 只用 BM25，不重排
+    &quot;g2&quot;: (&quot;vector&quot;, False),   # 只用向量，不重排
+    &quot;g3&quot;: (&quot;hybrid&quot;, False),   # 混合（RRF），不重排
+    &quot;g4&quot;: (&quot;hybrid&quot;, True),    # 混合 + 重排
+}
+</code></pre>
+<p><strong><code>_retriever_variant()</code>（91~110 行）怎么造出四组</strong></p>
+<pre><code class="language-python">r.docs, r.bm25, r.vector = base.docs, base.bm25, base.vector   # 共享已加载的索引
+r.settings = base.settings.model_copy(deep=True)               # 深拷贝配置！
+if mode == &quot;bm25&quot;:   r.vector = None                            # 砍掉向量路
+elif mode == &quot;vector&quot;: r.bm25 = None                            # 砍掉词法路
+r.settings.enable_rerank = rerank
+r.settings.strong_threshold = 0.0      # 关掉门控
+r.settings.weak_threshold = 0.0
+r.settings.rel_margin = 1.0
+r.settings.gap_margin = 1.0
+r.settings.rerank_top_n = 100          # 排序深度放到 100，支撑 Recall@100
+</code></pre>
+<p>三个关键点：</p>
+<ol>
+<li><strong>共享索引</strong>：不让每组重新加载（否则跑一次评测要 4 倍时间）。</li>
+<li><strong>深拷贝 settings</strong>：每组互不影响。这就是为什么 <code>rerank()</code> 必须接收传进来的 settings（见 §3.4.4）。</li>
+<li><strong>关掉门控</strong>：消融只比&quot;排序质量&quot;，不比&quot;截断策略&quot;。如果开着门控，所有组都会被截成 3~6 条，Recall@100 永远是 0，没法比。</li>
+</ol>
+<p><strong><code>_verify_type_boost()</code>（121~136 行）— 一个&quot;防自己骗自己&quot;的护栏</strong></p>
+<pre><code class="language-python">if not settings.type_boost:
+    return
+curated_n = sum(1 for d in base.docs.values() if d.source == &quot;curated&quot;)
+if curated_n == 0:
+    raise SystemExit(&quot;VERIFY FAILED: type_boost=true 但 curated 条目数为 0，加权静默失效&quot;)
+</code></pre>
+<p>场景：<code>type_boost</code> 的加权挂在 <code>source == &quot;curated&quot;</code> 这个判断上。如果哪天有人把 source 枚举改成 <code>&quot;manual&quot;</code>，加权就永远不触发，但<strong>没人会发现</strong>——评测结果只是悄悄变差一点。</p>
+<p>所以 <code>--verify</code> 会在跑之前检查&quot;候选池里到底有没有 curated&quot;，没有就直接报错退出。</p>
+<p><strong>【坑】这种&quot;静默失效&quot;是最难查的 bug。</strong> 答辩主动提这个护栏，说明你有工程审慎意识。类似的设计还有 <code>rerank_backend</code> 字段（能看出重排到底有没有真跑）。</p>
+<h4>3.8.3 <code>evaluation/calibrate.py</code>（88 行）— 阈值标定</h4>
+<p><strong>一句话职责</strong>：用真实语料统计&quot;相关问题&quot;和&quot;无关问题&quot;的相似度分布，据此定阈值。</p>
+<p><strong>为什么不能拍脑袋</strong>（注释 4~7 行）：</p>
+<ul>
+<li>余弦相似度的绝对值依赖模型和语料：bge-small-zh 上&quot;相关&quot;通常 0.55~0.75，换 bge-m3 会整体上移；</li>
+<li>库从 77 条涨到 8,000+ 条后，<strong>最近邻天然变远</strong>（候选多了，&quot;最像的&quot;反而不那么像），同一阈值会从&quot;过严&quot;变&quot;过松&quot;。</li>
+</ul>
+<p><strong>方法：两组对照</strong></p>
+<pre><code class="language-python">in_scope = [f&quot;{d.title} 怎么做&quot; for d in 精讲语料[:120]]   # 域内问题（应该命中）
+OUT_OF_SCOPE = [&quot;红烧肉怎么做好吃&quot;, &quot;明天会下雨吗&quot;, &quot;怎么准备英语六级&quot;, ...]   # 域外问题（不该命中）
+
+strong = pct(in_scores, 25)          # 域内下四分位
+weak = pct(out_scores, 90) + 0.02    # 域外 p90 + 0.02
+if weak &gt;= strong:                   # 分布重叠时的保守取法
+    weak = round(strong - 0.05, 4)
+</code></pre>
+<p><strong>【坑】这里有个&quot;循环论证&quot;的坑，注释写得很好：</strong></p>
+<pre><code class="language-python"># 测量必须在&quot;门关闭&quot;的裸分数上进行：若沿用当前阈值，域外查询会先被门截成
+# 空结果（best_similarity=0），域外分布被污染，标定陷入循环论证。
+retriever.settings.strong_threshold = 0.0
+retriever.settings.weak_threshold = 0.0
+retriever.settings.rel_margin = 1.0
+retriever.settings.gap_margin = 1.0
+</code></pre>
+<p>如果不先关掉门控，域外问题会被截断成&quot;0 条结果&quot;，<code>best_similarity = 0</code>，于是域外分布全是 0，算出的 weak 阈值趋近 0 —— 门控就永远不生效了。</p>
+<p><strong>这是&quot;测量必须独立于被测对象&quot;的经典问题。</strong> 答辩讲这个，档次立刻不一样。</p>
+<p>输出文件 <code>data/reports/calibration.json</code> 里带指纹：</p>
+<pre><code class="language-json">&quot;fingerprint&quot;: &quot;n=8558;model=bge-small-zh-v1.5;metric=cosine&quot;
+</code></pre>
+<p>换模型/换规模，指纹就变，提示你必须重标。</p>
+<h4>3.8.4 <code>evaluation/diagnosis_eval.py</code>（143 行）— 诊断三组对比</h4>
+<p><strong>一句话职责</strong>：跑&quot;仅规则 / 仅大模型 / 融合&quot;三组，算诊断准确率。</p>
+<p><strong>这个文件的&quot;真实性铁律&quot;（注释 6~15 行）值得整段读：</strong></p>
+<blockquote>
+<p>本脚本<strong>不生成、不推断、不编造任何标注答案</strong>。ground truth 必须来自 <code>data/labels/diagnosis_samples.json</code>，由人工标注；缺文件、缺字段、条数不足都会明确报错退出，<strong>绝不用规则输出反过来当标准答案（那会得到虚假的 100%）</strong>。</p>
+</blockquote>
+<pre><code class="language-python">if not path.exists():
+    raise FileNotFoundError(&quot;人工标注集不存在...本脚本拒绝用规则输出伪造标注答案。&quot;)
+if len(data) &lt; MIN_SAMPLES:   # 少于 10 条
+    raise ValueError(&quot;标注集条数不足，统计不具备参考价值&quot;)
+</code></pre>
+<p><strong>【坑】这段话是全项目最该在答辩时引用的一段。</strong> 它说明作者清楚&quot;自己给自己打分&quot;的陷阱：如果拿规则引擎的输出当标准答案，再拿规则引擎去测，准确率当然是 100%。</p>
+<p>三个指标：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>算法</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cause_accuracy</code></td>
+<td>预测 == gold 的比例</td>
+<td>严格口径（开题报告承诺的 70% 对的是这个）</td>
+</tr>
+<tr>
+<td><code>top3_accuracy</code></td>
+<td>gold 进入规则前 3 候选</td>
+<td>仅规则组的宽口径</td>
+</tr>
+<tr>
+<td><code>point_hit_rate</code></td>
+<td>知识点集合有交集</td>
+<td>标注集提供 <code>gold_points</code> 时才算</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么要有 top3 宽口径</strong>：规则引擎常常给出多个候选（&quot;可能是 ET07，也可能是 ET09&quot;）。只看第一名会把它判成&quot;错&quot;，但它其实&quot;考虑到了&quot;。所以同时报两个口径，<strong>报告里明确标注哪个是严格、哪个是宽松，不混淆</strong>。</p>
+<hr />
+<h3 id="3-9-api-接口层-app-deps-schemas-7-个路由-约-1-200-行">3.9 <code>api/</code> — 接口层（app + deps + schemas + 7 个路由，约 1,200 行）</h3>
+<h4>3.9.1 <code>api/app.py</code>（160 行）— 应用装配</h4>
+<p><strong>一句话职责</strong>：只做四件事 —— 注册路由、装中间件、装异常处理器、管理启动/关闭。</p>
+<p><strong><code>lifespan</code>（25~36 行）— 启动时干什么</strong></p>
+<pre><code class="language-python">@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings = get_settings()
+    init_db()              # 建表 + 迁移 + 初始化管理员
+    start_warmup()         # 后台线程加载索引，不阻塞启动
+    yield                  # 服务运行中
+    log.info(&quot;服务退出&quot;)
+</code></pre>
+<p><strong>【坑】这里有个重要的性能决策</strong>：索引加载要 12 秒（其中 <code>import sentence_transformers</code> 就占 11.3 秒）。如果同步做，<code>/healthz</code> 要等 15 秒才起来，前端登录页一直转圈。</p>
+<p>所以改成&quot;后台线程预热 + 健康检查立即返回&quot;。代价是第一个检索请求要等预热（在锁上等，不会拿到空索引）。</p>
+<p><strong>实测：冷启动 15.7 秒 → 约 1 秒可登录。</strong></p>
+<p><strong>中间件（61~79 行）</strong></p>
+<pre><code class="language-python">@app.middleware(&quot;http&quot;)
+async def trace_and_metrics(request, call_next):
+    trace_id = request.headers.get(&quot;x-trace-id&quot;) or new_trace_id()
+    started = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        metrics.inc(&quot;http_requests_total&quot;, {&quot;status&quot;: &quot;500&quot;})
+        log.exception(...)
+        raise
+    elapsed = time.perf_counter() - started
+    response.headers[&quot;x-trace-id&quot;] = trace_id     # 回传给前端
+    metrics.inc(&quot;http_requests_total&quot;, {&quot;status&quot;: str(response.status_code)})
+    metrics.observe(&quot;http_request_seconds&quot;, elapsed, {&quot;path&quot;: path})
+    return response
+</code></pre>
+<p><strong>注意 <code>route = request.scope.get(&quot;route&quot;)</code> 那一行的用意</strong>：用路由模板（<code>/api/v1/sessions/{session_id}/messages</code>）而不是实际路径（<code>/api/v1/sessions/17/messages</code>）做指标标签。否则每个会话 id 都会变成一个独立标签，指标基数爆炸。</p>
+<p><strong>三个异常处理器（81~141 行）</strong></p>
+<table>
+<thead>
+<tr>
+<th>处理器</th>
+<th>处理什么</th>
+<th>特殊动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Forbidden</code> → 403</td>
+<td>越权</td>
+<td><strong>写一条 <code>access_denied</code> 审计</strong>（拒绝行为也要可追溯）</td>
+</tr>
+<tr>
+<td><code>AppError</code> → 各自状态码</td>
+<td>所有业务异常</td>
+<td>统一 JSON 格式</td>
+</tr>
+<tr>
+<td><code>Exception</code> → 500</td>
+<td>兜底</td>
+<td>记完整堆栈到日志，只回 <code>{&quot;code&quot;:&quot;internal_error&quot;}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意 403 处理器里的 <code>try/except</code></strong>：审计写入失败不能影响 403 响应本身（否则审计表出问题就全站 403 变 500）。注释原话：&quot;审计写入失败不得影响 403 响应本身&quot;。</p>
+<p><strong>这也是一种防御性设计：日志/审计是旁路，不能成为主链路的故障点。</strong></p>
+<p><strong>路由注册（143~150 行）</strong></p>
+<pre><code class="language-python">for module in (auth, chat, knowledge, diagnosis, ops, me, admin):
+    for attr in (&quot;router&quot;, &quot;diag_router&quot;, &quot;stats_router&quot;, &quot;knowledge_admin_router&quot;):
+        r = getattr(module, attr, None)
+        if r is not None:
+            app.include_router(r)
+if settings.enable_debug_api:
+    app.include_router(ops.debug_router)      # 调试接口默认不注册 → 404
+</code></pre>
+<p>用一个双层循环把所有模块的 router 都挂上，省得写 10 行 <code>include_router</code>。</p>
+<p><strong><code>enable_debug_api</code> 默认 False，意味着 <code>/api/v1/ops/config</code> 这个路由压根不存在</strong>，请求返回 404 而不是 403。这比&quot;注册了但拒绝访问&quot;更安全——攻击者连&quot;这里有东西&quot;都不知道。</p>
+<h4>3.9.2 <code>api/deps.py</code>（87 行）— 依赖注入</h4>
+<p><strong>一句话职责</strong>：FastAPI 的&quot;依赖&quot;机制 —— 路由函数的参数里写上这些类型，框架自动帮你准备好。</p>
+<table>
+<thead>
+<tr>
+<th>依赖</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_db</code></td>
+<td>每个请求一个数据库会话，请求结束自动关闭</td>
+</tr>
+<tr>
+<td><code>client_ip</code></td>
+<td>取真实 IP（优先 <code>x-forwarded-for</code>，兼容 Nginx 反代）</td>
+</tr>
+<tr>
+<td><code>get_current_user</code></td>
+<td>解析 JWT → 查用户 → 校验版本号</td>
+</tr>
+<tr>
+<td><code>require_roles(*roles)</code></td>
+<td>角色守卫工厂</td>
+</tr>
+<tr>
+<td><code>AdminUser</code> / <code>StaffUser</code></td>
+<td>常用的两个角色组合</td>
+</tr>
+</tbody>
+</table>
+<p>用法长这样：</p>
+<pre><code class="language-python">@router.post(&quot;/knowledge&quot;)
+def create_knowledge(payload: KnowledgeCreatePayload, db: DbSession, user: AdminUser):
+    ...   # db 和 user 都是自动注入的
+</code></pre>
+<p><strong><code>get_current_user</code>（40~58 行）的四道检查</strong></p>
+<pre><code class="language-python">if not authorization or not authorization.lower().startswith(&quot;bearer &quot;):
+    raise Unauthorized(&quot;缺少访问令牌&quot;)          # ① 格式对不对
+try:
+    payload = decode_token(token)
+except TokenError as exc:
+    raise Unauthorized(str(exc)) from exc       # ② 签名/过期
+user = UserRepository(db).by_id(int(payload[&quot;sub&quot;]))
+if user is None or not user.is_active:
+    raise Unauthorized(&quot;账号不存在或已禁用&quot;)     # ③ 账号还在吗
+if int(payload.get(&quot;ver&quot;, 0)) != int(user.token_version):
+    raise Unauthorized(&quot;登录状态已失效，请重新登录&quot;)   # ④ 令牌版本对不对
+</code></pre>
+<p><strong>④ 就是&quot;改密即踢下线&quot;的实现。</strong> 每次请求都要查一次数据库，多一次查询换来了即时失效能力——这是有意的取舍（缓存用户信息会失去这个能力）。</p>
+<p><strong><code>require_roles</code>（64~70 行）— 闭包返回函数</strong></p>
+<pre><code class="language-python">def require_roles(*roles: str):
+    def _guard(user: CurrentUser) -&gt; User:
+        if user.role not in roles:
+            raise Forbidden(&quot;当前角色无权访问该资源&quot;)
+        return user
+    return _guard
+
+AdminUser = Annotated[User, Depends(require_roles(&quot;admin&quot;))]
+StaffUser = Annotated[User, Depends(require_roles(&quot;admin&quot;, &quot;auditor&quot;))]
+</code></pre>
+<p><code>require_roles(&quot;admin&quot;)</code> 返回一个函数 <code>_guard</code>，这个函数又被 <code>Depends</code> 包装成依赖。所以 <code>AdminUser</code> 这个类型别名的意思是&quot;必须是 admin&quot;。</p>
+<p><strong><code>Annotated[X, Depends(...)]</code> 的读法</strong>：<code>X</code> 是类型，<code>Depends(...)</code> 是&quot;怎么造出这个值&quot;。FastAPI 看到它就自动调用。</p>
+<h4>3.9.3 <code>api/schemas.py</code>（226 行）— 出入参模型</h4>
+<p><strong>一句话职责</strong>：定义所有接口的入参和出参，用 <code>response_model</code> 过滤返回字段。</p>
+<p>命名约定（注释 5~7 行）：</p>
+<ul>
+<li>请求体：<code>*Request</code></li>
+<li>响应体：<code>*Response</code></li>
+<li>分页：带 <code>total / page / size</code></li>
+</ul>
+<p><strong>最重要的作用：字段白名单</strong></p>
+<pre><code class="language-python">class UserResponse(BaseModel):
+    id: int
+    username: str
+    role: str
+    created_at: str | None = None
+</code></pre>
+<p><code>User</code> 表里有 <code>password_hash</code>、<code>token_version</code>、<code>is_active</code>，但 <code>UserResponse</code> 里没有 —— 所以永远不会漏给前端。<strong>这比&quot;记得在返回前删掉敏感字段&quot;可靠得多。</strong></p>
+<p><strong>几个校验的实际作用</strong></p>
+<pre><code class="language-python">prompt: str = Field(min_length=1, max_length=8000)     # 空消息/超长消息直接 422
+rating: int = Field(ge=-1, le=1)                       # 只能 -1/0/1，再自定义校验排除 0
+code: str = Field(min_length=10, max_length=20000)     # 太短的代码没意义
+</code></pre>
+<h4>3.9.4 七个路由模块速查</h4>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>前缀</th>
+<th>主要接口</th>
+<th>权限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auth.py</code></td>
+<td><code>/api/v1/auth</code></td>
+<td>注册 / 登录 / me / 改密</td>
+<td>公开（me 和改密需登录）</td>
+</tr>
+<tr>
+<td><code>chat.py</code></td>
+<td><code>/api/v1</code></td>
+<td>会话增删查 / <strong>发消息（SSE）</strong> / 反馈</td>
+<td>登录</td>
+</tr>
+<tr>
+<td><code>knowledge.py</code></td>
+<td><code>/api/v1</code></td>
+<td>列表 / 详情 / 录入 / 下架 / 重建索引 / 练习标记</td>
+<td>读=登录，写=admin</td>
+</tr>
+<tr>
+<td><code>diagnosis.py</code></td>
+<td><code>/api/v1/diagnosis</code>、<code>/api/v1/stats</code></td>
+<td>提交诊断 / 历史 / 技能画像 / 统计</td>
+<td>登录</td>
+</tr>
+<tr>
+<td><code>ops.py</code></td>
+<td>无前缀</td>
+<td><code>/healthz</code> <code>/readyz</code> <code>/metrics</code> / ops 系列</td>
+<td>健康检查公开，其余 staff</td>
+</tr>
+<tr>
+<td><code>me.py</code></td>
+<td><code>/api/v1</code></td>
+<td>导出我的数据 / 注销账号</td>
+<td>登录</td>
+</tr>
+<tr>
+<td><code>admin.py</code></td>
+<td><code>/api/v1/admin</code></td>
+<td>用户列表 / 改角色 / 停用 / <strong>知识批量导入 / 审核流转</strong></td>
+<td>admin</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>chat.py</code> 的 SSE 实现（80~117 行）—— 这里有三个非讲不可的细节</strong></p>
+<p>① <strong>为什么生成器内部要自己建数据库会话</strong>：</p>
+<pre><code class="language-python">def event_stream():
+    with session_scope() as stream_db:      # ← 自建，不用注入的 db
+        ...
+</code></pre>
+<p>注释（6~8 行）：&quot;FastAPI 的依赖注入会话在流式响应开始前就可能关闭，复用会出现 <code>Session is closed</code>&quot;。</p>
+<p>原因：<code>get_db</code> 用的是 <code>yield</code> 依赖，FastAPI 在<strong>响应开始发送时就认为请求处理完了</strong>，会执行 <code>finally: db.close()</code>。而 SSE 是一个持续几十秒的流。所以流内的数据库操作必须用自己开的会话。</p>
+<p><strong>这是 FastAPI 流式响应的经典坑，能讲出来就说明真踩过。</strong></p>
+<p>② <strong><code>X-Accel-Buffering: no</code></strong>：</p>
+<pre><code class="language-python">headers={&quot;Cache-Control&quot;: &quot;no-cache&quot;, &quot;X-Accel-Buffering&quot;: &quot;no&quot;, &quot;Connection&quot;: &quot;keep-alive&quot;}
+</code></pre>
+<p>Nginx 默认会缓冲上游响应，等到攒够一批再发给客户端。对 SSE 来说这是灾难——用户会看到&quot;卡 20 秒，然后一次性吐出全部&quot;。这个响应头告诉 Nginx &quot;别缓冲&quot;。</p>
+<p>③ <strong>流内异常必须转成事件</strong>：</p>
+<pre><code class="language-python">except Exception as exc:
+    yield f&quot;event: error\ndata: {json.dumps({'message': f'生成失败：{type(exc).__name__}'}, ensure_ascii=False)}\n\n&quot;
+</code></pre>
+<p>如果直接让异常抛出，HTTP 响应头已经发出去了（200），前端只会看到&quot;流突然断了&quot;，不知道发生了什么。转成 <code>event: error</code> 事件，前端才能显示具体原因。</p>
+<hr />
+<h3 id="3-10-cli-py-239-行-命令行入口">3.10 <code>cli.py</code>（239 行）— 命令行入口</h3>
+<p><strong>一句话职责</strong>：把 9 个运维动作做成子命令。</p>
+<table>
+<thead>
+<tr>
+<th>子命令</th>
+<th>干什么</th>
+<th>什么时候用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init-db</code></td>
+<td>建表 + 造管理员</td>
+<td>第一次部署</td>
+</tr>
+<tr>
+<td><code>ingest</code></td>
+<td>导入 <code>data/curated</code> 下的 txt</td>
+<td>加了新题解</td>
+</tr>
+<tr>
+<td><code>crawl</code></td>
+<td>抓 Codeforces / AtCoder</td>
+<td>扩充语料（<code>--dry-run</code> 只看统计）</td>
+</tr>
+<tr>
+<td><code>index</code></td>
+<td>重建 BM25 + 向量</td>
+<td>语料变了之后<strong>必须</strong>跑</td>
+</tr>
+<tr>
+<td><code>eval</code></td>
+<td>跑四组消融</td>
+<td>写论文出数据</td>
+</tr>
+<tr>
+<td><code>eval-diagnosis</code></td>
+<td>跑诊断三组对比</td>
+<td>需要人工标注集</td>
+</tr>
+<tr>
+<td><code>calibrate</code></td>
+<td>标定阈值</td>
+<td>换模型/换规模后</td>
+</tr>
+<tr>
+<td><code>stats</code></td>
+<td>打印语料与运行统计</td>
+<td>随时</td>
+</tr>
+<tr>
+<td><code>serve</code></td>
+<td>启动 API</td>
+<td>每天</td>
+</tr>
+</tbody>
+</table>
+<p><strong>两个代码细节</strong></p>
+<p><code>sys.path.insert</code>（23~24 行）：</p>
+<pre><code class="language-python">sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # src/
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # 项目根
+</code></pre>
+<p>为什么需要：项目用的是 <code>src/</code> 布局，<code>acm_coach</code> 包在 <code>src/</code> 下面。直接 <code>python -m acm_coach.cli</code> 时 Python 找不到这个包，所以要手动把 <code>src/</code> 加进搜索路径。</p>
+<p>（正规做法是 <code>pip install -e .</code>，这里用 sys.path 是&quot;少一步安装&quot;的取舍。）</p>
+<p><strong>每个子命令里都是延迟 import</strong>：</p>
+<pre><code class="language-python">def cmd_index(args):
+    from acm_coach.db import init_db, session_scope       # ← 函数内 import
+    from acm_coach.services.index_service import build_index
+</code></pre>
+<p>为什么：<code>import sentence_transformers</code> 要 11 秒。如果放在文件顶部，你敲 <code>python -m acm_coach.cli stats</code> 也要等 11 秒才出结果。放在函数里，只有真的用到才加载。</p>
+<p><strong>这是&quot;启动时间优化&quot;的实用技巧，被问到能答。</strong></p>
+<hr />
+<h3 id="3-11-frontend-app-py-1-463-行-streamlit-前端">3.11 <code>frontend/app.py</code>（1,463 行）— Streamlit 前端</h3>
+<p><strong>一句话职责</strong>：只做三件事 —— 登录拿 token、调 HTTP 接口、渲染页面。<strong>不 import 后端任何模块，不碰数据库。</strong></p>
+<p><strong>为什么这很重要</strong>：这是前后端分离的证明。老师如果问&quot;你怎么证明前后端真的分离了&quot;，答案是&quot;前端只依赖 httpx 调 HTTP，把后端关掉它只会报'连不上'&quot;。</p>
+<p><strong>页面结构（9 页）</strong></p>
+<table>
+<thead>
+<tr>
+<th>页面</th>
+<th>函数</th>
+<th>覆盖任务书的哪项功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>💬 智能陪练</td>
+<td><code>render_chat</code></td>
+<td>检索增强问答 / 意图识别 / 多轮对话</td>
+</tr>
+<tr>
+<td>🧪 代码诊断</td>
+<td><code>render_diagnosis</code></td>
+<td>代码诊断</td>
+</tr>
+<tr>
+<td>🎯 知识点画像</td>
+<td><code>render_profile</code></td>
+<td>知识点画像</td>
+</tr>
+<tr>
+<td>📌 薄弱点推荐</td>
+<td><code>render_recommend</code></td>
+<td>薄弱点推荐</td>
+</tr>
+<tr>
+<td>📚 题库管理</td>
+<td><code>render_knowledge</code></td>
+<td>题库管理</td>
+</tr>
+<tr>
+<td>📊 数据统计</td>
+<td><code>render_stats</code></td>
+<td>数据统计</td>
+</tr>
+<tr>
+<td>👤 账号与权限</td>
+<td><code>render_account</code></td>
+<td>用户与权限</td>
+</tr>
+<tr>
+<td>🩺 运行状态</td>
+<td><code>render_ops</code></td>
+<td>（加分项：运维）</td>
+</tr>
+<tr>
+<td>🎬 答辩演示指引</td>
+<td><code>render_demo</code></td>
+<td>（加分项：演示脚本）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键函数</strong></p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>行</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>api(method, path, **kwargs)</code></td>
+<td>250~267</td>
+<td>普通 JSON 请求，失败抛 <code>ApiError</code></td>
+</tr>
+<tr>
+<td><code>stream_chat(session_id, prompt)</code></td>
+<td>278~324</td>
+<td><strong>SSE 流式请求，逐事件 yield</strong></td>
+</tr>
+<tr>
+<td><code>show_api_error(exc)</code></td>
+<td>334~391</td>
+<td><strong>按状态码给出可操作提示</strong></td>
+</tr>
+<tr>
+<td><code>render_chat()</code></td>
+<td>535~671</td>
+<td>陪练页主流程</td>
+</tr>
+<tr>
+<td><code>main()</code></td>
+<td>1438~1460</td>
+<td>入口：没登录就渲染登录页，否则渲染当前页</td>
+</tr>
+</tbody>
+</table>
+<p><strong>必须讲出去的两个设计</strong></p>
+<p>① <strong>SSE 解析为什么要按&quot;空行分块&quot;</strong>（278~324 行）</p>
+<p>SSE 协议规定：一个事件由多行组成，<strong>空行表示事件结束</strong>。</p>
+<pre><code class="language-python">event, buf = None, []
+for line in resp.iter_lines():
+    if not line:                       # 空行 → 一个事件结束
+        item = flush()
+        event, buf = None, []
+        if item: yield item
+        continue
+    if line.startswith(&quot;:&quot;):  continue              # 注释/心跳
+    if line.startswith(&quot;event:&quot;): event = ...       # 事件名
+    elif line.startswith(&quot;data:&quot;): buf.append(...)  # 数据（可能多行）
+</code></pre>
+<p>旧版是&quot;看到 <code>data:</code> 就 yield&quot;，遇到多行 data 或心跳注释就会解析错。</p>
+<p>② <strong><code>show_api_error</code> 按状态码分派（334~391 行）</strong></p>
+<p>这是&quot;前端不把权限错误说成服务没启动&quot;的修复：</p>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>提示</th>
+<th>之前错在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0（网络层）</td>
+<td>连不上后端，给出启动命令</td>
+<td>唯一该说&quot;API 未启动&quot;的情况</td>
+</tr>
+<tr>
+<td>401</td>
+<td>登录失效，一键重新登录</td>
+<td>旧版混在&quot;服务未启动&quot;里</td>
+</tr>
+<tr>
+<td>403</td>
+<td>角色不足，说明该用什么账号</td>
+<td><strong>旧版说成&quot;请确认 API 已启动&quot;，完全误导</strong></td>
+</tr>
+<tr>
+<td>404</td>
+<td>资源不存在或无权可见（防枚举）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>422</td>
+<td>参数校验未通过</td>
+<td>—</td>
+</tr>
+<tr>
+<td>429</td>
+<td>操作过于频繁（登录锁定）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>5xx</td>
+<td>内部错误，给出 trace_id</td>
+<td>旧版没有 trace 指引</td>
+</tr>
+</tbody>
+</table>
+<p><strong>【坑】这个问题值得讲</strong>：403 说成&quot;API 未启动&quot;，会让人去查服务状态，浪费半小时。<strong>错误提示的可操作性，本身就是工程质量的一部分。</strong></p>
+<hr />
+<h3 id="3-12-scripts-与-tests-16-个文件-约-1-400-行">3.12 <code>scripts/</code> 与 <code>tests/</code>（16 个文件，约 1,400 行）</h3>
+<p><strong><code>scripts/</code></strong> —— 一次性运维脚本，不参与服务运行：</p>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>干什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>smoke.py</code></td>
+<td>冒烟测试：确认核心链路能跑通</td>
+</tr>
+<tr>
+<td><code>api_smoke.py</code></td>
+<td>接口冒烟：逐个打接口看状态码</td>
+</tr>
+<tr>
+<td><code>eval_smoke.py</code></td>
+<td>评测冒烟：小规模跑一遍评测</td>
+</tr>
+<tr>
+<td><code>build_ingest_report.py</code></td>
+<td>生成入库报告 JSON</td>
+</tr>
+<tr>
+<td><code>build_tag_stats.py</code></td>
+<td>生成标签分布统计</td>
+</tr>
+<tr>
+<td><code>migrate_meta_json.py</code></td>
+<td>给历史数据回填 8 键溯源契约（幂等）</td>
+</tr>
+<tr>
+<td><code>purge_source.py</code></td>
+<td>按来源清除语料（需 <code>--yes</code>）</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>tests/</code></strong> —— 8 个测试文件 + 1 个夹具文件，这些是&quot;我的代码有保障&quot;的证据，答辩可以主动提：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>锁住什么行为</th>
+<th>为什么值得测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>test_core.py</code></td>
+<td>配置、分词、BM25</td>
+<td>基础正确性</td>
+</tr>
+<tr>
+<td><code>test_chat_context.py</code></td>
+<td>意图判定 + 代码保真 + 提示词契约（11 个用例）</td>
+<td><strong>多轮对话不丢代码</strong></td>
+</tr>
+<tr>
+<td><code>test_security.py</code></td>
+<td>口令、JWT、越权、限流</td>
+<td>安全基线</td>
+</tr>
+<tr>
+<td><code>test_diagnosis.py</code></td>
+<td>AC 短路、规则候选、三组模式</td>
+<td>诊断逻辑</td>
+</tr>
+<tr>
+<td><code>test_rerank.py</code></td>
+<td>三种后端隔离、缓存</td>
+<td><strong>消融不被污染</strong></td>
+</tr>
+<tr>
+<td><code>test_meta_contract.py</code></td>
+<td>全库 8 键溯源断言</td>
+<td>合规数据完整</td>
+</tr>
+<tr>
+<td><code>test_startup.py</code></td>
+<td>启动、预热、readiness</td>
+<td>冷启动行为</td>
+</tr>
+<tr>
+<td><code>test_frontend_render.py</code></td>
+<td>尖括号转义</td>
+<td>前端不报红</td>
+</tr>
+<tr>
+<td><code>conftest.py</code></td>
+<td>测试夹具</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>【坑】<code>test_meta_contract.py</code> 是&quot;对整个数据库做断言&quot;的测试</strong> —— 它要求 8,558 条历史数据的 8 个溯源键全部齐全。这种测试比&quot;测一个函数返回 3&quot;有价值得多，因为它锁的是<strong>数据契约</strong>。</p>
+<hr />
+<hr />
+<h2 id="4-五条主线串讲">4. 五条主线串讲</h2>
+<p>前面是按文件读，这一节是按&quot;事情&quot;读。<strong>答辩时老师不会问&quot;你的 packer.py 写了什么&quot;，他会问&quot;一条消息怎么走的&quot;&quot;你的检索怎么保证准&quot;&quot;你怎么防幻觉&quot;。</strong> 这五条就是答案。</p>
+<h3 id="4-1-必读-一条消息的完整旅程-含时间与异常">4.1 【必读】一条消息的完整旅程（含时间与异常）</h3>
+<p>以「01 背包内层循环为什么必须倒序？」为例，实测总耗时约 3~5 秒（有 API Key、重排冷启动）。</p>
+<table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>发生了什么</th>
+<th>代码位置</th>
+<th>耗时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0ms</td>
+<td>前端 <code>st.chat_input</code> 拿到文本</td>
+<td><code>app.py:606</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>1ms</td>
+<td>建 SSE 连接，POST 请求发出</td>
+<td><code>app.py:278</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>30ms</td>
+<td>路由鉴权：解 JWT → 查用户 → 校验版本</td>
+<td><code>deps.py:40</code></td>
+<td>~5ms</td>
+</tr>
+<tr>
+<td>35ms</td>
+<td>写审计 <code>chat.ask</code> 并提交</td>
+<td><code>chat.py:87</code></td>
+<td>~3ms</td>
+</tr>
+<tr>
+<td>40ms</td>
+<td>新建独立 DB 会话，进入 <code>ChatService.stream</code></td>
+<td><code>chat.py:96</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>42ms</td>
+<td>意图识别 → <code>algorithm</code></td>
+<td><code>intent.py:64</code></td>
+<td>&lt;1ms</td>
+</tr>
+<tr>
+<td>45ms</td>
+<td>取最近 3 轮历史 + 上轮命中题名</td>
+<td><code>repositories.py:105/112</code></td>
+<td>~2ms</td>
+</tr>
+<tr>
+<td>48ms</td>
+<td>构造查询：无代码 → <code>mode=direct</code></td>
+<td><code>query.py:124</code></td>
+<td>&lt;1ms</td>
+</tr>
+<tr>
+<td>50ms</td>
+<td>（auto 模式 + 非追问 → 不改写）</td>
+<td><code>chat_service.py:249</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>检索开始</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>52ms</td>
+<td>BM25 召回（1 条查询 → top-24）</td>
+<td><code>bm25.py:86</code></td>
+<td>2~4ms</td>
+</tr>
+<tr>
+<td>66ms</td>
+<td>向量召回（top-24）</td>
+<td><code>vector.py:77</code></td>
+<td>13ms</td>
+</tr>
+<tr>
+<td>80ms</td>
+<td>按 <code>problem_id</code> 合并 + RRF 融合</td>
+<td><code>index.py:238</code></td>
+<td>&lt;1ms</td>
+</tr>
+<tr>
+<td>82ms</td>
+<td><strong>重排 24 条</strong>（冷启动）</td>
+<td><code>rerank.py:152</code></td>
+<td><strong>2.8s</strong></td>
+</tr>
+<tr>
+<td>2.9s</td>
+<td>归一化 + 三档判定 → <code>strong</code>，留 4 条</td>
+<td><code>index.py:291/320</code></td>
+<td>&lt;1ms</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>检索结束，共 ~2.9s</strong>（重排命中缓存时 ~20ms）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2.9s</td>
+<td>打包：去重 + 预算 → 装了 4 条</td>
+<td><code>packer.py:28</code></td>
+<td>&lt;1ms</td>
+</tr>
+<tr>
+<td>2.9s</td>
+<td>拼提示词（system + 历史 + 意图 + 约束 + 资料）</td>
+<td><code>chat_service.py:117</code></td>
+<td>~2ms</td>
+</tr>
+<tr>
+<td>2.9s</td>
+<td>用户消息落库</td>
+<td><code>chat_service.py:178</code></td>
+<td>~5ms</td>
+</tr>
+<tr>
+<td>2.9s</td>
+<td><strong>yield <code>meta</code> 事件</strong> → 前端立刻显示意图/来源</td>
+<td><code>chat_service.py:179</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>3.0s</td>
+<td>调 DeepSeek，<strong>首个 token 到达</strong></td>
+<td><code>llm.py:53</code></td>
+<td>~600ms</td>
+</tr>
+<tr>
+<td>3.0~8.0s</td>
+<td>逐 token yield，前端逐字显示</td>
+<td><code>llm.py:72</code></td>
+<td>流式</td>
+</tr>
+<tr>
+<td>8.0s</td>
+<td>回答落库（含 sources_json、trace_json、latency）</td>
+<td><code>chat_service.py:208</code></td>
+<td>~10ms</td>
+</tr>
+<tr>
+<td>8.0s</td>
+<td>写 <code>retrieval_logs</code>（查询只存指纹）</td>
+<td><code>chat_service.py:218</code></td>
+<td>~5ms</td>
+</tr>
+<tr>
+<td>8.0s</td>
+<td>打点 + <strong>yield <code>done</code></strong></td>
+<td><code>chat_service.py:227</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>所以&quot;慢&quot;到底慢在哪，必须能一眼看出来：</strong></p>
+<pre><code>检索        ~2.9s   ← 其中 98% 是重排（cross-encoder 前向）
+首 token    ~0.6s   ← 大模型排队 + 预填充
+生成        ~5s     ← 按输出长度线性
+</code></pre>
+<p><strong>【坑】被问&quot;你的系统响应多久&quot;，不要笼统说&quot;3 到 8 秒&quot;。要拆开说</strong>：检索 2.9 秒（可优化到 20ms，靠缓存）、首字 0.6 秒、生成 5 秒（取决于回答长度）。<strong>能拆解才能优化，这是性能分析的基本功。</strong></p>
+<p><strong>异常路径（这条也要会讲）</strong></p>
+<table>
+<thead>
+<tr>
+<th>哪儿出错</th>
+<th>表现</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>索引没建</td>
+<td>检索返回 0 条，<code>level=none</code></td>
+<td>提示&quot;题库未检索到&quot;，不报错</td>
+</tr>
+<tr>
+<td>向量库挂了</td>
+<td><code>available=False</code></td>
+<td>自动降级 BM25 单路，日志警告</td>
+</tr>
+<tr>
+<td>重排模型没缓存</td>
+<td><code>backend=fusion-fallback</code></td>
+<td>用融合打分替代，结果仍可用</td>
+</tr>
+<tr>
+<td>没 API Key</td>
+<td><code>llm.available=False</code></td>
+<td>走 <code>extractive_answer</code> 摘录</td>
+</tr>
+<tr>
+<td>大模型超时/限流</td>
+<td>抛异常</td>
+<td>有部分内容就续写，没内容就提示检查网络</td>
+</tr>
+<tr>
+<td>生成中断（网络抖）</td>
+<td>已生成 + 追加提示</td>
+<td>&quot;生成中断，回复「继续」&quot;</td>
+</tr>
+<tr>
+<td>流内任何异常</td>
+<td><code>event: error</code></td>
+<td>前端显示&quot;生成阶段错误&quot;，不冒充网络故障</td>
+</tr>
+<tr>
+<td>数据库会话失效</td>
+<td><code>Session is closed</code></td>
+<td>流内自建 <code>session_scope</code> 规避</td>
+</tr>
+</tbody>
+</table>
+<p><strong>这张表就是&quot;健壮性&quot;的证据。</strong> 八条降级路径，每一条都有对应的代码位置。</p>
+<h3 id="4-2-必读-检索四段式-为什么这么设计-以及实测结果">4.2 【必读】检索四段式：为什么这么设计，以及实测结果</h3>
+<p>这是论文的核心章节，也是答辩最可能被深挖的地方。</p>
+<p><strong>四段的价值在于&quot;每一段可以单独关掉&quot;</strong> —— 这样才能做消融实验，才能归因&quot;提升到底来自哪一段&quot;。</p>
+<pre><code>阶段一 召回        BM25 top-24  ∪  向量 top-24
+                   ↓ 目的：不要漏（召回率优先）
+阶段二 融合        加权 RRF（k=60）
+                   ↓ 目的：两路排名合成一个分，绕开量纲问题
+阶段三 重排        cross-encoder 精排 24 条
+                   ↓ 目的：把&quot;语义细粒度对上&quot;的往前挪
+阶段四 截断        三档门控 + 分数断层
+                   ↓ 目的：宁可不给，也不给错的
+</code></pre>
+<p><strong>为什么&quot;截断&quot;要单独成段</strong></p>
+<p>这是本项目最反直觉的设计。一般 RAG 系统的流程是&quot;召回 → 排序 → 取 top-k&quot;。这里多了一步&quot;判定该不该给&quot;。</p>
+<p>原因（模块注释 4~7 行）：</p>
+<blockquote>
+<p>题库从 77 条扩到 8,000+ 条后，&quot;勉强沾边&quot;的条目会大量出现，直接喂给大模型必然串题。检索质量的关键不在&quot;多召&quot;，而在&quot;<strong>敢不敢不召回</strong>&quot;。</p>
+</blockquote>
+<p><strong>这句话是整篇论文的题眼。</strong> 8,000 条语料下，任何查询都能召回 6 条&quot;有点关系&quot;的条目。如果无脑喂给模型，模型会努力从这些条目里编出一个答案 —— 这就是幻觉的来源。</p>
+<p><strong>实测数据（论文里必须如实呈现这张表）</strong></p>
+<p>数据源 <code>data/reports/eval_report.json</code>，150 条查询，语料 8,558 条，<strong>门控关闭口径</strong>（只比排序质量）：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>Hit@1</th>
+<th>Hit@10</th>
+<th>MRR@10</th>
+<th>NDCG@10</th>
+<th>Recall@100</th>
+<th>P50</th>
+<th>P95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>g1 BM25</td>
+<td><strong>0.660</strong></td>
+<td>0.753</td>
+<td><strong>0.697</strong></td>
+<td>0.628</td>
+<td>0.607</td>
+<td>2.4ms</td>
+<td>6.4ms</td>
+</tr>
+<tr>
+<td>g2 向量</td>
+<td>0.240</td>
+<td>0.327</td>
+<td>0.270</td>
+<td>0.219</td>
+<td>0.207</td>
+<td>12.9ms</td>
+<td>18.4ms</td>
+</tr>
+<tr>
+<td>g3 混合（无重排）</td>
+<td>0.653</td>
+<td><strong>0.773</strong></td>
+<td>0.696</td>
+<td><strong>0.627</strong></td>
+<td><strong>0.623</strong></td>
+<td>16.1ms</td>
+<td>20.1ms</td>
+</tr>
+<tr>
+<td>g4 混合+真实重排</td>
+<td>0.633</td>
+<td>0.733</td>
+<td>0.667</td>
+<td>0.613</td>
+<td>0.623</td>
+<td>7458ms</td>
+<td>8549ms</td>
+</tr>
+</tbody>
+</table>
+<p><strong>【必读】这四行数字怎么读，决定了你答辩是加分还是翻车：</strong></p>
+<p>① <strong>混合的价值成立</strong>（这条是正面结论，放心讲）：
+g3 的 <code>Hit@10</code>（0.773）是四组最高，<code>Recall@100</code>（0.623）与 g4 并列最高。说明向量路<strong>确实召回了 BM25 漏掉的条目</strong> —— 这就是做混合的动机被验证了。</p>
+<p>② <strong>g2 向量单独远低于 g1</strong>（这是&quot;为什么需要混合&quot;的理由，也要讲）：
+Hit@1 只有 0.240，而 BM25 是 0.660。原因是&quot;短文本标题 + bge-small 小模型&quot;的固有上限 —— 一句话标题信息量太少，小模型的语义编码抓不住。</p>
+<p><strong>这条负结果不是失败，是设计动机</strong>：如果向量单独就很好，就不需要混合了。</p>
+<p>③ 【坑】<strong>g4 重排是负结果，绝对不能吹成&quot;重排有效&quot;</strong>：</p>
+<blockquote>
+<p>真实 cross-encoder 相对 g3 在 Hit@1 / MRR@10 / NDCG@10 分别 <strong>-2.0 / -2.9 / -1.4 个百分点</strong>，Recall@100 持平。</p>
+</blockquote>
+<p><strong>原因（这个解释必须背下来）</strong>：合成查询里含<strong>精确题名</strong>（&quot;「01背包」这道题的思路是什么&quot;），BM25 靠字面匹配已经把这个条目顶到第 1 名了。cross-encoder 按&quot;语义相关性&quot;重排，反而觉得另一条&quot;更通顺&quot;的条目更相关，把它往后挪了。</p>
+<p><strong>正确的表述（论文和答辩都用这句）：</strong></p>
+<blockquote>
+<p>在本合成查询分布上未观察到头部排序收益；原因是合成查询含精确题名，词法匹配已接近上限。该结论需在真实学生提问集上复验。</p>
+</blockquote>
+<p><strong>【坑】为什么不能吹</strong>：如果老师说&quot;那你重排模块不是白做了&quot;，你要能回答：<strong>&quot;在本实验分布下没有收益，但重排的价值在于处理'学生用词与题库不一致'的真实场景 —— 这恰恰是合成查询覆盖不到的部分。这是本实验的局限，也是后续工作。&quot;</strong></p>
+<p>诚实 + 有解释 + 指出后续方向，比硬说&quot;提升了 3%&quot;安全一百倍。老师最反感的是把负结果包装成正结果。</p>
+<p>④ <strong>延迟是硬伤，但已经优化过</strong>：</p>
+<p>评测口径 <code>top_n=100</code> 下 P95 = 8.5 秒。生产口径 <code>top_n=24</code> 优化前 3.8~4.1 秒/问。2026-11-21 做了三项优化：</p>
+<table>
+<thead>
+<tr>
+<th>优化</th>
+<th>做法</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>序列长度</td>
+<td><code>max_length</code> 512 → 192 token</td>
+<td>省约 25% 时间，排序 Spearman 相关 0.965</td>
+</tr>
+<tr>
+<td>批大小</td>
+<td><code>batch_size = 16</code></td>
+<td>吞吐拐点（8/16/24/32 差异 &lt;10%）</td>
+</tr>
+<tr>
+<td>LRU 缓存</td>
+<td>键含 query + 候选 id 序列</td>
+<td><strong>冷启动 2.85s → 重复问 14ms</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么 192 token 就够</strong>：项目语料的 p50 约 260 token、p99 约 423 字符，头部信息已经在 192 token 内；抽样 30 条 query 测排序相关性 0.965，再降到 160 以下会掉到 0.75。</p>
+<p><strong>这个&quot;降长度但保排序&quot;的验证方法（Spearman 相关）值得单独讲</strong> —— 它证明&quot;优化没有牺牲质量&quot;，不是拍脑袋砍的。</p>
+<h3 id="4-3-必读-三档门控-怎么判定-阈值怎么来的">4.3 【必读】三档门控：怎么判定，阈值怎么来的</h3>
+<p><strong><code>_normalize()</code>（291~318 行）— 算置信度</strong></p>
+<pre><code class="language-python">bm25_norm = round(1.0 - math.exp(-hit.bm25_score / max(scale, 1e-6)), 4)
+hit.similarity = max(hit.vector_score, bm25_norm)
+</code></pre>
+<p><code>similarity = max(向量余弦, BM25 归一化)</code> —— <strong>取两路中更强的那个</strong>。</p>
+<p><strong>【坑】为什么取 max 而不是平均</strong>（注释 294~301 行给了两个实测反例，必须会讲）：</p>
+<blockquote>
+<p>只取向量分会把&quot;BM25 第 1 但余弦一般&quot;的正确条目挡在截断线外。实测反例：「01背包内层循环为什么必须倒序」的 01背包 条目被 0.816 的 cap 误杀，而 零钱兑换 以 0.936 留下 —— 语义近邻的词法错配。</p>
+</blockquote>
+<p>翻译成人话：<strong>该留下的被误杀，不该留下的被误留。</strong></p>
+<p>那为什么不取平均？因为两路算法原理不同，分数不可比。&quot;BM25 很强但向量一般&quot;和&quot;向量很强但 BM25 一般&quot;都是有效信号，平均会把强信号稀释掉。</p>
+<p><strong><code>1 - exp(-x/8)</code> 为什么这么映射</strong>：BM25 分是无界的（可能 3，可能 30）。指数函数把 [0, ∞) 单调压到 [0, 1)：</p>
+<pre><code>BM25 = 0  → 0.000
+BM25 = 8  → 0.632
+BM25 = 16 → 0.865
+BM25 = 24 → 0.950
+</code></pre>
+<p><strong>为什么不用&quot;除以查询的理论上界&quot;</strong>（注释原话）：长查询里大量未命中词会把分母撑大，导致分数被压得很低。指数映射只依赖当前得分，不受查询长度影响。</p>
+<p><strong><code>_select()</code>（320~357 行）— 三档判定</strong></p>
+<pre><code class="language-python">best = max(h.similarity for h in ranked)
+
+# ① 全都不够 → 直接拒答
+if best &lt; settings.weak_threshold:          # 0.572
+    return [], &quot;none&quot;, False
+
+# ② 定当前档位和截断线
+threshold = weak_threshold if best &lt; strong_threshold else strong_threshold
+cap = max(threshold, best - rel_margin) if best &gt;= strong_threshold else threshold
+
+# ③ 按分数降序扫，边扫边判
+for hit in sorted(ranked, key=lambda h: h.score, reverse=True):
+    if hit.similarity &lt; cap:
+        continue                            # 置信度不够，跳过
+    if prev is not None and (prev - hit.score) &gt; gap_margin and len(kept) &gt;= 2:
+        break                               # 分数断层，后面的都是&quot;沾边&quot;
+    kept.append(hit)
+    if len(kept) &gt;= top_k:
+        break
+
+# ④ 弱相关最多留 2 条
+if level == &quot;weak&quot;:
+    kept = kept[:2]
+</code></pre>
+<p>四个机制，逐个解释：</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>绝对门槛</strong></td>
+<td><code>weak=0.572</code></td>
+<td>最好的都不够 → 全丢，返回 none</td>
+</tr>
+<tr>
+<td><strong>相对门槛</strong></td>
+<td><code>rel_margin=0.12</code></td>
+<td>强相关时，只留&quot;不比最好的低 0.12 以上&quot;的</td>
+</tr>
+<tr>
+<td><strong>分数断层</strong></td>
+<td><code>gap_margin=0.05</code></td>
+<td>相邻两条分差超过 0.05 → 认为是&quot;断层&quot;，后面截断</td>
+</tr>
+<tr>
+<td><strong>弱相关限流</strong></td>
+<td><code>kept[:2]</code></td>
+<td>weak 档最多 2 条，避免&quot;凑数&quot;</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么要有&quot;相对门槛&quot;</strong>：如果只按绝对阈值，一个特别强的查询（best=0.98）会连带把 0.70 的条目也装进来 —— 但 0.70 和 0.98 差太远，不是同一道题。<code>best - 0.12</code> 保证留下的都是&quot;和最好的差不多强&quot;的。</p>
+<p><strong>为什么要有&quot;分数断层&quot;</strong>：假设分数是 <code>[0.95, 0.93, 0.91, 0.60, 0.58]</code>。前三条是一伙的，后两条是&quot;勉强沾边&quot;。断层检测在第 4 条发现 0.91-0.60=0.31 &gt; 0.05，直接停。<strong>这比单纯按 top_k 取 5 条精确得多。</strong></p>
+<p><code>len(kept) &gt;= 2</code> 这个条件是为了防止&quot;第一条就断层&quot;把结果清空。</p>
+<p><strong>精讲配额（347~356 行）</strong></p>
+<pre><code class="language-python">if (settings.type_boost and level == &quot;strong&quot; and len(kept) &gt;= 3
+        and all(h.source != &quot;curated&quot; for h in kept[:5])):
+    for candidate in ranked:
+        if candidate.source == &quot;curated&quot; and candidate.similarity &gt;= best * 0.6:
+            kept.insert(2, candidate)     # 插到第 3 位
+</code></pre>
+<p><strong>场景</strong>：8,462 条爬取条目天然占据头部，96 条精讲被挤出去。但只有精讲能作为题解依据。</p>
+<p><strong>做法</strong>：如果前 5 条全是爬取条目，就硬塞一条相似度达标的精讲进第 3 位。</p>
+<p><strong>【坑】为什么插第 3 位而不是第 1 位</strong>：因为这只是&quot;确保精讲有机会出现&quot;，不该推翻检索排序的真实结果。<strong>尊重排序结果，但保证关键资源不被淹没</strong> —— 这个度拿捏得比较细，被问到可以讲。</p>
+<p><strong>阈值标定的完整逻辑（这个是必答项）</strong></p>
+<pre><code>strong = 域内查询（&quot;01背包 怎么做&quot;×120 条）best_similarity 的 p25
+weak   = 域外查询（&quot;红烧肉怎么做好吃&quot;等 8 条）best_similarity 的 p90 + 0.02
+若 weak &gt;= strong → weak = strong - 0.05（分布重叠时的保守取法）
+</code></pre>
+<p>实测结果：</p>
+<pre><code>域内 p10 = 0.837，p25 = 0.9382，median ≈ 0.96
+域外 p90 = 0.552，max ≈ 0.57
+→ strong = 0.9382，weak = 0.572
+</code></pre>
+<p><strong>读法</strong>：域内问题的下四分位是 0.9382，即&quot;75% 的相关问题得分高于这个值&quot;，所以取它做&quot;强相关&quot;门槛。域外问题的 p90 是 0.552，加 0.02 的余量得 0.572，高于它就是&quot;比 90% 的无关问题都更像&quot;。</p>
+<p><strong>两类分布几乎不重叠（0.552 vs 0.837）</strong> —— 这说明这个指标有很好的区分度，也说明门控是可行的。这句话本身就是一条结论。</p>
+<h3 id="4-4-诊断三组对比-为什么必须分三组">4.4 诊断三组对比：为什么必须分三组</h3>
+<p><strong>研究问题</strong>：规则引擎和 LLM 各自能解决哪部分？</p>
+<table>
+<thead>
+<tr>
+<th>组</th>
+<th><code>mode</code></th>
+<th>行为</th>
+<th>想验证什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仅规则</td>
+<td><code>rule</code></td>
+<td>只跑静态特征，不调模型</td>
+<td>规则的上限在哪</td>
+</tr>
+<tr>
+<td>仅大模型</td>
+<td><code>llm</code></td>
+<td>以规则为兜底，但通过校验的模型结论<strong>优先</strong></td>
+<td>模型补语义能补多少</td>
+</tr>
+<tr>
+<td>融合</td>
+<td><code>hybrid</code></td>
+<td>规则置信度 ≥0.7 且冲突时<strong>以规则为准</strong></td>
+<td>融合能否同时拿到两边的好处</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键设计：三组必须真的不同</strong></p>
+<pre><code class="language-python"># 仅规则组：到此为止，不触发任何大模型调用
+if mode == &quot;rule&quot;:
+    return result
+...
+# 融合组：规则置信度高且冲突时以规则为准
+# 仅大模型组（llm）跳过这一步，让通过校验的模型结论直接生效，
+# 这样三组才具备可比性——否则 llm 组会被规则覆盖，退化成 hybrid
+if mode == &quot;hybrid&quot; and best_rule and best_rule[&quot;confidence&quot;] &gt;= 0.7 and 冲突:
+    return result
+</code></pre>
+<p><strong>【坑】如果 <code>llm</code> 组也做&quot;规则优先&quot;，那它就等于 <code>hybrid</code>，三组变两组，实验设计直接废掉。</strong> 这种&quot;看起来很细但其实致命&quot;的地方，答辩能指出来说明你真的读懂了实验代码。</p>
+<p><strong>评测的前提：人工标注集</strong></p>
+<p><code>data/labels/diagnosis_samples.json</code>，每条至少：</p>
+<pre><code class="language-json">{&quot;code&quot;: &quot;...&quot;, &quot;verdict&quot;: &quot;TLE&quot;, &quot;language&quot;: &quot;cpp&quot;, &quot;gold_cause&quot;: &quot;ET07&quot;}
+</code></pre>
+<p>没有这个文件，脚本直接报错退出，<strong>拒绝用规则输出伪造答案</strong>（见 §3.8.4）。</p>
+<p><strong>【坑】如果你的标注集还没做，答辩时不要编数字。</strong> 正确说法：&quot;诊断三组对比的评测框架已实现，但人工标注集还在构建中，目前只有框架没有结论。&quot; 这比编一个 78.5% 安全得多，也符合学术规范。</p>
+<h3 id="4-5-五条降级链-系统-任何零件坏了都还能转">4.5 五条降级链：系统&quot;任何零件坏了都还能转&quot;</h3>
+<p>这是分布式系统的核心思想在本项目的落地。答辩问&quot;你的系统鲁棒性怎么样&quot;，直接报这五条。</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>什么坏了</th>
+<th>怎么发现</th>
+<th>降级成什么</th>
+<th>用户感知</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>向量模型/Chroma 不可用</td>
+<td><code>VectorStore._init</code> 抛异常 → <code>available=False</code></td>
+<td>纯 BM25 检索</td>
+<td>检索质量下降，无报错</td>
+</tr>
+<tr>
+<td>2</td>
+<td>重排模型没缓存</td>
+<td><code>_model_cached()</code> 返回 False</td>
+<td>融合打分（0.55/0.30/0.15）</td>
+<td>延迟从 2.9s 降到 20ms</td>
+</tr>
+<tr>
+<td>3</td>
+<td>没配 API Key</td>
+<td><code>deepseek_api_key</code> 为空</td>
+<td>检索式摘录作答</td>
+<td>明确提示&quot;未配置大模型&quot;</td>
+</tr>
+<tr>
+<td>4</td>
+<td>大模型调用失败</td>
+<td>异常捕获</td>
+<td>有内容就续写，无内容就提示</td>
+<td>显示&quot;检查网络与 API Key&quot;</td>
+</tr>
+<tr>
+<td>5</td>
+<td>BM25 索引没建</td>
+<td><code>BM25Index.load</code> 返回 None</td>
+<td>检索返回空 → <code>level=none</code></td>
+<td>提示&quot;题库未检索到&quot;</td>
+</tr>
+</tbody>
+</table>
+<p><strong>每一条都有 <code>rerank_backend</code> 或日志字段可查</strong>，不是&quot;悄悄降级&quot;。这一点很重要：</p>
+<ul>
+<li><code>meta.rerank_backend</code> = <code>cross-encoder</code> / <code>fusion-fallback</code> / <code>off</code></li>
+<li>启动日志出现 <code>重排模型加载成功：</code> 才是真重排</li>
+<li><code>/readyz</code> 的 <code>warmup</code> 字段显示预热进度</li>
+</ul>
+<p><strong>【坑】&quot;静默降级&quot;是工程大忌</strong> —— 系统悄悄变差了，但指标看不出来，最后发现所有实验数据都是降级状态下跑的。所以这里每个降级点都留了可观测标记。</p>
+<p><strong>启动预热的时序（这个图值得画在论文里）</strong></p>
+<pre><code>t=0.0s   uvicorn 启动 → lifespan → init_db()
+t=0.1s   start_warmup() 启动 daemon 线程
+t=0.2s   /healthz 返回 200  ← 登录页可以用了
+         │
+         ├─ 后台线程：ensure_loaded()
+         │    t=0.2~11.5s  import sentence_transformers（11.3s，最慢的一段）
+         │    t=11.5~12s   加载 BM25 + docstore
+         │    t=12s        index_done = True → /readyz 返回 200
+         │    t=12~14s     加载重排模型（warmup_reranker=True 时）
+         │
+t=3.0s   用户登录 → 提问 → 检索请求到达
+         如果索引还没就绪 → 在 _load_lock 上等待 → 就绪后继续
+                            （不会拿到空索引，只会慢一点）
+</code></pre>
+<p><strong>关键设计：<code>_load_event</code> 是&quot;加载完成&quot;才 set，不是&quot;开始加载&quot;就 set。</strong> 所以等待方一定等到完整的索引。</p>
+<p><code>WARMUP_RERANKER=false</code> 可以让重排模型改成首次对话再加载，省 1.2GB 常驻内存（2GB 学生机的必要选项）。</p>
+<hr />
+<h2 id="5-公式速查-论文与答辩用">5. 公式速查（论文与答辩用）</h2>
+<p>这一节把散落在各文件里的公式集中起来。<strong>每个公式都给你：数学式 → 代码位置 → 一句话人话 → 可能被问什么。</strong></p>
+<h3 id="5-1-bm25">5.1 BM25</h3>
+<pre><code>score(q, d) = Σ_t  idf(t) · tf(t,d) · (k1 + 1) / (tf(t,d) + k1 · (1 - b + b · |d| / avgdl))
+
+idf(t) = ln(1 + (N - df(t) + 0.5) / (df(t) + 0.5))
+</code></pre>
+<ul>
+<li>代码：<code>rag/bm25.py:96-101</code></li>
+<li>参数：<code>k1 = 1.5</code>（词频饱和）、<code>b = 0.75</code>（长度惩罚）、<code>N = 8,558</code>（文档数）</li>
+<li>人话：<strong>你搜的词在这篇里出现得多、且这个词本身很稀有、且这篇不是特别长，得分就高。</strong></li>
+<li>会问：k1 和 b 分别控制什么？k1 大了词频收益衰减慢（出现 100 次还很值钱），b 大了长文档惩罚更狠。1.5/0.75 是文献常用默认值。</li>
+</ul>
+<h3 id="5-2-bm25-归一化-本项目自定义">5.2 BM25 归一化（本项目自定义）</h3>
+<pre><code>bm25_norm = 1 - exp(-bm25_score / 8.0)
+</code></pre>
+<ul>
+<li>代码：<code>rag/index.py:305</code></li>
+<li>人话：把无界的 BM25 分单调压到 0~1。</li>
+<li>会问：为什么不用 max_possible_score 归一化？<strong>长查询里大量未命中词会把分母撑大</strong>，导致分数被压低（<code>bm25.py:106-109</code> 那个函数就是被弃用的旧方案，保留只是解释性用途）。</li>
+</ul>
+<h3 id="5-3-余弦相似度">5.3 余弦相似度</h3>
+<pre><code>cos(A, B) = (A · B) / (|A| · |B|)
+</code></pre>
+<ul>
+<li>代码：<code>rag/vector.py:93</code>，<code>similarity = 1 - distance</code>（Chroma 的 cosine 空间返回的是距离）</li>
+<li>人话：两个向量的夹角余弦，1 = 完全同向，0 = 无关，-1 = 相反。</li>
+<li>会问：为什么不用欧氏距离？<strong>文档长短不一会让向量长度不同，欧氏距离会被长度干扰，余弦只看方向。</strong> 而且代码里 <code>normalize_embeddings=True</code> 已归一化，此时余弦 = 内积，算得快。</li>
+</ul>
+<h3 id="5-4-rrf-倒数排名融合">5.4 RRF（倒数排名融合）</h3>
+<pre><code>RRF(d) = Σ_i  w_i / (k + rank_i(d))
+</code></pre>
+<ul>
+<li>代码：<code>rag/index.py:238-250</code>，<code>k = 60</code>，<code>w_bm25 = w_vector = 1.0</code></li>
+<li>展开：排第 1 → <code>1/61 = 0.0164</code>；排第 24 → <code>1/84 = 0.0119</code></li>
+<li>人话：<strong>只用排名，不用分数。两路都排前面才算真的好。</strong></li>
+<li>会问：
+<ul>
+<li>为什么不用分数加权求和？→ 两路量纲不同（BM25 无界，余弦 0~1），直接相加无意义。</li>
+<li>k=60 起什么作用？→ 压平头部差异，k 越大越&quot;民主&quot;。60 是原论文默认值。</li>
+<li>k 太小会怎样？→ 第 1 名（1/1）和第 2 名（1/2）差一倍，融合退化成&quot;谁排第一听谁的&quot;。</li>
+</ul>
+</li>
+</ul>
+<h3 id="5-5-精讲加权">5.5 精讲加权</h3>
+<pre><code>RRF'(d) = RRF(d) × 1.15     当 source == &quot;curated&quot;
+</code></pre>
+<ul>
+<li>代码：<code>rag/index.py:248-249</code></li>
+<li>人话：96 条人工精讲要有结构性优势，否则被 8,462 条薄条目淹没。</li>
+<li>会问：1.15 怎么定的？→ <strong>经验值，只影响 curated 条目的排序微调，不改变门控判定</strong>（门控用的是 similarity，不是 rrf_score）。这是有意的隔离。</li>
+</ul>
+<h3 id="5-6-sigmoid-重排分归一化">5.6 sigmoid（重排分归一化）</h3>
+<pre><code>score = 1 / (1 + exp(-logit))
+</code></pre>
+<ul>
+<li>代码：<code>rag/rerank.py:158</code></li>
+<li>人话：cross-encoder 输出可能是 -8 也可能是 +6，压到 0~1。</li>
+<li>会问：为什么不用 min-max？→ 一批里只要有一个极端值，其他分全被压扁，排序信息丢失。sigmoid 是逐条独立的。</li>
+</ul>
+<h3 id="5-7-ndcg-k">5.7 NDCG@k</h3>
+<pre><code>DCG@k  = Σ_{i=1..k}  (2^rel_i - 1) / log2(i + 1)
+IDCG@k = 同样的式子，但按理想排序（相关性降序）算
+NDCG@k = DCG@k / IDCG@k
+</code></pre>
+<ul>
+<li>代码：<code>evaluation/metrics.py:42-49</code></li>
+<li>人话：<strong>排得越靠前的相关结果权重越大；等级 2 比等级 1 值钱得多（3 分 vs 1 分）；最后除以理想情况归一化。</strong></li>
+<li>会问：无相关条目的查询怎么办？→ 返回 None，不参与平均，<strong>分母是&quot;有正例的查询数&quot;</strong>（必须在论文里写明）。</li>
+</ul>
+<h3 id="5-8-mrr-k">5.8 MRR@k</h3>
+<pre><code>MRR = (1/|Q|) Σ_q  1 / rank_q
+</code></pre>
+<ul>
+<li>代码：<code>evaluation/metrics.py:35-39</code></li>
+<li>人话：第一个相关结果排第几，取倒数再平均。<strong>只关心&quot;第一个对的在哪&quot;，不关心后面。</strong></li>
+<li>会问：MRR 和 NDCG 有什么区别？→ MRR 只看第一个相关的，适合&quot;用户只看第一条&quot;的场景；NDCG 看整个列表的质量。</li>
+</ul>
+<h3 id="5-9-jaccard-自动标注相关性用">5.9 Jaccard（自动标注相关性用）</h3>
+<pre><code>J(A, B) = |A ∩ B| / |A ∪ B|
+</code></pre>
+<ul>
+<li>代码：<code>evaluation/runner.py:41-44</code>，阈值 0.5</li>
+<li>人话：两个标题的词集重合度。重合一半以上就算&quot;同题&quot;。</li>
+<li>会问：这个标注可靠吗？→ <strong>不可靠，是规则化近似。</strong> 局限必须写在论文里：会漏标（同题不同表述）也会错标（用词像但不是同题）。</li>
+</ul>
+<h3 id="5-10-掌握度更新">5.10 掌握度更新</h3>
+<pre><code>mastery_{t+1} = clamp(mastery_t + Δ, 0, 1)
+
+Δ = +0.12   若判题结果 == AC
+Δ = -0.06   其他
+mastery_0 = 0.3
+</code></pre>
+<ul>
+<li>代码：<code>db/repositories.py:396</code></li>
+<li>人话：做对加得多，做错扣得少。</li>
+<li>会问：为什么不对称？→ 一次 AC 比一次失误更能说明掌握；做错可能是手误、可能是没读懂题，不该抹掉全部积累。</li>
+<li>【坑】会问：这是知识追踪模型吗？→ <strong>不是。</strong> 这是规则式滑动更新，不是 BKT/DKT 那类概率模型，没有跨会话长期记忆，也不做难度自适应。这一条在 §8 已知限制里，<strong>主动说比被问出来好</strong>。</li>
+</ul>
+<h3 id="5-11-复杂度估算-诊断用">5.11 复杂度估算（诊断用）</h3>
+<p>诊断引擎不做真实复杂度计算，只做<strong>循环层数</strong>的近似：</p>
+<pre><code>loop_nesting ≥ 3  →  风险提示&quot;复杂度可能达到 O(n^3)&quot;
+</code></pre>
+<ul>
+<li>代码：<code>diagnosis/features.py:216-217</code></li>
+<li>人话：只数循环嵌套，不分析每层循环的边界。</li>
+<li>会问：这准确吗？→ <strong>不准确，是启发式。</strong> 三层循环但每层只跑 10 次的代码不会超时。所以它只作为&quot;风险提示&quot;和规则候选的<strong>证据之一</strong>，置信度 0.8 不是&quot;80% 确定&quot;，而是&quot;这条规则的先验权重&quot;。</li>
+</ul>
+<hr />
+<h2 id="6-数据库表速查">6. 数据库表速查</h2>
+<p>12 张表，按域分组。<strong>答辩被问&quot;你的数据怎么组织的&quot;，画这张表就够。</strong></p>
+<table>
+<thead>
+<tr>
+<th>表</th>
+<th>主键</th>
+<th>关键字段</th>
+<th>谁写</th>
+<th>谁读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>users</code></td>
+<td>id</td>
+<td>username, password_hash, role, token_version, is_active</td>
+<td>注册、管理员</td>
+<td>登录鉴权</td>
+</tr>
+<tr>
+<td><code>chat_sessions</code></td>
+<td>id</td>
+<td>user_id, title, message_count, is_deleted</td>
+<td>建会话、发消息</td>
+<td>会话列表</td>
+</tr>
+<tr>
+<td><code>messages</code></td>
+<td>id</td>
+<td>session_id, role, content, intent, matched, sources_json, trace_json, latency_ms</td>
+<td>对话流</td>
+<td>历史回放、统计</td>
+</tr>
+<tr>
+<td><code>message_feedbacks</code></td>
+<td>id</td>
+<td>message_id, user_id, rating, comment</td>
+<td>点赞/点踩</td>
+<td>反馈统计</td>
+</tr>
+<tr>
+<td><code>knowledge_items</code></td>
+<td>id (str)</td>
+<td>title, difficulty, tags, domain, source, content, status, visibility, sensitivity, meta_json</td>
+<td>ingest、crawl、admin</td>
+<td>检索、列表、详情</td>
+</tr>
+<tr>
+<td><code>practice_marks</code></td>
+<td>id</td>
+<td>user_id, knowledge_id</td>
+<td>标记已练</td>
+<td>薄弱点页</td>
+</tr>
+<tr>
+<td><code>diag_submissions</code></td>
+<td>id</td>
+<td>user_id, problem_title, language, verdict, code</td>
+<td>提交诊断</td>
+<td>历史</td>
+</tr>
+<tr>
+<td><code>diag_results</code></td>
+<td>id</td>
+<td>submission_id, cause_code, points_json, evidence_json, confidence, engine</td>
+<td>诊断引擎</td>
+<td>历史、画像</td>
+</tr>
+<tr>
+<td><code>user_skills</code></td>
+<td>id</td>
+<td>user_id, point_id, point_name, mastery, attempts</td>
+<td>诊断后更新</td>
+<td>画像、推荐</td>
+</tr>
+<tr>
+<td><code>audit_logs</code></td>
+<td>id</td>
+<td>action, user_id, resource, result, ip, trace_id</td>
+<td>各处审计</td>
+<td>ops 页（<strong>只读，触发器保护</strong>）</td>
+</tr>
+<tr>
+<td><code>crawl_runs</code></td>
+<td>id</td>
+<td>source, status, total, inserted, updated, skipped</td>
+<td>爬虫</td>
+<td>ops 页</td>
+</tr>
+<tr>
+<td><code>retrieval_logs</code></td>
+<td>id</td>
+<td>query(指纹), mode, level, recall, final, cost_ms</td>
+<td>每次问答</td>
+<td>命中率统计（<strong>不含原文</strong>）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>三条设计约定</strong>（写在 <code>models.py</code> 注释 11 行）：</p>
+<ol>
+<li>所有表带 <code>created_at</code></li>
+<li>可变表带 <code>updated_at</code></li>
+<li>软删除用 <code>is_deleted</code>（不物理删，便于恢复和审计）</li>
+</ol>
+<p><strong>几个&quot;为什么&quot;</strong></p>
+<ul>
+<li><strong><code>knowledge_items.id</code> 是字符串不是自增整数</strong>：因为 id 由标题哈希生成（<code>KP-a1b2c3d4e5</code>），这样重复导入不会产生副本。自增 id 做不到这种幂等。</li>
+<li><strong><code>messages.sources_json</code> 存 JSON 字符串而不是拆表</strong>：来源只是&quot;这一条回答引用了哪几条&quot;，不需要按来源查询，拆表反而增加 join 成本。<strong>判断标准是&quot;要不要按它查询&quot;，不是&quot;设计范式到第几层&quot;。</strong></li>
+<li><strong><code>user_skills</code> 有 <code>(user_id, point_id)</code> 唯一约束</strong>：一个用户对一个知识点只有一行，靠约束保证，不靠代码自觉。</li>
+<li><strong><code>audit_logs</code> 没有外键</strong>：因为账号删除后审计还要保留（记录&quot;谁在何时注销&quot;）。审计表故意不与业务表耦合。</li>
+</ul>
+<hr />
+<h2 id="7-答辩高频-30-问-附答案要点">7. 答辩高频 30 问（附答案要点）</h2>
+<p><strong>用法</strong>：先自己答一遍，卡住的回去查对应章节。标 ★ 的是最可能被问的。</p>
+<h3 id="a-选题与动机">A. 选题与动机</h3>
+<p><strong>★ Q1：为什么做这个题目？和直接用 ChatGPT 有什么区别？</strong></p>
+<p>ChatGPT 有两个问题：一是<strong>会给完整代码</strong>，学生学会抄；二是<strong>会编题解</strong>，因为它不知道你的题库里有什么。本系统用 RAG 把它的回答约束在&quot;检索到的资料&quot;范围内，并且检索不到时明确拒答。三个关键词：<strong>引导式、可溯源、敢拒答</strong>。</p>
+<p><strong>Q2：市面上有 LeetCode 的 AI 助手，你的创新点在哪？</strong></p>
+<p>不在&quot;能问答&quot;，在三个工程决策：
+① <strong>来源分级</strong> —— 96 条人工精讲可作题解依据，8,462 条平台元数据只作考点提示，这个边界一直传到提示词里；
+② <strong>三档门控 + 阈值标定</strong> —— 阈值不是拍的，是用域内/域外分布分位数标定出来的；
+③ <strong>诊断的规则+模型融合</strong> —— 能用静态特征判定的不给模型猜，模型输出必须过三道校验。</p>
+<p><strong>Q3：你的语料从哪来？有版权问题吗？</strong></p>
+<p>96 条自撰精讲 + Codeforces/AtCoder 公开 API 的元数据。<strong>只存元数据和我自己写的考点摘要，不抓题面、不存样例</strong>。入库门禁按形态限长度（考点提示 ≤500 字），并用正则排除&quot;整篇题面&quot;特征。每条都带 8 键溯源契约，权利人主张删除时能回答&quot;停哪个通道&quot;。</p>
+<p><strong>Q4：8,558 条语料，为什么精讲只有 96 条？</strong></p>
+<p>因为精讲要人写，一条题解要 20~40 分钟。这不是缺陷，是<strong>分层设计</strong>：96 条覆盖高频考点，8,462 条负责&quot;定位&quot;（这题考什么、什么难度、拿什么题打底）。两类语料职责不同，用 <code>source</code> 字段严格区分。</p>
+<h3 id="b-架构与分层">B. 架构与分层</h3>
+<p><strong>★ Q5：为什么分成四层？是不是过度设计？</strong></p>
+<p>不是为了好看，是为了<strong>可替换和可测试</strong>：</p>
+<ul>
+<li>检索层换向量库（Chroma → FAISS）不用动服务层；</li>
+<li>服务层换模型（DeepSeek → 本地模型）不用动路由；</li>
+<li>路由层不写 SQL，SQL 全在仓储层，测试时能换成内存库。</li>
+</ul>
+<p>判断有没有违规的土办法：看 import。<code>rag/</code> 里出现 <code>from fastapi</code> 就是分层破了。</p>
+<p><strong>Q6：v3 到 v4 改了什么？</strong></p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>v3</th>
+<th>v4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>架构</td>
+<td>Streamlit 单体，页面函数直连 DB/RAG</td>
+<td>API / 服务 / 仓储 / 基础设施 四层</td>
+</tr>
+<tr>
+<td>语料</td>
+<td>77 条</td>
+<td>8,558 条</td>
+</tr>
+<tr>
+<td>检索</td>
+<td>单路向量 + 自实现 RRF</td>
+<td>BM25 + 向量双路 + 加权 RRF + 重排 + 三档门控</td>
+</tr>
+<tr>
+<td>评测</td>
+<td>25 问，指标散在脚本里</td>
+<td>150 问，指标单模块，四组消融，阈值标定</td>
+</tr>
+<tr>
+<td>安全</td>
+<td>PBKDF2 200k，无令牌</td>
+<td>JWT + RBAC + 审计触发器 + 限流 + 合规字段</td>
+</tr>
+</tbody>
+</table>
+<p><strong>★ Q7：为什么前端用 Streamlit？不显得简陋吗？</strong></p>
+<p>毕设的时间预算下，我选择把时间花在检索和诊断上，而不是前端工程。Streamlit 让我用纯 Python 写出 9 个功能页，且它只是 HTTP 客户端——<strong>后端可以被小程序、被 curl、被 Postman 复用</strong>。如果换成 Vue，我会多花两周在样式上，检索部分就做不到现在的深度。</p>
+<p><strong>Q8：为什么用 SQLite 不用 MySQL？</strong></p>
+<p>单机毕设形态，SQLite 零部署、单文件、备份就是 copy 一个文件。并发量：一个班几十人，SQLite 开 WAL 后读不阻塞写，完全够。<strong>知道它的上限在哪</strong>（多实例部署需要换），写在已知限制里。</p>
+<p><strong>Q9：如果用户量涨 100 倍怎么办？</strong></p>
+<p>诚实答&quot;现在撑不住&quot;，然后说清瓶颈和三步改造：
+① 登录限流和缓存是进程内实现 → 换 Redis；
+② SQLite → PostgreSQL，仓储层的 SQL 已经是 SQLAlchemy 写的，改动集中在连接配置；
+③ 重排是 CPU 瓶颈 → 独立成推理服务，或改用更小的模型 + 只对 top-8 重排。</p>
+<h3 id="c-检索算法-重点区">C. 检索算法（重点区）</h3>
+<p><strong>★ Q10：为什么自己写 BM25，不用现成库？</strong></p>
+<p>三条（<code>bm25.py</code> 注释 4~7 行）：
+① 需要<strong>持久化</strong> —— 8,000 条每次启动重建要 2~3 秒且占内存，这里 pickle 存盘直接 load；
+② 需要<strong>可控的中文分词</strong>与停用词策略；
+③ 需要输出<strong>命中了哪些词</strong> —— 检索日志和论文分析要用，现成库不返回。</p>
+<p><strong>★ Q11：为什么要混合检索？向量不是更先进吗？</strong></p>
+<p>因为<strong>向量在这个场景上单独用很差</strong>。实测 Hit@1 只有 0.240，BM25 是 0.660。原因是题库标题是短文本（&quot;01背包&quot;），bge-small 这种小模型对短文本的语义编码抓不住细节。</p>
+<p>而混合之后 Recall@100 从 0.607 提到 0.623，Hit@10 从 0.753 提到 0.773 —— <strong>向量路确实召回了 BM25 漏掉的条目</strong>，这就是做混合的价值。</p>
+<p><strong>★ Q12：RRF 是什么？为什么不用分数加权求和？</strong></p>
+<p>RRF = 倒数排名融合，<code>Σ 1/(k + rank)</code>，k=60。</p>
+<p>不用加权求和的原因：<strong>BM25 分是无界的（可能 3，可能 30），余弦相似度是 0~1，量纲不同，直接相加没有意义。</strong> RRF 只用排名，把量纲问题绕过去了。</p>
+<p>k=60 的作用是压平头部差异。k 太小（比如 1），第 1 名和第 2 名差一倍，融合就退化成&quot;谁排第一听谁的&quot;。</p>
+<p><strong>★ Q13：重排有效吗？（这是个陷阱题）</strong></p>
+<p><strong>在本实验的合成查询分布上，没有观察到头部排序收益，是负结果。</strong> g4 相对 g3 在 Hit@1 / MRR@10 / NDCG@10 分别 -2.0 / -2.9 / -1.4 个百分点。</p>
+<p>原因是合成查询里含精确题名，BM25 已经靠字面匹配把正确条目顶到第 1，cross-encoder 按语义重排反而把它往后挪。</p>
+<p>但这个结论有局限：合成查询覆盖不到&quot;学生用词与题库不一致&quot;的真实场景，而那正是重排应该发挥作用的场景。<strong>需要在真实学生提问集上复验，这是后续工作。</strong></p>
+<p><strong>Q14：那你还留着重排模块？</strong></p>
+<p>留着，但定位改成&quot;可选高精度模式&quot;。配置里 <code>enable_rerank</code> 可以关，<code>rerank_backend</code> 字段能看出实际走的是哪条路。延迟上做了三项优化（序列 512→192 token、batch=16、LRU 缓存），冷启动 2.85 秒、重复问 14 毫秒。</p>
+<p><strong>★ Q15：什么叫&quot;三档门控&quot;？为什么要拒答？</strong></p>
+<p><code>strong / weak / none</code> 三档：</p>
+<ul>
+<li><code>best &lt; weak_threshold(0.572)</code> → 全丢，返回 none，让模型说&quot;题库未收录&quot;；</li>
+<li><code>best &gt;= strong_threshold(0.9382)</code> → strong，留最多 6 条，且只留&quot;不比最好的低 0.12 以上&quot;的；</li>
+<li>中间 → weak，最多留 2 条，并提示&quot;相关度有限&quot;。</li>
+</ul>
+<p>为什么要拒答：<strong>8,000 条语料下，任何查询都能召回几条&quot;有点关系&quot;的。无脑喂给模型，模型就会从这些条目里编答案。</strong> 检索质量的关键不在&quot;多召&quot;，在&quot;敢不敢不召回&quot;。</p>
+<p><strong>★ Q16：0.9382 和 0.572 这两个数怎么来的？</strong></p>
+<p>跑 <code>python -m acm_coach.cli calibrate</code> 用分位数标定的：</p>
+<ul>
+<li><code>strong</code> = 域内查询（120 条&quot;《题名》怎么做&quot;）best_similarity 的 <strong>p25</strong> = 0.9382</li>
+<li><code>weak</code> = 域外查询（&quot;红烧肉怎么做好吃&quot;等 8 条）的 <strong>p90 + 0.02</strong> = 0.572</li>
+</ul>
+<p>实测域内 p10=0.837、域外 p90=0.552，<strong>两类分布几乎不重叠</strong>，说明指标有区分度。</p>
+<p>关键：<strong>它跟&quot;语料规模 + 向量模型 + 距离度量&quot;绑定</strong>，换任何一个都要重标 —— <code>calibration.json</code> 里的指纹字段就是干这个的。库从 77 条涨到 8,558 条后，最近邻天然变远，绝对阈值必然失效。</p>
+<p><strong>Q17：为什么相似度取 max(余弦, BM25归一化)，而不是平均？</strong></p>
+<p>因为两路算法原理不同，分数不可比。取平均会把强信号稀释。</p>
+<p>实测反例：「01背包内层循环为什么必须倒序」这条查询，正确的 01背包 条目被向量分的 0.816 挡在截断线外，而&quot;零钱兑换&quot;以 0.936 留下 —— <strong>语义近邻的词法错配</strong>。取 max 就是&quot;任何一路强支持就留下&quot;。</p>
+<p><strong>Q18：BM25 分怎么归一化到 0~1？</strong></p>
+<p><code>1 - exp(-bm25/8)</code>。指数映射单调压到 [0,1)，只依赖当前得分，不受查询长度影响。</p>
+<p>不用&quot;除以查询理论上界&quot;的原因：长查询里大量未命中词会把分母撑大，分数被压低。（代码里 <code>max_possible_score</code> 那个函数就是被弃用的旧方案。）</p>
+<h3 id="d-提示词与防幻觉">D. 提示词与防幻觉</h3>
+<p><strong>★ Q19：你怎么防止大模型编造？</strong></p>
+<p>四层：
+① <strong>检索层</strong>：三档门控，检索不到就返回空；
+② <strong>提示词层</strong>：明确&quot;具体题目的解法只依据【参考资料】，没有就说题库未收录&quot;，并做来源分级（精讲 vs 考点提示）；
+③ <strong>上下文层</strong>：<code>level=none</code> 时提示词直接写&quot;题库未检索到，须先声明未收录&quot;；
+④ <strong>生成后</strong>：回答里要带 <code>[1][2]</code> 引用编号，编号与前端显示的来源列表一致。</p>
+<p><strong>★ Q20：学生贴代码问&quot;这段对不对&quot;，你的系统会不会因为&quot;题库没收录&quot;而拒绝回答？</strong></p>
+<p><strong>这正是我修过的一个 bug，也是我认为最有价值的一处设计。</strong></p>
+<p>原则 2 说&quot;资料没有就不许答&quot;，模型会机械套用——明明代码就在眼前，它回答&quot;题库未收录该题，我无法判断&quot;。</p>
+<p>修复方式：在 <code>SYSTEM_PROMPT</code> 里加高优先级的「代码分析例外」，明确划边界——<strong>&quot;标准解法&quot;归原则 2 管，&quot;分析学生给出的代码&quot;不归它管</strong>，并且给出可执行判断：&quot;如果本轮上下文里没有代码，才说明看不到&quot;。</p>
+<p>这件事的教训是：<strong>约束必须有边界，不能一刀切。</strong></p>
+<p><strong>Q21：多轮对话怎么保持上下文？</strong></p>
+<p>三个机制：
+① 取最近 3 轮历史（<code>history_turns=3</code>）；
+② <strong>代码感知截断</strong>（<code>keep_history_content</code>）—— 短消息原样、纯文本留尾部、含代码的拆成自然语言和代码两段，代码按 6,000 字上限完整保留。旧版从头截 1,500 字，会把代码整段切掉；
+③ <strong>话题锚点</strong>（<code>topic_anchor</code>）—— 追问&quot;那内层为什么倒序&quot;时，把上一轮命中的题名补进检索查询，否则检索会漂移。</p>
+<p><strong>Q22：意图识别为什么用规则不用模型？</strong></p>
+<p>三条：
+① 意图集合小、边界清晰，规则可达 95%+ 准确率，<strong>完全可解释</strong>（能指出是哪条规则命中的）；
+② 零延迟零成本，答辩可以断言&quot;这一层不依赖任何外部服务，断网也能跑&quot;；
+③ <strong>误判代价低</strong> —— 意图只影响提示词策略，不影响是否检索。判错最多是回答风格不对。</p>
+<p>第 ③ 条最重要：<strong>决策的影响面决定了它值不值得上模型。</strong></p>
+<p><strong>Q23：没有 API Key 怎么办？</strong></p>
+<p>自动降级成&quot;检索式摘录作答&quot;（<code>extractive_answer</code>）：只摘录题库内容、不推理，并明确标注&quot;未配置大模型&quot;。</p>
+<p>这个设计的目的是<strong>任何环境都能演示、自动化测试不依赖外部 API</strong>。但要如实说：<strong>回答质量明显低于大模型模式</strong>，它不是功能，是降级路径。</p>
+<h3 id="e-诊断">E. 诊断</h3>
+<p><strong>Q24：代码诊断怎么做的？会真的运行代码吗？</strong></p>
+<p><strong>不运行代码</strong>，只做静态分析。三步：
+① <code>features.py</code> 用正则 + 栈扫描提取 22 个静态特征（循环层数、递归、大数组、是否关流同步、是否用 long long…）；
+② 规则引擎给出高置信度候选（可解释、可追溯）；
+③ 大模型在 30 个知识点 + 15 个错因的白名单内选择，输出 JSON，过三道校验。</p>
+<p>不运行代码的原因：判题结果是学生手填的，没有真实运行数据；静态特征能覆盖可规则判定的错因，让模型只在需要语义理解的地方出力，<strong>降低幻觉和成本</strong>。</p>
+<p><strong>★ Q25：怎么保证大模型不乱说？</strong></p>
+<p>三道校验（<code>engine._validate</code>）：
+① 错因编号必须在 <code>ET01~ET15</code> 白名单；
+② 知识点编号必须全部在 <code>KP01~KP30</code> 白名单；
+③ <strong>证据必须能在代码里定位</strong> —— 从证据文本里抽标识符和数字，至少有一个能在源码里找到，否则判定为编造；
+④ 置信度必须在 [0,1]。</p>
+<p>任何一道不过，就退回规则结论，并把拒绝原因记进 evidence。</p>
+<p><strong>★ Q26：判题结果是 AC 的时候，你的系统会怎么处理？（陷阱题）</strong></p>
+<p><strong>直接短路返回&quot;已通过&quot;，不跑规则、不调模型。</strong></p>
+<p>因为旧版会让模型&quot;从 ET01~ET15 里选一个最可能的错因&quot;，模型不会说&quot;这题没错因&quot;，于是凭空编一个（比如&quot;输出格式错误&quot;），和用户的判题结果直接矛盾。</p>
+<p><strong>这说明一个本质问题：LLM 是&quot;有问必答&quot;的，凡是逻辑上不可能有答案的输入，必须在代码层短路，不能指望模型自己意识到。</strong></p>
+<h3 id="f-安全与合规">F. 安全与合规</h3>
+<p><strong>Q27：口令怎么存的？JWT 怎么做到改密即失效？</strong></p>
+<p>口令：PBKDF2-HMAC-SHA256，<strong>60 万次迭代</strong> + 每用户 16 字节随机盐，比对用 <code>hmac.compare_digest</code> 防时序攻击。一次校验 ~258ms，正常登录可接受，爆破成本上升 5 个数量级。</p>
+<p>JWT：无状态，签发后没法撤回。所以在令牌里塞 <code>ver</code>（版本号），数据库 <code>users.token_version</code> 存一份。改密/改角色/停用时版本 +1，旧令牌对不上直接被拒。</p>
+<p><strong>Q28：合规方面做了什么？</strong></p>
+<p>七件事：
+① <code>knowledge_items</code> 有 status/visibility/sensitivity/retention_days 四个可查询的合规字段，检索出口 <strong>fail-closed</strong>（未发布/受限的不进候选池）；
+② 8 键溯源契约（entry_type/content_origin/owner_type/license/mirror/fetched_at/crawl_batch）；
+③ 查询原文不落库，<code>retrieval_logs</code> 只存 <code>sha256 前16位 + 长度</code>；
+④ 审计表 append-only，用<strong>数据库触发器</strong>拒绝 UPDATE/DELETE；
+⑤ 数据导出 <code>GET /api/v1/export/my-data</code>（知情权、可携带权）；
+⑥ 注销 <code>DELETE /api/v1/me</code> 按依赖顺序清除全部数据（删除权）；
+⑦ 越权统一返回 404 而不是 403（防枚举）。</p>
+<h3 id="g-工程与局限">G. 工程与局限</h3>
+<p><strong>Q29：你的项目有什么不足？</strong></p>
+<p>见 §8，主动说四条：重排在本实验分布上无收益、诊断没做真实判题、画像是规则式不是知识追踪、单机部署。</p>
+<p><strong>★ Q30：如果让你重做一遍，你会改什么？</strong></p>
+<p><strong>这题是送分题，答好了非常加分。</strong> 三个方向：
+① <strong>先做真实学生提问集</strong>，再做检索优化。现在的合成查询含精确题名，把 BM25 的效果放大了，也掩盖了重排的价值；
+② <strong>诊断的标注集要先于引擎</strong>。现在引擎做完了标注集还在建，导致三组对比只有框架没有结论；
+③ <strong>把重排做成可选服务</strong>而不是默认路径，因为它带来 2.8 秒延迟，收益在本实验里是负的。</p>
+<hr />
+<h2 id="8-必读-已知限制与真实性红线">8. 【必读】已知限制与真实性红线</h2>
+<p>这一节比前一节更重要。<strong>答辩翻车基本不是因为功能不够，是因为把没做的说成做了。</strong></p>
+<h3 id="8-1-必须主动说明的七条限制">8.1 必须主动说明的七条限制</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>限制</th>
+<th>该怎么说</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>重排在合成查询上无收益</td>
+<td>&quot;负结果，原因是查询含精确题名，需在真实提问集上复验&quot;</td>
+</tr>
+<tr>
+<td>2</td>
+<td>未做真实判题</td>
+<td>&quot;诊断基于静态特征 + 大模型，不执行代码、不接 OJ 沙箱&quot;</td>
+</tr>
+<tr>
+<td>3</td>
+<td>知识点画像是规则式滑动更新</td>
+<td>&quot;不是 DKT/BKT 知识追踪，没有跨会话长期记忆，不做难度自适应&quot;</td>
+</tr>
+<tr>
+<td>4</td>
+<td>删除不是即时生效</td>
+<td>&quot;向量是快照，删语料后需重建索引；有 <code>purge_source.py</code> 按来源清除&quot;</td>
+</tr>
+<tr>
+<td>5</td>
+<td>单机部署</td>
+<td>&quot;登录限流和缓存是进程内实现，多实例需换 Redis&quot;</td>
+</tr>
+<tr>
+<td>6</td>
+<td>重排需预下载模型</td>
+<td>&quot;未预下载会自动降级为融合打分，<code>rerank_backend</code> 字段可查&quot;</td>
+</tr>
+<tr>
+<td>7</td>
+<td>诊断准确率暂无结论</td>
+<td>&quot;三组对比的框架已实现，人工标注集还在构建&quot;</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8-2-五条绝对不能说的话">8.2 五条绝对不能说的话</h3>
+<table>
+<thead>
+<tr>
+<th>❌ 不能说</th>
+<th>✅ 应该说</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;重排提升了检索效果&quot;</td>
+<td>&quot;重排在本实验分布上是负结果，-2.0 个百分点&quot;</td>
+</tr>
+<tr>
+<td>&quot;诊断准确率达到 78%&quot;（如果标注集还没做）</td>
+<td>&quot;评测框架已实现，标注集构建中，暂无结论&quot;</td>
+</tr>
+<tr>
+<td>&quot;用了知识追踪模型&quot;</td>
+<td>&quot;规则式滑动更新，初始 0.3，AC +0.12，其余 -0.06&quot;</td>
+</tr>
+<tr>
+<td>&quot;系统和 OJ 打通了，能真实判题&quot;</td>
+<td>&quot;不执行代码，判题结果由学生填写&quot;</td>
+</tr>
+<tr>
+<td>&quot;支持高并发/分布式&quot;</td>
+<td>&quot;单机部署，进程内限流，多实例需改 Redis&quot;</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8-3-怎么把-不足-答成加分项">8.3 怎么把&quot;不足&quot;答成加分项</h3>
+<p><strong>公式：承认事实 + 解释原因 + 说明影响范围 + 指出改进方向。</strong></p>
+<p>示范（重排负结果）：</p>
+<blockquote>
+<p>是的，g4 相对 g3 在 Hit@1 上掉了 2 个百分点，这是负结果。原因是我的合成查询里含精确题名，BM25 靠字面匹配已经把正确条目顶到第 1 名，cross-encoder 按语义重排反而把它往后挪了。这个结论的适用范围是&quot;含精确题名的合成查询&quot;，覆盖不到真实学生提问。所以我把它定位为可选高精度模式而不是默认路径，后续需要在真实提问集上复验。</p>
+</blockquote>
+<p>四句话，四个信息：承认数字、解释机制、划定范围、给出方向。<strong>这比&quot;我们做了重排优化&quot;强十倍。</strong></p>
+<hr />
+<h2 id="9-自己跑一遍-验证清单">9. 自己跑一遍：验证清单</h2>
+<p><strong>答辩前一天，按顺序跑这 8 条命令，全部符合预期再睡。</strong> 任何一条不对，你现场就会卡住。</p>
+<pre><code class="language-bash"># 0) 进目录 + 激活环境
+cd D:\ACM_RAG\acm_rag_v4
+venv\Scripts\activate
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>命令</th>
+<th>预期输出</th>
+<th>不对怎么办</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>python -m acm_coach.cli stats</code></td>
+<td>JSON，<code>total</code> 约 8558，<code>by_source</code> 含 curated/cf/atcoder</td>
+<td>数据库没建，跑 <code>init-db</code> + <code>ingest</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>curl http://127.0.0.1:8000/healthz</code></td>
+<td><code>{&quot;status&quot;:&quot;ok&quot;}</code></td>
+<td>服务没起，跑 <code>serve</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>curl http://127.0.0.1:8000/readyz</code></td>
+<td><code>{&quot;status&quot;:&quot;ready&quot;,&quot;database&quot;:true,&quot;bm25&quot;:true,...}</code></td>
+<td><code>bm25=false</code> → 索引没建，跑 <code>index</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>打开 <code>http://127.0.0.1:8000/docs</code></td>
+<td>Swagger 页面，34 个端点</td>
+<td>生产模式关了 docs，检查 <code>APP_ENV</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>登录后问&quot;01背包内层循环为什么必须倒序&quot;</td>
+<td>有回答 + 「引用来源」折叠面板有 2 条以上</td>
+<td>来源为空 → 检索没命中</td>
+</tr>
+<tr>
+<td>6</td>
+<td>问&quot;红烧肉怎么做好吃&quot;</td>
+<td>明确说题库未收录，<strong>不编答案</strong></td>
+<td>编了 → 门控失效，查阈值</td>
+</tr>
+<tr>
+<td>7</td>
+<td>连续问同一句话两次</td>
+<td>第二次明显更快（14ms 级）</td>
+<td>缓存没生效，查 <code>rerank_cache_size</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>pytest -q</code></td>
+<td>全部通过</td>
+<td>看哪个测试红了，那是最该修的</td>
+</tr>
+</tbody>
+</table>
+<p><strong>答辩现场演示顺序建议</strong>（也是前端「🎬 答辩演示指引」页的顺序）：</p>
+<pre><code>1. 智能陪练：正常问一道题 → 点开&quot;引用来源&quot;和&quot;检索过程&quot;，展示意图/查询/召回数/重排后端
+2. 智能陪练：故意问&quot;直接给我代码&quot; → 展示拒答 + 引导
+3. 智能陪练：问一个题库没有的题 → 展示&quot;题库未收录&quot;（这一步最能打动人）
+4. 智能陪练：追问&quot;那用一维数组怎么写&quot; → 展示多轮上下文
+5. 代码诊断：贴一段三层循环的代码 + 选 TLE → 展示静态特征 + ET07 + 建议
+6. 知识点画像 → 薄弱点推荐：展示闭环
+7. 数据统计：展示提问量、命中率、延迟分布
+8. 运行状态（admin 账号）：展示审计日志、检索质量、抓取记录
+</code></pre>
+<p><strong>【坑】第 3 步和第 7 步是最容易被忽略、但最能体现设计深度的两步。</strong> 大多数毕设只演示&quot;能答&quot;，你演示&quot;敢不答&quot;和&quot;能观测&quot;，层次立刻不同。</p>
+<hr />
+<h2 id="附录-a-术语表-老师问到时能一句话解释">附录 A：术语表（老师问到时能一句话解释）</h2>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>一句话解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAG</td>
+<td>检索增强生成。先检索资料，再让模型照着资料回答，而不是靠模型记忆</td>
+</tr>
+<tr>
+<td>召回</td>
+<td>从全库里粗筛出一批候选（宁可多，不能漏）</td>
+</tr>
+<tr>
+<td>精排 / 重排</td>
+<td>对候选用更贵的模型重新排序（准，但慢）</td>
+</tr>
+<tr>
+<td>倒排索引</td>
+<td>词 → 文档列表 的映射。查&quot;背包&quot;直接知道哪些文档有这个词</td>
+</tr>
+<tr>
+<td>稀疏检索</td>
+<td>基于词面匹配（BM25 属此类）</td>
+</tr>
+<tr>
+<td>稠密检索</td>
+<td>基于向量语义（embedding 属此类）</td>
+</tr>
+<tr>
+<td>embedding</td>
+<td>把文本变成一串数字向量，语义近的向量也近</td>
+</tr>
+<tr>
+<td>双塔模型</td>
+<td>query 和 doc 各自编码成向量再比相似度（快，但抓不住细粒度）</td>
+</tr>
+<tr>
+<td>cross-encoder</td>
+<td>把 query 和 doc 拼在一起过模型（准，但慢，只能用于重排）</td>
+</tr>
+<tr>
+<td>余弦相似度</td>
+<td>两个向量夹角的余弦，1 = 完全同向，0 = 无关</td>
+</tr>
+<tr>
+<td>RRF</td>
+<td>倒数排名融合，只用排名不用分数，绕开量纲问题</td>
+</tr>
+<tr>
+<td>门控</td>
+<td>判定&quot;该不该给结果&quot;，而不是&quot;给哪几条&quot;</td>
+</tr>
+<tr>
+<td>消融实验</td>
+<td>一次关掉一个模块，看指标变化，归因到具体模块</td>
+</tr>
+<tr>
+<td>阈值标定</td>
+<td>用真实数据的分布分位数确定阈值，而不是拍脑袋</td>
+</tr>
+<tr>
+<td>Jaccard</td>
+<td>两个集合的交集除以并集，衡量重合度</td>
+</tr>
+<tr>
+<td>SSE</td>
+<td>Server-Sent Events，服务器单向持续推送，流式输出用它</td>
+</tr>
+<tr>
+<td>JWT</td>
+<td>无状态令牌，服务端不存 session，靠签名验真</td>
+</tr>
+<tr>
+<td>ORM</td>
+<td>用 Python 对象操作数据库表，不写 SQL 字符串</td>
+</tr>
+<tr>
+<td>幂等</td>
+<td>同样的操作执行多次，结果和执行一次一样</td>
+</tr>
+<tr>
+<td>降级</td>
+<td>某个零件坏了，退到更简单但可用的方案，而不是整体崩溃</td>
+</tr>
+<tr>
+<td>WAL</td>
+<td>SQLite 的预写日志模式，让读写可以并发</td>
+</tr>
+<tr>
+<td>软删除</td>
+<td>标记 <code>is_deleted=True</code> 而不物理删除，便于恢复和审计</td>
+</tr>
+<tr>
+<td>失败关闭 / fail-closed</td>
+<td>拿不准的时候选择&quot;不给&quot;，而不是&quot;给了再说&quot;</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="附录-b-文件总表-按行数排序-方便你定位">附录 B：文件总表（按行数排序，方便你定位）</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>行数</th>
+<th>一句话职责</th>
+<th>是否必读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frontend/app.py</code></td>
+<td>1,463</td>
+<td>Streamlit 9 页前端，瘦客户端</td>
+<td>读前 350 行 + <code>render_chat</code></td>
+</tr>
+<tr>
+<td><code>db/repositories.py</code></td>
+<td>478</td>
+<td>全部 SQL 封装</td>
+<td>★ <code>upsert_many</code> / <code>update_skills</code></td>
+</tr>
+<tr>
+<td><code>rag/index.py</code></td>
+<td>447</td>
+<td>检索主引擎</td>
+<td>★★ 全文</td>
+</tr>
+<tr>
+<td><code>services/chat_service.py</code></td>
+<td>273</td>
+<td>对话编排</td>
+<td>★★ 全文</td>
+</tr>
+<tr>
+<td><code>services/knowledge_service.py</code></td>
+<td>251</td>
+<td>语料入库与门禁</td>
+<td>★ <code>quality_gate</code> / <code>to_records</code></td>
+</tr>
+<tr>
+<td><code>diagnosis/engine.py</code></td>
+<td>244</td>
+<td>诊断判定引擎</td>
+<td>★★ 全文</td>
+</tr>
+<tr>
+<td><code>cli.py</code></td>
+<td>239</td>
+<td>9 个子命令</td>
+<td>扫一眼</td>
+</tr>
+<tr>
+<td><code>diagnosis/features.py</code></td>
+<td>236</td>
+<td>22 个静态特征</td>
+<td>★ <code>loop_nesting</code></td>
+</tr>
+<tr>
+<td><code>api/schemas.py</code></td>
+<td>226</td>
+<td>出入参模型</td>
+<td>扫一眼</td>
+</tr>
+<tr>
+<td><code>db/models.py</code></td>
+<td>224</td>
+<td>12 张表</td>
+<td>★ 表结构</td>
+</tr>
+<tr>
+<td><code>config.py</code></td>
+<td>207</td>
+<td>全局配置</td>
+<td>★ 阈值部分</td>
+</tr>
+<tr>
+<td><code>evaluation/runner.py</code></td>
+<td>189</td>
+<td>四组消融</td>
+<td>★ <code>_retriever_variant</code></td>
+</tr>
+<tr>
+<td><code>rag/rerank.py</code></td>
+<td>178</td>
+<td>重排三后端</td>
+<td>★ 全文</td>
+</tr>
+<tr>
+<td><code>crawler/builder.py</code></td>
+<td>173</td>
+<td>考点提示合成</td>
+<td>§3.7.4</td>
+</tr>
+<tr>
+<td><code>rag/query.py</code></td>
+<td>170</td>
+<td>查询构造</td>
+<td>★ 全文</td>
+</tr>
+<tr>
+<td><code>db/session.py</code></td>
+<td>161</td>
+<td>连接/WAL/触发器</td>
+<td>★ PRAGMA 与触发器</td>
+</tr>
+<tr>
+<td><code>api/app.py</code></td>
+<td>160</td>
+<td>应用装配</td>
+<td>★ lifespan</td>
+</tr>
+<tr>
+<td><code>crawler/taxonomy.py</code></td>
+<td>156</td>
+<td>标签归一化</td>
+<td><code>DOMAIN_PRIORITY</code></td>
+</tr>
+<tr>
+<td><code>core/security.py</code></td>
+<td>156</td>
+<td>口令/JWT/脱敏</td>
+<td>★ 全文</td>
+</tr>
+<tr>
+<td><code>rag/bm25.py</code></td>
+<td>143</td>
+<td>BM25 实现</td>
+<td>★ 全文</td>
+</tr>
+<tr>
+<td><code>evaluation/diagnosis_eval.py</code></td>
+<td>143</td>
+<td>诊断三组对比</td>
+<td>§3.8.4</td>
+</tr>
+<tr>
+<td><code>services/llm.py</code></td>
+<td>139</td>
+<td>大模型访问</td>
+<td>★ 续写与降级</td>
+</tr>
+<tr>
+<td><code>crawler/sources.py</code></td>
+<td>137</td>
+<td>数据源与采样</td>
+<td><code>stratified_sample</code></td>
+</tr>
+<tr>
+<td><code>rag/vector.py</code></td>
+<td>132</td>
+<td>向量检索</td>
+<td>★ 降级逻辑</td>
+</tr>
+<tr>
+<td><code>api/routers/knowledge.py</code></td>
+<td>124</td>
+<td>题库接口</td>
+<td>扫一眼</td>
+</tr>
+<tr>
+<td><code>api/routers/chat.py</code></td>
+<td>123</td>
+<td>对话接口 + SSE</td>
+<td>★ SSE 三段</td>
+</tr>
+<tr>
+<td><code>api/routers/ops.py</code></td>
+<td>121</td>
+<td>健康检查/指标/审计</td>
+<td>★ healthz vs readyz</td>
+</tr>
+<tr>
+<td><code>core/logging.py</code></td>
+<td>120</td>
+<td>结构化日志</td>
+<td>★ trace_id</td>
+</tr>
+<tr>
+<td><code>rag/text.py</code></td>
+<td>104</td>
+<td>分词与同义词</td>
+<td>★ <code>SYNONYMS</code></td>
+</tr>
+<tr>
+<td><code>core/metrics.py</code></td>
+<td>103</td>
+<td>指标采集</td>
+<td>扫一眼</td>
+</tr>
+<tr>
+<td><code>services/index_service.py</code></td>
+<td>98</td>
+<td>索引构建</td>
+<td>★ 三产物同源</td>
+</tr>
+<tr>
+<td><code>api/routers/auth.py</code></td>
+<td>97</td>
+<td>注册/登录/改密</td>
+<td>扫一眼</td>
+</tr>
+<tr>
+<td><code>evaluation/metrics.py</code></td>
+<td>96</td>
+<td>检索指标</td>
+<td>★ NDCG</td>
+</tr>
+<tr>
+<td><code>services/intent.py</code></td>
+<td>89</td>
+<td>意图识别</td>
+<td>★ 全文</td>
+</tr>
+<tr>
+<td><code>evaluation/calibrate.py</code></td>
+<td>88</td>
+<td>阈值标定</td>
+<td>★ 全文</td>
+</tr>
+<tr>
+<td><code>api/deps.py</code></td>
+<td>87</td>
+<td>依赖注入</td>
+<td>★ <code>get_current_user</code></td>
+</tr>
+<tr>
+<td><code>crawler/client.py</code></td>
+<td>82</td>
+<td>限速/重试/缓存</td>
+<td>§3.7.1</td>
+</tr>
+<tr>
+<td><code>api/routers/me.py</code></td>
+<td>82</td>
+<td>导出/注销</td>
+<td>扫一眼</td>
+</tr>
+<tr>
+<td><code>api/routers/diagnosis.py</code></td>
+<td>81</td>
+<td>诊断接口</td>
+<td>扫一眼</td>
+</tr>
+<tr>
+<td><code>rag/packer.py</code></td>
+<td>59</td>
+<td>上下文打包</td>
+<td>★ 全文</td>
+</tr>
+<tr>
+<td><code>core/errors.py</code></td>
+<td>60</td>
+<td>异常体系</td>
+<td>★ 404 vs 403</td>
+</tr>
+<tr>
+<td><code>diagnosis/knowledge.py</code></td>
+<td>55</td>
+<td>30 知识点 + 15 错因</td>
+<td>★ 表</td>
+</tr>
+<tr>
+<td><code>rag/docstore.py</code></td>
+<td>47</td>
+<td>文档快照</td>
+<td>扫一眼</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="附录-c-读不懂时-这样问-ai">附录 C：读不懂时，这样问 AI</h2>
+<p>不要问&quot;帮我解释这段代码&quot;——你会得到一段泛泛的复述。用下面的模板，逼它给出可验证的信息。</p>
+<p><strong>模板 1：逐行拆解</strong></p>
+<pre><code>下面这段代码来自我的毕设。请：
+1) 先用一句话说这个函数的目的；
+2) 然后逐行解释每行在干什么（不要跳行）；
+3) 最后指出：如果删掉某一行，会发生什么错误。
+代码：&lt;粘贴&gt;
+</code></pre>
+<p>第 3 问最关键：<strong>&quot;删掉会怎样&quot;能逼出&quot;这行到底为什么存在&quot;</strong>，比&quot;解释一下&quot;有效得多。</p>
+<p><strong>模板 2：追问设计动机</strong></p>
+<pre><code>这段代码用了 X 方案，没有用 Y 方案。请回答：
+1) X 和 Y 各自的原理是什么（用人话，不要术语堆砌）；
+2) 在这个具体场景下（8,558 条语料、CPU 部署、单机），为什么选 X；
+3) 如果数据量涨到 100 万条，还该选 X 吗？为什么。
+</code></pre>
+<p><strong>模板 3：模拟答辩</strong></p>
+<pre><code>你是我的毕设答辩老师，方向是信息检索。请就下面这个模块连续追问我 5 个问题，
+从&quot;这是什么&quot;逐步深入到&quot;为什么这么设计&quot;&quot;边界在哪&quot;&quot;有什么局限&quot;。
+我回答后，你指出我回答里的漏洞。模块：&lt;粘贴代码或说明&gt;
+</code></pre>
+<p><strong>模板 4：找 bug</strong></p>
+<pre><code>下面这段代码是我用 AI 生成的，我怀疑有边界问题。请检查：
+1) 空输入 / 超长输入 / 特殊字符会不会出错；
+2) 并发调用会不会出问题；
+3) 有没有&quot;看起来对但实际是错的&quot;逻辑（比如方向写反、阈值用错）。
+代码：&lt;粘贴&gt;
+</code></pre>
+<p><strong>模板 5：把注释变成答辩话术</strong></p>
+<pre><code>这段代码的注释写得很技术（比如&quot;取两路置信度较强者&quot;）。
+请把这些注释改写成我可以在答辩时对老师说的话：
+不要术语堆砌，先说结论，再说为什么，最后说代价。
+</code></pre>
+<hr />
+<h2 id="最后-三句话总结这个系统">最后：三句话总结这个系统</h2>
+<p>如果答辩只剩 30 秒，说这三句：</p>
+<ol>
+<li><strong>它做的是&quot;约束&quot;而不是&quot;生成&quot;</strong> —— 用检索把大模型的回答关进题库的笼子里，检索不到就承认找不到。</li>
+<li><strong>它的技术重心在检索的四段拆分</strong>（召回 → 融合 → 重排 → 门控），每一段都能单独关掉做消融，所以效果可归因。</li>
+<li><strong>它对自己的局限是清楚的</strong> —— 重排在本实验上是负结果、诊断没做真实判题、画像是规则式，这些都在文档里写着，不是被问出来的。</li>
+</ol>
+<hr />
+<p><em>文档版本：与代码 v4.0.0 对齐（对应 <code>README.md</code> 2026-11-21 口径）。</em>
+<em>如果代码改了，§3 的函数行号可能偏移，用函数名搜索定位。</em></p>
+
+    </article>
+  </main>
+</div>
+</body>
+</html>

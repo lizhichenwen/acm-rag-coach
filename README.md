@@ -67,14 +67,14 @@ acm_rag_v4/
 │  ├─ services/            # chat / knowledge / index / intent / llm
 │  ├─ diagnosis/           # knowledge(30 知识点+15 错因) / features / engine
 │  ├─ crawler/             # client(限速重试) / sources(CF+AT) / taxonomy / builder
-│  ├─ evaluation/          # metrics(唯一口径) / runner(消融) / calibrate(标定)
+│  ├─ evaluation/          # metrics(唯一口径) / runner(检索消融) / rag_ablation(A/B/C回答级) / calibrate(标定)
 │  ├─ api/                 # app / deps / schemas / routers/*
-│  └─ cli.py               # init-db / ingest / crawl / index / eval / calibrate / serve
+│  └─ cli.py               # init-db / ingest / crawl / index / eval / eval-rag / calibrate / serve
 ├─ frontend/app.py         # Streamlit 瘦客户端（9 个功能页 + 答辩演示指引）
 ├─ data/                   # curated(96) + chroma + index + taxonomy + reports
-├─ scripts/                # 冒烟、报告、清理
-├─ tests/                  # 单元 + 接口测试（含 test_chat_context 对话链路回归）
-└─ docs/                   # 01 定位路线 / 02 资产盘点 / 03 加工 / 04 检索调优 / 05 安全合规
+├─ scripts/                # start_demo(一键启动)、冒烟、报告、清理
+├─ tests/                  # 单元 + 接口测试（含 test_chat_context、test_rag_ablation）
+└─ docs/                   # 01 定位 / 02 资产 / 03 加工 / 04 检索调优 / 05 安全 / 06 RAG 增益 / 07 登录性能
 ```
 
 ### 前端与画像口径（2026-11-12 与代码对齐）
@@ -97,6 +97,14 @@ acm_rag_v4/
 - 上述行为由 `tests/test_chat_context.py` 锁定（意图判定 + 代码保真 + 提示词契约，11 个用例）。
 
 > `docs/` 下 5 篇是**规划/设计基线**（量化数值多为设计目标），接口路径与数量一律以运行中的 `/openapi.json` 为准：当前 **30 个路径 / 34 个端点**。
+> 2026-12-09 新增两篇**实测记录**（可直接引到论文/答辩）：
+> [`docs/06-RAG增益实验与答辩口径.md`](docs/06-RAG增益实验与答辩口径.md)（A/B/C 盲评实验）与
+> [`docs/07-登录与启动性能优化.md`](docs/07-登录与启动性能优化.md)（8-9 秒登录问题的定位与修复）；
+> 第三方独立复核见 [`docs/08-独立复核记录.md`](docs/08-独立复核记录.md)。
+>
+> 想从头通读代码：见 [`docs/代码导读手册.md`](docs/代码导读手册.md)（一条提问的完整链路、
+> 逐模块解释与答辩高频问答；另有 Word 版 `docs/ACM智能陪练系统v4_代码导读手册.docx`、
+> 网页版 `docs/代码导读手册.html`）。
 
 ## 四、快速开始
 
@@ -119,16 +127,25 @@ python -m acm_coach.cli init-db
 python -m acm_coach.cli ingest
 python -m acm_coach.cli index --max-vectors 1500   # 分批建向量，可反复执行续跑
 
-# 4) 启动
-1.进入D:\ACM_RAG\acm_rag_v4：cmd后输入venv\Scripts\activate
-2.python -m acm_coach.cli serve          # http://127.0.0.1:8000/docs
-3.新窗口D:\ACM_RAG\acm_rag_v4：streamlit run frontend/app.py          # http://localhost:8501
+# 4) 启动（推荐：一键启动，等后端/前端/RAG 预热全部就绪再打印 READY）
+venv\Scripts\python.exe scripts\start_demo.py
+
+# 或手动两个终端：
+python -m acm_coach.cli serve          # http://127.0.0.1:8000/docs
+streamlit run frontend/app.py          # http://localhost:8501
 ```
 
-> **启动快慢（2026-11-21 优化）**：`serve` 后 **~1s 即可登录**（`/healthz` 立即可用），
-> 索引与模型在后台线程预热（约 12s）；`/readyz` 会等到索引真正就绪才返回 200。
-> 首个检索请求若在预热完成前到达，会在锁上等待、不会拿到空索引。
-> `WARMUP_RERANKER=false` 可让重排模型改为首次对话再加载（省约 1.2GB 常驻内存）。
+> **启动/登录耗时（2026-12-09 优化，详见 docs/07）**：`start_demo.py` 实测冷启动
+> **约 17~18s 到 READY**（同机三次实测 16.8 / 16.9 / 18.3s；后端 2.3s / 前端 2.4s / RAG 预热 12~13s），
+> READY 后登录 <1s。
+> 旧版「登录要等 8-9 秒」的根因是前端每个 API 调用都新建 `httpx.Client`
+> （构造时加载 TLS 根证书，本机实测 ~0.9s/次，登录链路串行 4 次）；
+> 改为进程级复用客户端 + pandas 惰性导入后，**点击登录 5.81s → 0.39s**、
+> **登录后页面交互 3.58s → 0.09s**。登录页左侧栏会显示「本次登录耗时 N ms」可现场自证。
+
+> `/readyz` 会等到索引真正就绪才返回 200；首个检索请求若在预热完成前到达，会在锁上等待，
+> 不会拿到空索引。`WARMUP_RERANKER=false` 可让重排模型改为首次对话再加载
+> （默认已关闭重排，见「已知限制 2」）。
 
 > 首次登录：管理员口令见 `.env` 的 `ADMIN_PASSWORD`；未配置时启动日志会打印**一次性随机口令**。
 > 不提供任何默认口令（`admin123` 之类）。
@@ -224,6 +241,34 @@ python -m acm_coach.cli calibrate --sample 120
 为什么必须倒序」的 01背包条目）。阈值由 `calibrate` 在**门关闭**状态测量裸分后回填
 （2026-11-08：strong=0.9382 / weak=0.572，域内 p10=0.837 vs 域外 p90=0.552）。
 
+### 回答级 RAG 增益实验（A/B/C，答辩用）
+
+上面的 G1~G4 只评**检索排序**；评委更关心「加了 RAG 和没加 RAG 的回答有什么区别」。
+`eval-rag` 用同一底座模型、同一批题做三组同题盲评：
+
+| 组别 | 系统提示词 | RAG 检索 | 作用 |
+|---|---|---|---|
+| A 原生大模型 | 无 | 无 | 下界 |
+| B 仅提示词约束 | 生产提示词 | 无 | 隔离提示词收益 |
+| C 完整系统 | 同一提示词 | 有 | RAG 净收益 = C − B |
+
+```bash
+python -m acm_coach.cli eval-rag                  # 20 题内 + 8 题外，约 5~10 分钟（需 Key）
+python -m acm_coach.cli eval-rag --limit 5 --force  # 冒烟
+python -m acm_coach.cli eval-rag --no-judge       # 只跑生成 + 规则指标
+```
+
+**实测结论**（`data/reports/rag_ablation_report.md`，2026-12-09，盲评经独立复核修正口径后重评）：
+提示词把「直接甩完整代码」从 **50% → 0%**、题库未收录题的**编造率 37.5% → 0%**；
+RAG 把**可溯源引用从 0% → 100%**、**金标准条目命中 20/20**、幻觉率 **5% → 0%**，
+而**检索只多 36~40ms**（P50）。经典题关键点覆盖 C 相对 B 为 **+2.5~5pp**（两次盲评口径，
+方向为正、幅度小）——底座模型本身就会经典题，RAG 的价值是「有据可查、敢拒答、与题库一致」，
+报告里对「A 组覆盖率更高」「盲评单题噪声」等易误读点有专门解释。
+完整实验设计、指标定义、逐题明细与答辩 Q&A 见
+[`docs/06-RAG增益实验与答辩口径.md`](docs/06-RAG增益实验与答辩口径.md)；
+第三方独立复核见 [`docs/08-独立复核记录.md`](docs/08-独立复核记录.md)；
+数据集与标注说明见 `data/labels/rag_ablation_dataset_notes.md`。
+
 ## 七、安全基线
 
 | 项 | 实现 |
@@ -241,7 +286,12 @@ python -m acm_coach.cli calibrate --sample 120
 ## 八、已知限制（答辩请主动说明）
 
 1. ~~向量索引未全量建完~~（已解决，2026-11-08 补齐至 8,558/8,558，覆盖率 100%）。若新增语料，执行 `python -m acm_coach.cli index --max-vectors 1500` 增量补建即可。
-2. **重排模型需预下载才生效**（2026-11-21 已在本机启用）：`bge-reranker-base` 已缓存到 `~/.cache/huggingface`，G4 走真实 cross-encoder；换一台新机器/新容器若未预下载，会自动降级为"0.55 语义 + 0.30 词面 + 0.15 词法"融合打分（`rag/rerank.py` 的 `fusion-fallback`）。启动日志出现 `重排模型加载成功` 才是真重排；检索结果 `meta.rerank_backend` 会标 `cross-encoder / fusion-fallback / off`。三种后端的启用与隔离见 `docs/04 §3`。
+2. **重排默认关闭（2026-12-09 调整，与 PPT「CPU 部署默认关闭」口径一致）**：`bge-reranker-base` 已在
+   本机缓存，但真实 cross-encoder 在 CPU 上单问检索 ≈3.0s（最大 7.5s），且 `eval_report.json`
+   的 G4 相对 G3 为负结果（Hit@1 -2.0pp），故 `.env` 默认 `ENABLE_RERANK=false`；同一 20 题实测
+   关闭重排后金标准命中 20/20、检索 P50 ≈40ms。需要复现 G4 消融时手动改回 `true`，启动日志出现
+   `重排模型加载成功` 才是真重排；检索结果 `meta.rerank_backend` 会标
+   `cross-encoder / fusion-fallback / off`（三种后端与隔离见 `docs/04 §3`）。
 3. **删除不是即时生效**：向量是快照，删除后需重建索引；`scripts/purge_source.py` 提供按来源清除。
 4. **未做真实判题**：诊断基于静态特征 + 大模型，不执行代码、不接 OJ 沙箱。
 5. **单机部署形态**：登录限流与缓存是进程内实现，多实例需换 Redis。
@@ -267,7 +317,11 @@ python -m acm_coach.cli calibrate --sample 120
 ## 十、常用命令
 
 ```bash
+venv\Scripts\python.exe scripts\start_demo.py   # 一键启动（推荐，等就绪后自动开浏览器）
 python -m acm_coach.cli stats                 # 语料与运行态统计
+python -m acm_coach.cli eval                  # 检索四组消融 G1~G4
+python -m acm_coach.cli eval-rag              # 回答级 RAG 增益实验 A/B/C（答辩用）
+python -m acm_coach.cli eval-diagnosis        # 诊断三组对比（需人工标注集）
 python -m acm_coach.cli crawl --dry-run       # 只看抓取统计，不写库
 python -m acm_coach.cli crawl --cf-limit 6000 --at-limit 2500
 python scripts/build_ingest_report.py         # 重新生成入库报告

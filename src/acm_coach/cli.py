@@ -7,6 +7,7 @@
   crawl       抓取 Codeforces / AtCoder 元数据并入库（可 --dry-run 只看统计）
   index       重建 BM25 + 向量索引
   eval        离线检索评测（消融对比）
+  eval-rag    RAG 增益对照实验（A 原生 / B 仅提示词 / C 完整 RAG，盲评）
   eval-diagnosis  诊断三组对比评测（仅规则/仅大模型/融合，需人工标注集）
   calibrate   用真实语料标定相关性阈值
   serve       启动 API 服务
@@ -132,6 +133,28 @@ def cmd_eval(args) -> None:
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
+def cmd_eval_rag(args) -> None:
+    from acm_coach.evaluation.rag_ablation import run_ablation
+
+    arms = tuple(a.strip() for a in args.arms.split(",") if a.strip())
+    report = run_ablation(
+        dataset_path=Path(args.dataset) if args.dataset else None,
+        arms=arms, limit=args.limit, workers=args.workers,
+        force=args.force, judge=not args.no_judge,
+    )["report"]
+    summary = {
+        "dataset": report["dataset"],
+        "model": report["model"],
+        "in_domain": {arm: {k: v for k, v in m.items() if k != "label"}
+                      for arm, m in report["in_domain"].items()},
+        "out_of_scope": report["out_of_scope"],
+        "deltas": report["deltas"],
+        "retrieval": report["retrieval"],
+        "report": "data/reports/rag_ablation_report.md",
+    }
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+
+
 def cmd_eval_diagnosis(args) -> None:
     from acm_coach.evaluation.diagnosis_eval import run_diagnosis_eval
 
@@ -209,6 +232,16 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--rebuild", action="store_true")
     e.add_argument("--verify", action="store_true")
     e.set_defaults(func=cmd_eval)
+
+    er = sub.add_parser("eval-rag", help="RAG 增益对照实验（A 原生 / B 仅提示词 / C 完整 RAG）")
+    er.add_argument("--dataset", default=None,
+                    help="评测集路径，缺省 data/labels/rag_ablation_questions.json")
+    er.add_argument("--arms", default="base,prompt,rag", help="实验组，逗号分隔")
+    er.add_argument("--limit", type=int, default=0, help="只跑前 N 题（冒烟用）")
+    er.add_argument("--workers", type=int, default=4, help="生成并发数")
+    er.add_argument("--force", action="store_true", help="忽略断点缓存重新生成/盲评")
+    er.add_argument("--no-judge", action="store_true", help="跳过盲评（只跑生成+规则指标）")
+    er.set_defaults(func=cmd_eval_rag)
 
     ed = sub.add_parser("eval-diagnosis",
                         help="诊断三组对比（需 data/labels/diagnosis_samples.json 人工标注集）")

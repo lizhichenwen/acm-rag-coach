@@ -26,7 +26,7 @@ from acm_coach.rag.index import RetrievalResult, get_retriever
 from acm_coach.rag.packer import pack
 from acm_coach.rag.query import REWRITE_PROMPT, build_query, split_code
 from acm_coach.services.intent import INTENT_LABELS, classify_intent
-from acm_coach.services.llm import LLMClient, extractive_answer
+from acm_coach.services.llm import LLMClient, extractive_answer, get_llm_client
 
 log = get_logger("chat")
 
@@ -147,7 +147,7 @@ class ChatService:
         self.db = db
         self.chat = ChatRepository(db)
         self.ops = OpsRepository(db)
-        self.llm = llm or LLMClient()
+        self.llm = llm or get_llm_client()
         self.retriever = get_retriever()
 
     # ---------------- 主流程 ----------------

@@ -289,6 +289,11 @@ HF_ENDPOINT=https://hf-mirror.com \
 `RERANK_DOWNLOAD=false` 表示**只用本地缓存、运行时不联网**（生产推荐）。
 模型没缓存又不允许下载时走 `fusion-fallback`，不报错。
 
+> **2026-12-09 更新（默认值变更）**：`ENABLE_RERANK` 在 `.env` / `.env.example` 中**默认改为 `false`**。
+> 原因：真实 cross-encoder 在 CPU 上单问检索 ≈3.0s（P95≈3.4s、最大 7.5s），且 `eval_report.json`
+> 的 G4 相对 G3 为负结果（Hit@1 -2.0pp）；同一 20 题实测关重排后金标准命中 20/20、检索 P50≈40ms。
+> 需要复现 G4 消融时再手动改回 `true`（见 `docs/06` 第 7 节）。
+
 **可观测性**：启动日志出现 `重排模型加载成功：BAAI/bge-reranker-base` 才是真重排；
 每次检索结果 `meta.rerank_backend` 为三者之一，可直接用于核验 G4 是否真的走了精排。
 

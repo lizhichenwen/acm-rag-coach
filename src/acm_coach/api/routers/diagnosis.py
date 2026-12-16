@@ -11,7 +11,7 @@ from acm_coach.db.repositories import (
 )
 from acm_coach.diagnosis.engine import diagnose
 from acm_coach.services.intent import INTENT_LABELS
-from acm_coach.services.llm import LLMClient
+from acm_coach.services.llm import get_llm_client
 
 diag_router = APIRouter(prefix="/api/v1/diagnosis", tags=["diagnosis"])
 stats_router = APIRouter(prefix="/api/v1/stats", tags=["stats"])
@@ -22,7 +22,7 @@ def submit(payload: DiagnosisRequest, request: Request, db: DbSession, user: Cur
     repo = DiagnosisRepository(db)
     submission = repo.create_submission(user.id, payload.problem_title, payload.code,
                                         payload.verdict, payload.language)
-    result = diagnose(payload.code, payload.verdict, payload.problem_title, LLMClient(),
+    result = diagnose(payload.code, payload.verdict, payload.problem_title, get_llm_client(),
                       language=payload.language)
 
     import json

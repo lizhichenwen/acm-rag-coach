@@ -38,14 +38,67 @@ from __future__ import annotations
 import html
 import json
 import os
+import time
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
-import pandas as pd
 import streamlit as st
 
 API_BASE = os.getenv("API_BASE", "http://127.0.0.1:8000").rstrip("/")
 TIMEOUT = httpx.Timeout(120.0, connect=10.0)
+
+
+class _LazyPandas:
+    """延迟导入 pandas。
+
+    登录首屏与聊天页都用不到 pandas（只有统计/画像/题库页用），而 `import pandas`
+    约 0.5~0.9s。做成惰性代理后，首次渲染登录页不再为它买单，数据页第一次用到
+    时一次性导入（Streamlit 进程内只付一次）。
+    """
+
+    _module: Any = None
+
+    def __getattr__(self, name: str) -> Any:
+        if _LazyPandas._module is None:
+            import pandas as _real_pandas
+            _LazyPandas._module = _real_pandas
+        return getattr(_LazyPandas._module, name)
+
+
+pd = _LazyPandas()
+
+
+@st.cache_resource(show_spinner=False)
+def _http_client() -> httpx.Client:
+    """进程级复用的 HTTP 客户端（Streamlit 每次交互都会重跑脚本，必须缓存）。
+
+    旧实现 `with httpx.Client(...)` 每个 API 调用都新建一次客户端。httpx 构造时
+    会加载 TLS 根证书并创建 SSLContext，本机实测**每次约 0.9s**；登录一次会串行
+    触发「登录 → 建会话 → 会话列表 → 历史消息」4 次请求，直接贡献 3~5 秒等待，
+    这是「登录要等 8-9 秒」的最大单一来源（后端日志显示相邻请求精确间隔≈1s，
+    而服务端处理本身仅 2~5ms）。
+
+    修复：整个 Streamlit 进程只建一个客户端并复用连接；API 是 http 时关闭 TLS
+    校验（本来就没有 TLS 握手），只有 https 部署才付一次证书加载成本。
+    """
+    verify = urlparse(API_BASE).scheme == "https"
+    return httpx.Client(
+        base_url=API_BASE,
+        timeout=TIMEOUT,
+        verify=verify,
+        limits=httpx.Limits(max_connections=16, max_keepalive_connections=8),
+        headers={"User-Agent": "acm-coach-frontend/4.0"},
+    )
+
+
+def _reset_http_client() -> None:
+    """连接池失效时：先关闭旧客户端再清缓存，避免重连场景留下悬挂连接。"""
+    try:
+        _http_client().close()
+    except Exception:
+        pass
+    _http_client.clear()
 
 st.set_page_config(
     page_title="ACM 智能陪练系统",
@@ -248,15 +301,27 @@ def _parse_error_body(raw: str | bytes, status: int) -> ApiError:
 
 
 def api(method: str, path: str, **kwargs) -> Any:
-    """普通 JSON 请求。所有失败都抛 ApiError，由 show_api_error 统一解释。"""
+    """普通 JSON 请求。所有失败都抛 ApiError，由 show_api_error 统一解释。
+
+    HTTP 客户端复用进程级单例（见 _http_client），不再每次调用新建——旧实现
+    每次构造 httpx.Client 约 0.9s，是登录慢的主因。后端重启导致连接池失效时，
+    清空缓存并重试一次，避免把「连接已断」误报成「服务未启动」。
+    """
     headers = dict(kwargs.pop("headers", {}) or {})
     if st.session_state.get("token") and "Authorization" not in headers:
         headers["Authorization"] = f"Bearer {st.session_state.token}"
     try:
-        with httpx.Client(base_url=API_BASE, timeout=TIMEOUT) as client:
-            resp = client.request(method, path, headers=headers, **kwargs)
+        resp = _http_client().request(method, path, headers=headers, **kwargs)
     except httpx.RequestError as exc:
-        raise ApiError(0, f"{type(exc).__name__}: {exc}", code="network_error") from exc
+        _reset_http_client()  # 后端重启 / 连接池失效：丢弃旧客户端
+        # 只对幂等请求自动重试一次；POST（注册/提交）不重试，避免重复写入
+        if method.upper() not in ("GET", "HEAD", "OPTIONS"):
+            raise ApiError(0, f"{type(exc).__name__}: {exc}", code="network_error") from exc
+        try:
+            resp = _http_client().request(method, path, headers=headers, **kwargs)
+        except httpx.RequestError as retry_exc:
+            raise ApiError(0, f"{type(retry_exc).__name__}: {retry_exc}",
+                           code="network_error") from retry_exc
     if resp.status_code >= 400:
         raise _parse_error_body(resp.text, resp.status_code)
     if not resp.content:
@@ -281,52 +346,56 @@ def stream_chat(session_id: int, prompt: str):
     与旧版的两点关键差别：
       - 先检查 HTTP 状态码，非 2xx 直接还原成 ApiError，不再把错误 JSON 当事件流读；
       - 按 SSE 规范用「空行」划分事件块，而不是见到 data: 就 yield。
+    连接复用进程级客户端；流式请求只关掉 read 超时（生成可能持续数分钟），
+    连接/写/取连接仍限时，避免后端不可达时一直挂着。
     """
     headers = {
         "Authorization": f"Bearer {st.session_state.token}",
         "Accept": "text/event-stream",
     }
     try:
-        with httpx.Client(base_url=API_BASE, timeout=None) as client:
-            with client.stream(
-                "POST", f"/api/v1/sessions/{session_id}/messages",
-                json={"prompt": prompt, "stream": True}, headers=headers,
-            ) as resp:
-                if resp.status_code >= 400:
-                    raw = b"".join(resp.iter_bytes())
-                    raise _parse_error_body(raw, resp.status_code)
+        with _http_client().stream(
+            "POST", f"/api/v1/sessions/{session_id}/messages",
+            json={"prompt": prompt, "stream": True}, headers=headers,
+            # 只关掉 read 超时（生成可能持续数分钟）；连接/写/取连接仍限时，
+            # 避免后端不可达时一直挂着。
+            timeout=httpx.Timeout(connect=10.0, read=None, write=30.0, pool=10.0),
+        ) as resp:
+            if resp.status_code >= 400:
+                raw = b"".join(resp.iter_bytes())
+                raise _parse_error_body(raw, resp.status_code)
 
-                event: str | None = None
-                buf: list[str] = []
+            event: str | None = None
+            buf: list[str] = []
 
-                def flush():
-                    if event and buf:
-                        return (event, _parse_sse_data("\n".join(buf)))
-                    return None
+            def flush():
+                if event and buf:
+                    return (event, _parse_sse_data("\n".join(buf)))
+                return None
 
-                for line in resp.iter_lines():
-                    if not line:
-                        item = flush()
-                        event, buf = None, []
-                        if item:
-                            yield item
-                        continue
-                    if line.startswith(":"):  # SSE 注释/心跳
-                        continue
-                    if line.startswith("event:"):
-                        event = line.split(":", 1)[1].strip()
-                    elif line.startswith("data:"):
-                        buf.append(line.split(":", 1)[1].lstrip())
-                item = flush()  # 流末尾没有空行时兜底
-                if item:
-                    yield item
+            for line in resp.iter_lines():
+                if not line:
+                    item = flush()
+                    event, buf = None, []
+                    if item:
+                        yield item
+                    continue
+                if line.startswith(":"):  # SSE 注释/心跳
+                    continue
+                if line.startswith("event:"):
+                    event = line.split(":", 1)[1].strip()
+                elif line.startswith("data:"):
+                    buf.append(line.split(":", 1)[1].lstrip())
+            item = flush()  # 流末尾没有空行时兜底
+            if item:
+                yield item
     except httpx.RequestError as exc:
         raise ApiError(0, f"{type(exc).__name__}: {exc}", code="network_error") from exc
 
 
 def logout() -> None:
     for key in ("token", "user", "session_id", "last_trace", "diag_result",
-                "diag_error", "quick_prompt"):
+                "diag_error", "quick_prompt", "login_ms"):
         st.session_state.pop(key, None)
     st.rerun()
 
@@ -422,8 +491,11 @@ def render_login() -> None:
             password = st.text_input("口令", type="password", key="login_pwd")
             if st.button("登录", type="primary", width="stretch"):
                 try:
+                    t_login = time.perf_counter()
                     data = api("POST", "/api/v1/auth/login",
                                json={"username": username, "password": password})
+                    # 登录耗时只算 HTTP 往返（不含页面重渲染），答辩时可直接报数
+                    st.session_state.login_ms = round((time.perf_counter() - t_login) * 1000)
                     st.session_state.token = data["access_token"]
                     st.session_state.user = data["user"]
                     st.rerun()
@@ -544,7 +616,8 @@ def render_chat() -> None:
         for s in sessions
     }
     labels = list(options)
-    current = next((l for l, i in options.items() if i == session_id), labels[0] if labels else None)
+    current = next((label for label, idx in options.items() if idx == session_id),
+                   labels[0] if labels else None)
     with bar1:
         if labels:
             chosen_label = st.selectbox(
@@ -1425,11 +1498,22 @@ def render_sidebar(pages: list[str]) -> None:
         label_visibility="collapsed",
     )
     st.divider()
-    try:
-        api("GET", "/healthz")
+    # 健康检查按 20s 节流：Streamlit 每次交互都会重跑脚本，没必要每次点按钮都打一次 HTTP
+    now = time.time()
+    if (st.session_state.get("_health_ok") is None
+            or now - float(st.session_state.get("_health_checked_at") or 0) > 20):
+        try:
+            api("GET", "/healthz")
+            st.session_state._health_ok = True
+        except ApiError:
+            st.session_state._health_ok = False
+        st.session_state._health_checked_at = now
+    if st.session_state.get("_health_ok"):
         st.success("● API 在线", icon="✅")
-    except ApiError:
+    else:
         st.warning("● API 不可达", icon="⚠️")
+    if st.session_state.get("login_ms"):
+        st.caption(f"本次登录耗时 {st.session_state.login_ms} ms（HTTP 往返）")
     st.caption("演示顺序见 🎬 答辩演示指引")
     if st.button("退出登录", width="stretch"):
         logout()
@@ -1437,6 +1521,9 @@ def render_sidebar(pages: list[str]) -> None:
 
 def main() -> None:
     inject_style()
+    # 预热 HTTP 客户端：把一次性开销（https 下为 TLS 根证书加载，约 0.9s）
+    # 挪到登录页首屏，避免第一次点「登录」才付这笔钱。
+    _http_client()
     if not st.session_state.get("token"):
         render_login()
         return
