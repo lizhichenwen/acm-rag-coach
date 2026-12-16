@@ -76,18 +76,24 @@ def build_index(rows: list[KnowledgeItem], *, with_vector: bool = True,
         if reset_vector:
             store.reset()
         if store.available:
-            existing = set() if reset_vector else store.existing_ids()
-            todo = [d for d in docs.values() if d.id not in existing]
+            desired = {d.id: embed_text(d, settings.embed_text_mode) for d in docs.values()}
+            existing = store.existing_documents()
+            # 删除孤儿向量，且对「同 id 但正文/embed 模式变化」的条目重新 upsert。
+            orphan_ids = [doc_id for doc_id in existing if doc_id not in docs]
+            if orphan_ids:
+                store.delete_ids(orphan_ids)
+            todo = [d for d in docs.values() if existing.get(d.id) != desired[d.id]]
             if max_vectors is not None:
                 todo = todo[:max_vectors]
             records = [{
-                "id": d.id, "content": embed_text(d, settings.embed_text_mode),
+                "id": d.id, "content": desired[d.id],
                 "title": d.title, "difficulty": d.difficulty, "tags": d.tags,
                 "domain": d.domain, "source": d.source, "url": d.url,
             } for d in todo]
             written = store.upsert(records)
-            log.info("向量增量构建：已有 %d，本次补 %d，剩余 %d",
-                     len(existing), written, max(0, len(docs) - len(existing) - written))
+            log.info("向量增量构建：已有 %d，孤儿清理 %d，本次更新 %d，剩余 %d",
+                     len(existing), len(orphan_ids), written,
+                     max(0, len(docs) - len(existing) - written))
 
     cost = (time.perf_counter() - t0) * 1000
     log_event(log, "index.built", documents=len(docs), terms=len(bm25.postings),

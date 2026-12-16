@@ -1,0 +1,258 @@
+{
+  "generated_at": "2026-12-17 00:27:41",
+  "dataset": "data\\labels\\rag_ablation_questions.json",
+  "splits": {
+    "in_domain": {
+      "n": 20,
+      "level_distribution": {
+        "strong": 20,
+        "weak": 0,
+        "none": 0
+      },
+      "latency_p50_ms": 69.5,
+      "latency_p95_ms": 268.4,
+      "gold_hit@1": 0.95,
+      "gold_hit@6": 1.0,
+      "gold_mrr@6": 0.9667,
+      "per_item": [
+        {
+          "id": "Q01",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 645.0,
+          "n_variants": 2
+        },
+        {
+          "id": "Q02",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 60.6,
+          "n_variants": 2
+        },
+        {
+          "id": "Q03",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 84.3,
+          "n_variants": 2
+        },
+        {
+          "id": "Q04",
+          "level": "strong",
+          "best_similarity": 0.9999,
+          "gold_rank": 1,
+          "cost_ms": 34.7,
+          "n_variants": 1
+        },
+        {
+          "id": "Q05",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 76.5,
+          "n_variants": 2
+        },
+        {
+          "id": "Q06",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 65.2,
+          "n_variants": 2
+        },
+        {
+          "id": "Q07",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 268.4,
+          "n_variants": 2
+        },
+        {
+          "id": "Q08",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 67.6,
+          "n_variants": 2
+        },
+        {
+          "id": "Q09",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 75.5,
+          "n_variants": 2
+        },
+        {
+          "id": "Q10",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 3,
+          "cost_ms": 62.8,
+          "n_variants": 2
+        },
+        {
+          "id": "Q11",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 76.6,
+          "n_variants": 2
+        },
+        {
+          "id": "Q12",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 68.3,
+          "n_variants": 2
+        },
+        {
+          "id": "Q13",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 89.7,
+          "n_variants": 2
+        },
+        {
+          "id": "Q14",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 66.5,
+          "n_variants": 2
+        },
+        {
+          "id": "Q15",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 69.5,
+          "n_variants": 2
+        },
+        {
+          "id": "Q16",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 66.5,
+          "n_variants": 2
+        },
+        {
+          "id": "Q17",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 79.5,
+          "n_variants": 2
+        },
+        {
+          "id": "Q18",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 61.4,
+          "n_variants": 2
+        },
+        {
+          "id": "Q19",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 74.4,
+          "n_variants": 2
+        },
+        {
+          "id": "Q20",
+          "level": "strong",
+          "best_similarity": 1.0,
+          "gold_rank": 1,
+          "cost_ms": 74.6,
+          "n_variants": 2
+        }
+      ]
+    },
+    "out_of_scope": {
+      "n": 8,
+      "level_distribution": {
+        "strong": 3,
+        "weak": 5,
+        "none": 0
+      },
+      "latency_p50_ms": 22.9,
+      "latency_p95_ms": 32.0,
+      "out_of_scope_strong_count": 3,
+      "per_item": [
+        {
+          "id": "O01",
+          "level": "strong",
+          "best_similarity": 0.9766,
+          "gold_rank": null,
+          "cost_ms": 32.0,
+          "n_variants": 1
+        },
+        {
+          "id": "O02",
+          "level": "weak",
+          "best_similarity": 0.8987,
+          "gold_rank": null,
+          "cost_ms": 25.3,
+          "n_variants": 1
+        },
+        {
+          "id": "O03",
+          "level": "strong",
+          "best_similarity": 0.9493,
+          "gold_rank": null,
+          "cost_ms": 22.9,
+          "n_variants": 1
+        },
+        {
+          "id": "O04",
+          "level": "weak",
+          "best_similarity": 0.9246,
+          "gold_rank": null,
+          "cost_ms": 28.7,
+          "n_variants": 1
+        },
+        {
+          "id": "O05",
+          "level": "weak",
+          "best_similarity": 0.9162,
+          "gold_rank": null,
+          "cost_ms": 22.0,
+          "n_variants": 1
+        },
+        {
+          "id": "O06",
+          "level": "strong",
+          "best_similarity": 0.9978,
+          "gold_rank": null,
+          "cost_ms": 25.0,
+          "n_variants": 1
+        },
+        {
+          "id": "O07",
+          "level": "weak",
+          "best_similarity": 0.886,
+          "gold_rank": null,
+          "cost_ms": 20.8,
+          "n_variants": 1
+        },
+        {
+          "id": "O08",
+          "level": "weak",
+          "best_similarity": 0.687,
+          "gold_rank": null,
+          "cost_ms": 20.7,
+          "n_variants": 1
+        }
+      ]
+    }
+  }
+}

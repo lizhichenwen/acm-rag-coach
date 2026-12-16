@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+import copy
 import json
 import random
 import statistics
@@ -27,13 +28,16 @@ OUT_OF_SCOPE = [
 
 
 def calibrate(sample_size: int = 120) -> dict:
-    retriever = get_retriever()
-    retriever.ensure_loaded()
+    base = get_retriever()
+    base.ensure_loaded()
+    # 只在浅拷贝上改门控参数：旧实现直接改进程单例的 settings，
+    # 标定结束后线上检索仍保持 strong=weak=0（门形同虚设），直到重启。
+    retriever = copy.copy(base)
+    retriever.settings = base.settings.model_copy(deep=True)
     if not retriever.ready:
         return {"error": "索引未就绪"}
     # 测量必须在"门关闭"的裸分数上进行：若沿用当前阈值，域外查询会先被门截成
     # 空结果（best_similarity=0），域外分布被污染，标定陷入循环论证。
-    retriever.settings = retriever.settings.model_copy(deep=True)
     retriever.settings.strong_threshold = 0.0
     retriever.settings.weak_threshold = 0.0
     retriever.settings.rel_margin = 1.0

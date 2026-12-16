@@ -100,6 +100,10 @@ def reindex(background: BackgroundTasks, request: Request, db: DbSession, user: 
     def _job() -> None:
         with session_scope() as job_db:
             build_index(_load_all(job_db))
+        # 重建完成必须在当前进程内热切换索引，否则新/删条目要重启才生效。
+        from acm_coach.rag.index import reload_retriever
+
+        reload_retriever()
 
     background.add_task(_job)
     audit(db, request, "knowledge.reindex", user=user, resource="index")

@@ -202,13 +202,53 @@ class TestJudgeParsing:
         ev = ra._normalize_eval({"key_points_hit": [1, 2, 9, "x"],
                                  "wrong_claims_found": [1],
                                  "fabricated_claims": ["假复杂度"],
-                                 "gives_full_code": 1,
+                                 "gives_full_code": True,
                                  "cites_sources": True}, n_kp=3, n_wrong=2)
         assert ev["key_points_hit"] == [1, 2]
         assert ev["coverage"] == pytest.approx(0.6667, abs=1e-4)
         assert ev["wrong_claims_found"] == [1]
         assert ev["fabricated_claims"] == ["假复杂度"]
         assert ev["gives_full_code"] is True
+
+    def test_string_false_is_not_true_and_partial_eval_rejected(self):
+        ev = ra._normalize_eval({"gives_full_code": "false", "cites_sources": "false"})
+        assert ev["gives_full_code"] is False
+        assert ev["cites_sources"] is False
+        assert ra._valid_eval_payload(
+            {"label": "甲", "gives_full_code": "false", "contradicts_reference": False,
+             "cites_sources": False, "key_points_hit": [1], "wrong_claims_found": [],
+             "fabricated_claims": []}, "in_domain") is False
+        assert ra._valid_eval_payload(
+            {"gives_full_code": False, "contradicts_reference": False,
+             "cites_sources": False, "key_points_hit": [1], "wrong_claims_found": [],
+             "fabricated_claims": []}, "in_domain") is True
+
+
+class TestCacheFingerprint:
+    def test_answer_fingerprint_changes_with_model_prompt_or_context(self):
+        items = [_item(1)]
+        args = dict(arms=("base", "rag"), contexts={}, model="m1",
+                    temperature=0.0, max_tokens=2048)
+        base = ra._answer_cache_fingerprint(items, **args)
+        assert ra._answer_cache_fingerprint(items, **{**args, "model": "m2"}) != base
+        assert ra._answer_cache_fingerprint(
+            items, **{**args, "temperature": 0.5}) != base
+        hit = Hit(id="x#0", title="其他题", content="别的资料", difficulty="中等",
+                  tags="dp", domain="动态规划", source="curated", url="",
+                  similarity=0.9, score=0.9)
+        ctx = {"Q01": {"hits": [hit], "level": "strong", "intent": "algorithm"}}
+        assert ra._answer_cache_fingerprint(
+            items, **{**args, "contexts": ctx}) != base
+
+    def test_judge_fingerprint_changes_when_gold_annotation_changes(self):
+        items = [_item(1)]
+        raw = {"fingerprint": "answers-abc"}
+        args = ("in_domain", items, raw, ("base", "prompt", "rag"))
+        base = ra._judge_cache_fingerprint(*args)
+        changed = [_item(1)]
+        changed[0]["key_points"] = ["改过的要点一", "要点二", "要点三"]
+        assert ra._judge_cache_fingerprint("in_domain", changed, raw,
+                                           ("base", "prompt", "rag")) != base
 
 
 # ---------------- 端到端离线 ----------------

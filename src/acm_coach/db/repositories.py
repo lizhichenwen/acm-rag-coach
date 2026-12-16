@@ -137,6 +137,14 @@ class ChatRepository:
         self.db.flush()
         return obj
 
+    def owns_message(self, message_id: int, user_id: int) -> bool:
+        """反馈入口的归属校验：只能评价自己会话里的消息，防 IDOR。"""
+        row = self.db.scalar(
+            select(Message.id).join(ChatSession, Message.session_id == ChatSession.id)
+            .where(Message.id == message_id, ChatSession.user_id == user_id)
+        )
+        return row is not None
+
     # ---- 统计 ----
     def stats_for_user(self, user_id: int) -> dict:
         total = self.db.scalar(
@@ -368,15 +376,17 @@ class DiagnosisRepository:
     def update_skills(self, user_id: int, points: list[str], accepted: bool) -> None:
         """按诊断结果更新知识点掌握度（任务书「重点研究的问题 4」）。
 
-        口径：初始 0.3，钳制在 [0, 1]；`accepted=True` 表示本次判题结果为 AC，
-        该知识点已掌握 → 掌握度上调；非 AC 表示仍出错 → 掌握度下调。
+        口径：用 BKT（贝叶斯知识追踪，services/mastery.py）的「后验更新 + 学习
+        转移」把每次 AC/非 AC 观测转成新的已掌握概率，初始 0.3，钳制在 [0,1]。
+        相比旧的固定 ±0.12/0.06，做对/做错都按 guess/slip 的证据强度更新。
+        AC 的 points 由 diagnose() 从标题/代码算法信号保守归档，因此做对能正向
+        更新（旧版 AC 返回空 points，accepted=True 永远不会执行到加减分支）。
         每次诊断命中的知识点 attempts + 1，供画像页展示练习频次。
 
         注意：调用方传的是 `verdict == "AC"`，不是"是否命中错因"。
-        旧版参数名 hit 语义含糊，且增减方向写反（AC 反而扣 0.12、做错反而加 0.06），
-        会让「知识点画像」与「薄弱点推荐」整体失真，2026-11-12 修正。
         """
         from acm_coach.diagnosis.knowledge import KP_BY_ID
+        from acm_coach.services.mastery import P_INIT, update_mastery
 
         for pid in points:
             row = self.db.scalar(
@@ -387,20 +397,25 @@ class DiagnosisRepository:
                 # 列默认值（mastery=0.3 / attempts=0）要等 flush 才生效，
                 # 新建行上直接 += 会因 None 抛 TypeError，这里显式赋初值。
                 row = UserSkill(user_id=user_id, point_id=pid, point_name=name,
-                                mastery=0.3, attempts=0)
+                                mastery=P_INIT, attempts=0)
                 self.db.add(row)
             # 历史行可能有 NULL，统一兜底，避免一次脏数据让诊断接口 500
             attempts = row.attempts or 0
-            mastery = row.mastery if row.mastery is not None else 0.3
+            mastery = row.mastery if row.mastery is not None else P_INIT
             row.attempts = attempts + 1
-            row.mastery = round(max(0.0, min(1.0, mastery + (0.12 if accepted else -0.06))), 3)
+            row.mastery = update_mastery(mastery, accepted)
+        # autoflush=False：让同一请求内的后续 skills() 查询能看到本次更新。
+        self.db.flush()
 
     def skills(self, user_id: int) -> list[dict]:
+        from acm_coach.services.mastery import mastery_level
+
         rows = self.db.scalars(
             select(UserSkill).where(UserSkill.user_id == user_id).order_by(UserSkill.mastery)
         )
         return [
-            {"point_id": r.point_id, "point_name": r.point_name, "mastery": r.mastery, "attempts": r.attempts}
+            {"point_id": r.point_id, "point_name": r.point_name, "mastery": r.mastery,
+             "level": mastery_level(float(r.mastery or 0.0)), "attempts": r.attempts}
             for r in rows
         ]
 

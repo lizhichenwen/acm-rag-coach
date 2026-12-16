@@ -109,6 +109,22 @@ class VectorStore:
         except Exception:
             return set()
 
+    def existing_documents(self) -> dict[str, str]:
+        """已存向量对应的原文（id → 当时送去 embedding 的文本）。
+
+        用于判断「同 id 内容是否被编辑」以及「embed_text_mode 是否切换」：
+        只比 id 集合会把旧向量继续当成最新内容。Chroma 的 get 在大库上略慢，
+        但仅索引重建时调用，不在检索热路径。
+        """
+        if not self.available:
+            return {}
+        try:
+            data = self._collection.get(include=["documents"])
+            return {doc_id: text or "" for doc_id, text in zip(
+                data.get("ids") or [], data.get("documents") or [])}
+        except Exception:
+            return {}
+
     def delete_ids(self, ids: list[str], batch_size: int = 200) -> int:
         """按 id 删除（合规清除用）。返回删除条数。"""
         if not self.available or not ids:

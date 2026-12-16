@@ -98,6 +98,8 @@ class MessageResponse(BaseModel):
     intent: str | None = None
     matched: bool = False
     sources: list[dict] = []
+    # 回答引用编号核验（历史回放时由 router 重新计算，不依赖是否存过 trace）
+    citation_check: dict | None = None
     latency_ms: int | None = None
     created_at: str
 

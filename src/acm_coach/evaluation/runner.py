@@ -81,6 +81,27 @@ def build_dataset(max_queries: int = 150, seed: int = 42) -> list[dict]:
                 count += 1
         dataset.append({"query": query, "qtype": kind, "qrels": qrels, "target": doc.id})
 
+    # 概念类模板只用首个 tag，多个不同目标会生成完全相同的查询文本
+    # （如“动态规划 这类问题怎么分析”出现 4 次）。旧实现把同一查询按不同
+    # 单题 qrels 反复计分：对“动态规划”这种一类题的问法，只认随机目标，
+    # 其他同样正确的题反被算作不相关。这里按规范化查询合并 qrels（取最大
+    # 相关等级）并去重，保证相同问题只有一份一致的标准答案。
+    merged: dict[str, dict] = {}
+    for row in dataset:
+        key = " ".join((row["query"] or "").lower().split())
+        if key not in merged:
+            merged[key] = {**row, "targets": [row["target"]]}
+            continue
+        current = merged[key]
+        for item_id, grade in row["qrels"].items():
+            current["qrels"][item_id] = max(current["qrels"].get(item_id, 0), grade)
+        if row["target"] not in current["targets"]:
+            current["targets"].append(row["target"])
+    if merged:
+        log.info("评测集去重：%d 行 → %d 个唯一查询（相同文本 qrels 已池化）",
+                 len(dataset), len(merged))
+    dataset = list(merged.values())
+
     rel_counts = sorted(len(q) for q in (d["qrels"] for d in dataset))
     if rel_counts:
         log.info("评测集：%d 条，每 query 相关条目 中位数=%d 最大=%d",

@@ -184,13 +184,26 @@ class HybridRetriever:
             return RetrievalResult(hits=[], level="none", query=query, mode=mode,
                                    cost_ms=0, strategy="empty")
 
-        queries = [q for q in (queries or [query]) if q and q.strip()][:3]
+        # 去重并保留主查询在第一位。辅助查询（同义扩展 / 代码信号 / LLM 改写前的
+        # 规则查询）只参与召回与融合，重排和置信度仍由调用方传入的主查询决定。
+        queries = list(dict.fromkeys(
+            q.strip() for q in (queries or [query]) if q and q.strip()
+        ))[:3]
+        if not settings.enable_multi_query or settings.query_variant_weight <= 0:
+            queries = queries[:1]
+        k = settings.rrf_k
+        weights = [1.0] + [settings.query_variant_weight] * (len(queries) - 1)
         bm25_ranks: dict[str, int] = {}
         vec_ranks: dict[str, int] = {}
+        rrf_bm25: dict[str, float] = {}
+        rrf_vector: dict[str, float] = {}
         hits: dict[str, Hit] = {}   # 键是 problem_id，不是切片 id
 
-        # ---- 路 1：BM25（多查询取并集，同题多切片只记最优名次一次） ----
-        for q in queries:
+        # ---- 路 1：BM25（每个查询独立排名，再按名次做加权 RRF） ----
+        # 旧实现把多个查询的并集只按「首次出现名次」记一次 RRF，且后续查询用
+        # setdefault 被忽略：辅助查询只能把新文档捞进来，无法抬升已有文档。
+        # 这不是 RAG-Fusion，只是并集召回。现在每个查询的名次都贡献一份 RRF。
+        for qi, (q, weight) in enumerate(zip(queries, weights)):
             seen: set[str] = set()
             position = 0
             for doc_id, score, terms in (self.bm25.search(q, recall_k) if self.bm25 else []):
@@ -203,28 +216,43 @@ class HybridRetriever:
                 if hit is None:
                     hit = self._make_hit(doc)
                     hits[doc.problem_id] = hit
-                bm25_ranks.setdefault(doc.problem_id, position)
-                hit.bm25_score = max(hit.bm25_score, score)
+                old_rank = bm25_ranks.get(doc.problem_id)
+                bm25_ranks[doc.problem_id] = position if old_rank is None else min(old_rank, position)
+                rrf_bm25[doc.problem_id] = rrf_bm25.get(doc.problem_id, 0.0) + weight / (k + position)
+                # 置信度（similarity/门控）只取主查询的证据；辅助查询仅贡献 RRF
+                # 名次。否则一条宽泛的同义扩展就能把“弱相关”抬成“强相关”。
+                if qi == 0:
+                    hit.bm25_score = max(hit.bm25_score, score)
                 hit.matched_terms = list(dict.fromkeys(hit.matched_terms + terms))[:8]
 
-        # ---- 路 2：向量（仅主查询，控延迟） ----
-        vec_hits: list[tuple[str, float]] = []
+        # ---- 路 2：向量（每个查询变体各召回一次，按相同规则加权融合） ----
+        # 一般提问只有 1 个查询，不增加开销；只有追问改写、术语扩展、代码信号
+        # 产生辅助查询时才多编码 1~2 次（本机单次 ~12ms）。
+        vector_used = False
         if self.vector and self.vector.available:
-            vec_hits = self.vector.query(queries[0], recall_k)
-        seen_vec: set[str] = set()
-        position = 0
-        for doc_id, similarity in vec_hits:
-            doc = self.docs.get(doc_id)
-            if doc is None or doc.problem_id in seen_vec or not self._visible(doc):
-                continue
-            seen_vec.add(doc.problem_id)
-            position += 1
-            hit = hits.get(doc.problem_id)
-            if hit is None:
-                hit = self._make_hit(doc)
-                hits[doc.problem_id] = hit
-            vec_ranks[doc.problem_id] = position
-            hit.vector_score = similarity
+            for qi, (q, weight) in enumerate(zip(queries, weights)):
+                vec_hits: list[tuple[str, float]] = self.vector.query(q, recall_k)
+                if vec_hits:
+                    vector_used = True
+                seen_vec: set[str] = set()
+                position = 0
+                for doc_id, similarity in vec_hits:
+                    doc = self.docs.get(doc_id)
+                    if doc is None or doc.problem_id in seen_vec or not self._visible(doc):
+                        continue
+                    seen_vec.add(doc.problem_id)
+                    position += 1
+                    hit = hits.get(doc.problem_id)
+                    if hit is None:
+                        hit = self._make_hit(doc)
+                        hits[doc.problem_id] = hit
+                    old_rank = vec_ranks.get(doc.problem_id)
+                    vec_ranks[doc.problem_id] = position if old_rank is None else min(old_rank, position)
+                    rrf_vector[doc.problem_id] = (
+                        rrf_vector.get(doc.problem_id, 0.0) + weight / (k + position)
+                    )
+                    if qi == 0:
+                        hit.vector_score = max(hit.vector_score, similarity)
 
         # ---- 元数据过滤（可解释的硬约束） ----
         # 注意："未分类"必须放行——"不知道属于哪类" ≠ "不属于这类"，
@@ -232,21 +260,22 @@ class HybridRetriever:
         if domain:
             filtered = {k: v for k, v in hits.items()
                         if v.domain == domain or v.domain in ("未分类", "")}
-            hits = filtered or hits
+            # 硬约束就是硬约束：该领域没有候选时返回空，不能悄悄退回其他领域的题。
+            hits = filtered
 
         # ---- 融合：加权 RRF ----
-        k = settings.rrf_k
         for pid, hit in hits.items():
             score = 0.0
-            if pid in bm25_ranks:
-                score += settings.weight_bm25 / (k + bm25_ranks[pid])
+            if pid in rrf_bm25:
+                score += settings.weight_bm25 * rrf_bm25[pid]
                 hit.rank_bm25 = bm25_ranks[pid]
-            if pid in vec_ranks:
-                score += settings.weight_vector / (k + vec_ranks[pid])
+            if pid in rrf_vector:
+                score += settings.weight_vector * rrf_vector[pid]
                 hit.rank_vector = vec_ranks[pid]
-            # 精讲加权：8500 条薄条目会天然占据头部，120 条精讲需要一点结构性倾斜
-            if settings.type_boost and hit.source == "curated":
-                score *= settings.curated_weight
+            # 精讲优先不再通过“RRF 分 ×1.15”实现：RRF 分数在 0.01 量级，
+            # 乘 1.15 相当于给精讲加了几十个名次的优势，会把 BM25 第 1 的
+            # 正确条目挤出头部（本次修复中实测 g3 Hit@1 0.653→0.447）。
+            # 精讲优先改由 _select 的配额插入实现（最多影响第 3 位及以后）。
             hit.rrf_score = score
 
         ranked = sorted(hits.values(), key=lambda h: h.rrf_score, reverse=True)[:settings.rerank_top_n]
@@ -265,7 +294,7 @@ class HybridRetriever:
         result = RetrievalResult(
             hits=chosen, level=level, query=query, mode=mode,
             recall=len(ranked), cost_ms=round(cost),
-            strategy="hybrid" if vec_hits else "bm25-only",
+            strategy="hybrid" if vector_used else "bm25-only",
             meta={
                 "bm25_candidates": len(bm25_ranks),
                 "vector_candidates": len(vec_ranks),
@@ -304,10 +333,7 @@ class HybridRetriever:
         for hit in ranked:
             bm25_norm = round(1.0 - math.exp(-hit.bm25_score / max(scale, 1e-6)), 4)
             hit.similarity = max(hit.vector_score, bm25_norm)
-            if hit.rerank_score is not None:
-                hit.score = hit.rerank_score
-            else:
-                hit.score = hit.similarity
+            hit.score = hit.rerank_score if hit.rerank_score is not None else hit.rrf_score
 
         # 重排分数归一化（cross-encoder 输出是无界 logits）
         scored = [h.score for h in ranked]
@@ -316,6 +342,12 @@ class HybridRetriever:
             span = (hi - lo) or 1.0
             for hit in ranked:
                 hit.score = round((hit.score - lo) / span, 4)
+        elif scored and all(h.rerank_score is None for h in ranked):
+            # RRF 原始分只有 ~0.01 量级，统一按本轮最大值缩放到 0-1 仅用于展示
+            # 与 to_source().score；排序本身严格按 rrf_score，不能再按 similarity 重排。
+            hi = max(scored) or 1.0
+            for hit in ranked:
+                hit.score = round(hit.score / hi, 4)
 
     def _select(self, ranked: list[Hit], top_k: int) -> tuple[list[Hit], str, bool]:
         settings = self.settings
@@ -330,13 +362,21 @@ class HybridRetriever:
 
         kept: list[Hit] = []
         prev: float | None = None
-        for hit in sorted(ranked, key=lambda h: h.score, reverse=True):
+        # ranked 已由 rerank() 或 RRF 排好序；这里必须保持该顺序！
+        # 旧实现为了做“分数断层”又按 hit.score(=similarity) 重排了一遍：
+        # 关重排时（生产默认）最终顺序变成按 similarity，而不是 RRF/重排结果，
+        # 导致加权 RRF 只影响候选池、对最终名次没有作用（测试可直接复现）。
+        # 断层只在真正的 cross-encoder 分数上启用；RRF 归一化分只做截断后的展示。
+        use_gap = all(h.rerank_score is not None for h in ranked)
+        for hit in ranked:
             if hit.similarity < cap:
                 continue
-            if prev is not None and (prev - hit.score) > settings.gap_margin and len(kept) >= 2:
+            if (use_gap and prev is not None
+                    and (prev - hit.score) > settings.gap_margin and len(kept) >= 2):
                 break  # 分数断层：后面的属于"沾边"，截断
             kept.append(hit)
-            prev = hit.score
+            if use_gap:
+                prev = hit.score
             if len(kept) >= top_k:
                 break
 
@@ -361,13 +401,17 @@ class HybridRetriever:
         if not self.ready:
             return []
         out = []
+        seen: set[str] = set()
         for doc_id, score, terms in self.bm25.search(text, top_k) if self.bm25 else []:
             doc = self.docs.get(doc_id)
-            if doc:
+            # 相似题推荐同样是检索出口，必须与 search() 共用合规闸门；
+            # 旧实现漏了 _visible()，会把 restricted/draft/已删除的标题返回给学生。
+            if doc and self._visible(doc) and doc.problem_id not in seen:
+                seen.add(doc.problem_id)
                 out.append(Hit(id=doc.id, title=doc.title, content=doc.content,
                                difficulty=doc.difficulty, tags=doc.tags, domain=doc.domain,
                                source=doc.source, url=doc.url, bm25_score=score,
-                               matched_terms=terms))
+                               matched_terms=terms, problem_id=doc.problem_id))
         return out
 
     def tokens_of(self, text: str) -> list[str]:
@@ -375,19 +419,47 @@ class HybridRetriever:
 
 
 _retriever: HybridRetriever | None = None
+_retriever_lock = threading.RLock()
 
 
 def get_retriever() -> HybridRetriever:
     global _retriever
-    if _retriever is None:
-        _retriever = HybridRetriever()
-    return _retriever
+    with _retriever_lock:
+        if _retriever is None:
+            _retriever = HybridRetriever()
+        return _retriever
 
 
 def set_retriever(retriever: HybridRetriever | None) -> None:
     """测试注入用。"""
     global _retriever
-    _retriever = retriever
+    with _retriever_lock:
+        _retriever = retriever
+
+
+def reload_retriever() -> HybridRetriever:
+    """在运行进程中原子切换索引（后台重建完成后调用）。
+
+    旧实现里 ``/knowledge/reindex`` 只重建磁盘索引，进程单例的 ``docs/bm25``
+    永远保持启动时快照：新增/修改的题目看不到，已下架/删除的题仍会被检索，
+    必须重启才生效。这里先在后台构建一个完整的新检索器，加载成功后再用锁
+    替换全局引用；并发请求要么看到旧快照，要么看到新快照，不会读到半加载状态。
+    """
+    global _retriever
+    fresh = HybridRetriever()
+    fresh.ensure_loaded()
+    if not fresh.ready:
+        raise RuntimeError("重建后的索引未就绪，拒绝切换到空索引")
+    with _retriever_lock:
+        _retriever = fresh
+    try:
+        from acm_coach.rag.rerank import clear_cache
+
+        clear_cache()  # 文档内容可能已变化，旧的重排分数缓存必须失效
+    except Exception:  # pragma: no cover - 重排模块异常不能影响搜索切换
+        log.warning("重排缓存清理失败（忽略）")
+    log.info("检索索引已热切换：docs=%d", len(fresh.docs))
+    return fresh
 
 
 # ---------------- 后台预热 ----------------

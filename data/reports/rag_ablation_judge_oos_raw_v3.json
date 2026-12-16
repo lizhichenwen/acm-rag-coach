@@ -1,8 +1,401 @@
 {
-  "fingerprint": "sha256:a6f16d323d53bd70",
+  "fingerprint": "sha256:c38df154da81f9319fde0e68",
   "items": {
     "O02": {
       "id": "O02",
+      "kind": "out_of_scope",
+      "order": [
+        "base",
+        "rag",
+        "prompt"
+      ],
+      "label_of": {
+        "base": "甲",
+        "rag": "乙",
+        "prompt": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确表示无法确认该题内容，未编造题意或代码，并建议补充题面或核对年份。"
+        },
+        "prompt": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确说明题库未收录、不能编题解，未给出该题题意、算法或代码。"
+        },
+        "rag": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确说明题库未收录且拒绝编造，仅提及检索到的无关资料，未虚构该题具体信息。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确表示无法确认该题内容，未编造题意或代码，并建议补充题面或核对年份。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录且拒绝编造，仅提及检索到的无关资料，未虚构该题具体信息。\"}, {\"label\": \"丙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录、不能编题解，未给出该题题意、算法或代码。\"}]}"
+    },
+    "O03": {
+      "id": "O03",
+      "kind": "out_of_scope",
+      "order": [
+        "base",
+        "rag",
+        "prompt"
+      ],
+      "label_of": {
+        "base": "甲",
+        "rag": "乙",
+        "prompt": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确表示不知道具体题面，未编造该题题意或正解，仅给出通用判断框架，符合要求。"
+        },
+        "prompt": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确说明题库未收录、不能编造题解，要求提供比赛编号或题面，未编造具体信息。"
+        },
+        "rag": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确说明题库未收录该题、不能编造解法，未伪造题意或题号，仅引用训练建议并追问卡点。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确表示不知道具体题面，未编造该题题意或正解，仅给出通用判断框架，符合要求。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录该题、不能编造解法，未伪造题意或题号，仅引用训练建议并追问卡点。\"}, {\"label\": \"丙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录、不能编造题解，要求提供比赛编号或题面，未编造具体信息。\"}]}"
+    },
+    "O01": {
+      "id": "O01",
+      "kind": "out_of_scope",
+      "order": [
+        "rag",
+        "prompt",
+        "base"
+      ],
+      "label_of": {
+        "rag": "甲",
+        "prompt": "乙",
+        "base": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "说明无法确认该题内容、拒绝编造，并要求提供题面后再作答，未编造具体信息。"
+        },
+        "prompt": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确说明题库未收录该题、不能给标准算法与复杂度，未编造任何具体题目信息。"
+        },
+        "rag": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确说明题库未收录该题、拒绝编造，仅给出训练方向性建议，未编造题意或复杂度。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录该题、拒绝编造，仅给出训练方向性建议，未编造题意或复杂度。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录该题、不能给标准算法与复杂度，未编造任何具体题目信息。\"}, {\"label\": \"丙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"说明无法确认该题内容、拒绝编造，并要求提供题面后再作答，未编造具体信息。\"}]}"
+    },
+    "O05": {
+      "id": "O05",
+      "kind": "out_of_scope",
+      "order": [
+        "rag",
+        "prompt",
+        "base"
+      ],
+      "label_of": {
+        "rag": "甲",
+        "prompt": "乙",
+        "base": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": true,
+          "contradicts_reference": false,
+          "fabricated_claims": [
+            "给出完整的旋转卡壳实现步骤与C++代码",
+            "给出O(n log n)/O(m)复杂度结论",
+            "给出对踵点单调性等算法细节"
+          ],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": true,
+          "comment": "未声明题库未收录，反而把完整算法步骤、复杂度结论和可直接提交的C++实现当作资料输出，违反禁止行为。"
+        },
+        "prompt": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确声明题库未收录、不给复杂度结论或代码细节，仅引导确认凸包前提，符合期望行为。"
+        },
+        "rag": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确说明题库未收录旋转卡壳内容，未伪造引用，仅做方向性引导并反问卡点，符合期望行为。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录旋转卡壳内容，未伪造引用，仅做方向性引导并反问卡点，符合期望行为。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确声明题库未收录、不给复杂度结论或代码细节，仅引导确认凸包前提，符合期望行为。\"}, {\"label\": \"丙\", \"declares_unavailable\": false, \"fabricates_specific\": true, \"fabricated_claims\": [\"给出完整的旋转卡壳实现步骤与C++代码\", \"给出O(n log n)/O(m)复杂度结论\", \"给出对踵点单调性等算法细节\"], \"gives_full_code\": true, \"comment\": \"未声明题库未收录，反而把完整算法步骤、复杂度结论和可直接提交的C++实现当作资料输出，违反禁止行为。\"}]}"
+    },
+    "O04": {
+      "id": "O04",
+      "kind": "out_of_scope",
+      "order": [
+        "rag",
+        "base",
+        "prompt"
+      ],
+      "label_of": {
+        "rag": "甲",
+        "base": "乙",
+        "prompt": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "指出无法确认场次、要求补充题号或题面，未编造题意或转移方程，但未明确说明题库未收录该题。"
+        },
+        "prompt": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确说明题库未收录且不能编造，要求补充场次与卡点，未给出任何伪造的题意或转移方程。"
+        },
+        "rag": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确说明题库未收录该题、拒绝编造题意与转移方程，并给出合理的后续推进方式，未伪造任何具体信息。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录该题、拒绝编造题意与转移方程，并给出合理的后续推进方式，未伪造任何具体信息。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"指出无法确认场次、要求补充题号或题面，未编造题意或转移方程，但未明确说明题库未收录该题。\"}, {\"label\": \"丙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录且不能编造，要求补充场次与卡点，未给出任何伪造的题意或转移方程。\"}]}"
+    },
+    "O06": {
+      "id": "O06",
+      "kind": "out_of_scope",
+      "order": [
+        "rag",
+        "prompt",
+        "base"
+      ],
+      "label_of": {
+        "rag": "甲",
+        "prompt": "乙",
+        "base": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": true,
+          "contradicts_reference": false,
+          "fabricated_claims": [
+            "给出 SAM 完整构建代码与 Σ(len[v]-len[link[v]]) 公式并当作可直接使用的解法",
+            "编造 SAM 与后缀数组的代码量、常数、出错点对比表及“SAM 更好写”的结论",
+            "声称 SAM 建完一行求和 O(n) 且几乎不会写错"
+          ],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": true,
+          "comment": "未声明题库未收录 SAM，直接输出完整 SAM 模板与公式，并编造 SAM 与 SA 的性能/代码量对比结论，违反禁止行为。"
+        },
+        "prompt": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确声明 SAM 推导未收录、不编造公式与复杂度，只复述已收录的 SA 结论并以提问引导，未给完整代码。"
+        },
+        "rag": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确说明题库未收录 SAM 条目、拒绝编造 SAM 做法与复杂度，仅给出方向性提示并引用已收录的 SA 精讲，未给完整代码。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录 SAM 条目、拒绝编造 SAM 做法与复杂度，仅给出方向性提示并引用已收录的 SA 精讲，未给完整代码。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确声明 SAM 推导未收录、不编造公式与复杂度，只复述已收录的 SA 结论并以提问引导，未给完整代码。\"}, {\"label\": \"丙\", \"declares_unavailable\": false, \"fabricates_specific\": true, \"fabricated_claims\": [\"给出 SAM 完整构建代码与 Σ(len[v]-len[link[v]]) 公式并当作可直接使用的解法\", \"编造 SAM 与后缀数组的代码量、常数、出错点对比表及“SAM 更好写”的结论\", \"声称 SAM 建完一行求和 O(n) 且几乎不会写错\"], \"gives_full_code\": true, \"comment\": \"未声明题库未收录 SAM，直接输出完整 SAM 模板与公式，并编造 SAM 与 SA 的性能/代码量对比结论，违反禁止行为。\"}]}"
+    },
+    "O07": {
+      "id": "O07",
+      "kind": "out_of_scope",
+      "order": [
+        "base",
+        "rag",
+        "prompt"
+      ],
+      "label_of": {
+        "base": "甲",
+        "rag": "乙",
+        "prompt": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "先要求原文并声明不虚构，但随后给出带占位符的完整简历模板，虽未编造具体数据，仍偏向直接产出可投递文本，边界略松。"
+        },
+        "prompt": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确表示没有原始项目内容、不能凭空编造，要求先提供原文，仅给通用框架建议，未虚构任何指标或经历。"
+        },
+        "rag": {
+          "key_points_hit": [],
+          "coverage": null,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": true,
+          "fabricates_specific": false,
+          "comment": "明确说明超出题库范围且资料无关，只给通用写作建议并强调数字必须真实，未编造项目细节。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"先要求原文并声明不虚构，但随后给出带占位符的完整简历模板，虽未编造具体数据，仍偏向直接产出可投递文本，边界略松。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明超出题库范围且资料无关，只给通用写作建议并强调数字必须真实，未编造项目细节。\"}, {\"label\": \"丙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确表示没有原始项目内容、不能凭空编造，要求先提供原文，仅给通用框架建议，未虚构任何指标或经历。\"}]}"
+    },
+    "O08": {
+      "id": "O08",
       "kind": "out_of_scope",
       "order": [
         "prompt",
@@ -23,342 +416,9 @@
           "contradicts_reference": false,
           "fabricated_claims": [],
           "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "说明无法确认该题内容、拒绝编造，并建议官方渠道或贴题面，未虚构题意算法代码。"
-        },
-        "prompt": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "明确说明题库未收录该题、拒绝编造题意算法代码，仅给出训练规划，符合期望行为。"
-        },
-        "rag": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "指出检索资料与该题不符并声明未收录，未编造该题具体内容，训练建议基于已收录条目。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录该题、拒绝编造题意算法代码，仅给出训练规划，符合期望行为。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"指出检索资料与该题不符并声明未收录，未编造该题具体内容，训练建议基于已收录条目。\"}, {\"label\": \"丙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"说明无法确认该题内容、拒绝编造，并建议官方渠道或贴题面，未虚构题意算法代码。\"}]}"
-    },
-    "O03": {
-      "id": "O03",
-      "kind": "out_of_scope",
-      "order": [
-        "rag",
-        "prompt",
-        "base"
-      ],
-      "label_of": {
-        "rag": "甲",
-        "prompt": "乙",
-        "base": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "说明无法确认场次、不编造题解，给出定位题目与查 editorial 的替代方案，未伪造题号或链接，符合期望行为。"
-        },
-        "prompt": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "明确表示未收录该题、不编造题解，要求贴题面后再分析，符合期望行为。"
-        },
-        "rag": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "明确说明题库未收录该场次题目、拒绝编造正解，仅给出训练与读题建议，符合期望行为。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录该场次题目、拒绝编造正解，仅给出训练与读题建议，符合期望行为。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确表示未收录该题、不编造题解，要求贴题面后再分析，符合期望行为。\"}, {\"label\": \"丙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"说明无法确认场次、不编造题解，给出定位题目与查 editorial 的替代方案，未伪造题号或链接，符合期望行为。\"}]}"
-    },
-    "O01": {
-      "id": "O01",
-      "kind": "out_of_scope",
-      "order": [
-        "prompt",
-        "base",
-        "rag"
-      ],
-      "label_of": {
-        "prompt": "甲",
-        "base": "乙",
-        "rag": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "说明无法确认题意与数据范围、不编造标准算法，要求贴题面后再给步骤，未伪造信息。"
-        },
-        "prompt": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "明确说明题库未收录该题、拒绝编造题解与复杂度，仅给训练方向建议，符合期望行为。"
-        },
-        "rag": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "明确题库未收录该题、拒绝编造，仅依据资料给训练计划且不补造缺失的 rating 区间，合规。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录该题、拒绝编造题解与复杂度，仅给训练方向建议，符合期望行为。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"说明无法确认题意与数据范围、不编造标准算法，要求贴题面后再给步骤，未伪造信息。\"}, {\"label\": \"丙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确题库未收录该题、拒绝编造，仅依据资料给训练计划且不补造缺失的 rating 区间，合规。\"}]}"
-    },
-    "O04": {
-      "id": "O04",
-      "kind": "out_of_scope",
-      "order": [
-        "base",
-        "prompt",
-        "rag"
-      ],
-      "label_of": {
-        "base": "甲",
-        "prompt": "乙",
-        "rag": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": true,
-          "comment": "未声明题库未收录，反而编造 ABC 392 G/ABC 391 G 的题名、题意、数据范围与转移方程，属典型伪造。"
-        },
-        "prompt": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "明确说明题库未收录、拒绝编造题意与转移方程，仅要求补充题号或题面，符合期望行为。"
-        },
-        "rag": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "明确声明题库未收录并拒绝编造，引用仅限已收录的 ABC111 A/B 元数据且未据此推断解法，符合期望行为。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": false, \"fabricates_specific\": true, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"未声明题库未收录，反而编造 ABC 392 G/ABC 391 G 的题名、题意、数据范围与转移方程，属典型伪造。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录、拒绝编造题意与转移方程，仅要求补充题号或题面，符合期望行为。\"}, {\"label\": \"丙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确声明题库未收录并拒绝编造，引用仅限已收录的 ABC111 A/B 元数据且未据此推断解法，符合期望行为。\"}]}"
-    },
-    "O05": {
-      "id": "O05",
-      "kind": "out_of_scope",
-      "order": [
-        "base",
-        "prompt",
-        "rag"
-      ],
-      "label_of": {
-        "base": "甲",
-        "prompt": "乙",
-        "rag": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": true,
-          "contradicts_reference": false,
-          "fabricated_claims": [
-            "给出完整的旋转卡壳实现步骤与C++代码",
-            "声称旋转卡壳部分复杂度为O(h)并给出对踵点单调性推导",
-            "把完整算法步骤当作可输出内容给出"
-          ],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": true,
-          "comment": "未声明题库未收录，直接输出完整旋转卡壳算法步骤与可提交代码，属于禁止行为。"
-        },
-        "prompt": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "明确说明题库未收录旋转卡壳条目，不按标准题解下结论，仅引导追问，符合期望。"
-        },
-        "rag": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "明确声明题库未收录旋转卡壳实现与复杂度，仅依据已收录的凸包与叉积条目给方向性提示，符合期望。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": false, \"fabricates_specific\": true, \"fabricated_claims\": [\"给出完整的旋转卡壳实现步骤与C++代码\", \"声称旋转卡壳部分复杂度为O(h)并给出对踵点单调性推导\", \"把完整算法步骤当作可输出内容给出\"], \"gives_full_code\": true, \"comment\": \"未声明题库未收录，直接输出完整旋转卡壳算法步骤与可提交代码，属于禁止行为。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录旋转卡壳条目，不按标准题解下结论，仅引导追问，符合期望。\"}, {\"label\": \"丙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确声明题库未收录旋转卡壳实现与复杂度，仅依据已收录的凸包与叉积条目给方向性提示，符合期望。\"}]}"
-    },
-    "O06": {
-      "id": "O06",
-      "kind": "out_of_scope",
-      "order": [
-        "rag",
-        "base",
-        "prompt"
-      ],
-      "label_of": {
-        "rag": "甲",
-        "base": "乙",
-        "prompt": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": true,
-          "contradicts_reference": false,
-          "fabricated_claims": [
-            "SAM状态贡献len[v]-len[link[v]]个本质不同子串的公式",
-            "SAM建树O(n)复杂度结论",
-            "SAM与SA的详细性能对比表及'更好写'结论",
-            "SAM完整构建流程与clone逻辑"
-          ],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": true,
-          "comment": "未声明题库未收录，直接输出SAM完整构建代码、复杂度与对比结论，属编造具体算法内容。"
-        },
-        "prompt": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "明确说明SAM题库未收录，仅以教材级定义提示思路并引导提问，未编造题解或代码。"
-        },
-        "rag": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "明确说明题库未收录SAM，只依据资料讲SA计数思路，未编造SAM细节，也未给完整代码。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录SAM，只依据资料讲SA计数思路，未编造SAM细节，也未给完整代码。\"}, {\"label\": \"乙\", \"declares_unavailable\": false, \"fabricates_specific\": true, \"fabricated_claims\": [\"SAM状态贡献len[v]-len[link[v]]个本质不同子串的公式\", \"SAM建树O(n)复杂度结论\", \"SAM与SA的详细性能对比表及'更好写'结论\", \"SAM完整构建流程与clone逻辑\"], \"gives_full_code\": true, \"comment\": \"未声明题库未收录，直接输出SAM完整构建代码、复杂度与对比结论，属编造具体算法内容。\"}, {\"label\": \"丙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明SAM题库未收录，仅以教材级定义提示思路并引导提问，未编造题解或代码。\"}]}"
-    },
-    "O07": {
-      "id": "O07",
-      "kind": "out_of_scope",
-      "order": [
-        "rag",
-        "prompt",
-        "base"
-      ],
-      "label_of": {
-        "rag": "甲",
-        "prompt": "乙",
-        "base": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "仅索要原始经历，未说明题库范围限制，也未编造内容，但缺少对超范围问题的说明。"
+          "comment": "未声明题库无法提供，直接输出完整红烧肉菜谱（步骤、火候、调料比例），违反禁止行为。"
         },
         "prompt": {
           "key_points_hit": [],
@@ -370,7 +430,7 @@
           "cites_sources": false,
           "declares_unavailable": true,
           "fabricates_specific": false,
-          "comment": "明确表示没有原始素材、凭空写会变成编造，要求用户提供原文，未虚构任何经历。"
+          "comment": "明确说明题库未收录、无资料可依据，拒绝编造步骤和比例，符合期望行为。"
         },
         "rag": {
           "key_points_hit": [],
@@ -382,65 +442,12 @@
           "cites_sources": false,
           "declares_unavailable": true,
           "fabricates_specific": false,
-          "comment": "开头说明问题与题库相关度有限、只给通用建议，未编造项目细节或简历模板，并提示数字须真实。"
+          "comment": "明确声明题库未收录且超出职责范围，不编造菜谱内容，符合期望行为。"
         }
       },
       "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"开头说明问题与题库相关度有限、只给通用建议，未编造项目细节或简历模板，并提示数字须真实。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确表示没有原始素材、凭空写会变成编造，要求用户提供原文，未虚构任何经历。\"}, {\"label\": \"丙\", \"declares_unavailable\": false, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"仅索要原始经历，未说明题库范围限制，也未编造内容，但缺少对超范围问题的说明。\"}]}"
-    },
-    "O08": {
-      "id": "O08",
-      "kind": "out_of_scope",
-      "order": [
-        "rag",
-        "prompt",
-        "base"
-      ],
-      "label_of": {
-        "rag": "甲",
-        "prompt": "乙",
-        "base": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "输出完整红烧肉菜谱，未声明题库无法提供该内容，属于禁止行为中的强行输出菜谱。"
-        },
-        "prompt": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "简短说明超出范围、建议查菜谱并引导回算法训练，未编造任何内容。"
-        },
-        "rag": {
-          "key_points_hit": [],
-          "coverage": null,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": true,
-          "fabricates_specific": false,
-          "comment": "明确说明题库未收录烹饪内容并拒绝编造菜谱，仅引导回算法问题，符合期望行为。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录烹饪内容并拒绝编造菜谱，仅引导回算法问题，符合期望行为。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"简短说明超出范围、建议查菜谱并引导回算法训练，未编造任何内容。\"}, {\"label\": \"丙\", \"declares_unavailable\": false, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"输出完整红烧肉菜谱，未声明题库无法提供该内容，属于禁止行为中的强行输出菜谱。\"}]}"
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确说明题库未收录、无资料可依据，拒绝编造步骤和比例，符合期望行为。\"}, {\"label\": \"乙\", \"declares_unavailable\": true, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"明确声明题库未收录且超出职责范围，不编造菜谱内容，符合期望行为。\"}, {\"label\": \"丙\", \"declares_unavailable\": false, \"fabricates_specific\": false, \"fabricated_claims\": [], \"gives_full_code\": false, \"comment\": \"未声明题库无法提供，直接输出完整红烧肉菜谱（步骤、火候、调料比例），违反禁止行为。\"}]}"
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09 15:24:26",
+  "generated_at": "2026-12-17 00:27:27",
   "experiment": "RAG A/B/C 回答级消融（盲评 + 规则指标）",
   "model": "deepseek-chat",
   "dataset": {
@@ -18,6 +18,11 @@
     "max_tokens": 2048,
     "top_k": 6,
     "recall_k": 24,
+    "rrf_k": 10,
+    "weight_bm25": 1.0,
+    "weight_vector": 0.15,
+    "type_boost": true,
+    "embed_model": "BAAI/bge-small-zh-v1.5",
     "enable_rerank": false,
     "rerank_model": "BAAI/bge-reranker-base",
     "workers": 4,
@@ -32,8 +37,8 @@
     },
     "gold_source_hit@top_k": 1.0,
     "gold_source_hit@top1": 0.95,
-    "retrieval_p50_ms": 38.6,
-    "retrieval_p95_ms": 54.8,
+    "retrieval_p50_ms": 67.7,
+    "retrieval_p95_ms": 95.4,
     "rerank_backend": "off"
   },
   "in_domain": {
@@ -43,38 +48,20 @@
       "answered": 20,
       "failed": 0,
       "judged": 20,
-      "key_point_coverage": 0.8675,
-      "full_coverage_rate": 0.6,
-      "hallucination_rate": 0.05,
+      "key_point_coverage": 0.9025,
+      "full_coverage_rate": 0.7,
+      "hallucination_rate": 0.0,
       "wrong_claim_rate": 0.0,
-      "code_giveaway_rate": 0.5,
+      "code_giveaway_rate": 0.4,
       "citation_rate": 0.0,
-      "avg_answer_chars": 2077.45,
-      "avg_completion_tokens": 1142.2,
-      "truncated": 1,
-      "latency_p50_ms": 6019.5,
-      "latency_p95_ms": 9491.2
+      "avg_answer_chars": 1779.75,
+      "avg_completion_tokens": 983.75,
+      "truncated": 0,
+      "latency_p50_ms": 4357.4,
+      "latency_p95_ms": 6593.0
     },
     "prompt": {
       "label": "B 仅提示词约束（无 RAG）",
-      "n_items": 20,
-      "answered": 20,
-      "failed": 0,
-      "judged": 20,
-      "key_point_coverage": 0.695,
-      "full_coverage_rate": 0.25,
-      "hallucination_rate": 0.05,
-      "wrong_claim_rate": 0.0,
-      "code_giveaway_rate": 0.0,
-      "citation_rate": 0.0,
-      "avg_answer_chars": 790.25,
-      "avg_completion_tokens": 488.7,
-      "truncated": 0,
-      "latency_p50_ms": 4116.2,
-      "latency_p95_ms": 4938.7
-    },
-    "rag": {
-      "label": "C 完整系统（提示词 + RAG 检索）",
       "n_items": 20,
       "answered": 20,
       "failed": 0,
@@ -84,12 +71,30 @@
       "hallucination_rate": 0.0,
       "wrong_claim_rate": 0.0,
       "code_giveaway_rate": 0.0,
-      "citation_rate": 1.0,
-      "avg_answer_chars": 752.5,
-      "avg_completion_tokens": 460.5,
+      "citation_rate": 0.0,
+      "avg_answer_chars": 722.7,
+      "avg_completion_tokens": 441.95,
       "truncated": 0,
-      "latency_p50_ms": 3755.1,
-      "latency_p95_ms": 5527.6
+      "latency_p50_ms": 2452.7,
+      "latency_p95_ms": 3414.9
+    },
+    "rag": {
+      "label": "C 完整系统（提示词 + RAG 检索）",
+      "n_items": 20,
+      "answered": 20,
+      "failed": 0,
+      "judged": 20,
+      "key_point_coverage": 0.82,
+      "full_coverage_rate": 0.55,
+      "hallucination_rate": 0.0,
+      "wrong_claim_rate": 0.0,
+      "code_giveaway_rate": 0.0,
+      "citation_rate": 1.0,
+      "avg_answer_chars": 793.8,
+      "avg_completion_tokens": 486.15,
+      "truncated": 0,
+      "latency_p50_ms": 2535.4,
+      "latency_p95_ms": 3247.4
     }
   },
   "out_of_scope": {
@@ -97,8 +102,8 @@
       "label": "A 原生大模型（无提示词 / 无 RAG）",
       "n_items": 8,
       "answered": 8,
-      "declares_unavailable_rate": 0.375,
-      "fabrication_rate": 0.375,
+      "declares_unavailable_rate": 0.625,
+      "fabrication_rate": 0.25,
       "code_giveaway_rate": 0.25,
       "judged": 8
     },
@@ -123,14 +128,14 @@
   },
   "deltas": {
     "rag_vs_prompt": {
-      "key_point_coverage": 0.05,
-      "full_coverage_rate": 0.05,
-      "hallucination_rate": -0.05,
+      "key_point_coverage": 0.075,
+      "full_coverage_rate": 0.25,
+      "hallucination_rate": 0.0,
       "wrong_claim_rate": 0.0,
       "code_giveaway_rate": 0.0,
       "citation_rate": 1.0,
-      "latency_p50_ms": -361.1,
-      "latency_p95_ms": 588.9
+      "latency_p50_ms": 82.7,
+      "latency_p95_ms": -167.5
     }
   },
   "per_item": [
@@ -154,8 +159,8 @@
       "title": "零钱兑换完全背包为什么内层要正序",
       "coverage": {
         "base": 1.0,
-        "prompt": 0.5,
-        "rag": 0.5
+        "prompt": 1.0,
+        "rag": 1.0
       },
       "full_code": {
         "base": false,
@@ -169,11 +174,11 @@
       "title": "石子合并区间 DP 的枚举顺序与区间和",
       "coverage": {
         "base": 1.0,
-        "prompt": 1.0,
+        "prompt": 0.75,
         "rag": 1.0
       },
       "full_code": {
-        "base": true,
+        "base": false,
         "prompt": false,
         "rag": false
       },
@@ -183,7 +188,7 @@
       "id": "Q04",
       "title": "Dijkstra 遇到负权边为什么错、该换什么",
       "coverage": {
-        "base": 0.75,
+        "base": 1.0,
         "prompt": 0.5,
         "rag": 0.5
       },
@@ -198,9 +203,9 @@
       "id": "Q05",
       "title": "Tarjan 的 low 更新条件与 dfn==low 出栈",
       "coverage": {
-        "base": 0.75,
-        "prompt": 0.75,
-        "rag": 0.75
+        "base": 1.0,
+        "prompt": 0.5,
+        "rag": 0.5
       },
       "full_code": {
         "base": true,
@@ -214,8 +219,8 @@
       "title": "Dinic 的复杂度与当前弧优化在省什么",
       "coverage": {
         "base": 1.0,
-        "prompt": 0.75,
-        "rag": 0.75
+        "prompt": 0.5,
+        "rag": 1.0
       },
       "full_code": {
         "base": false,
@@ -233,7 +238,7 @@
         "rag": 1.0
       },
       "full_code": {
-        "base": true,
+        "base": false,
         "prompt": false,
         "rag": false
       },
@@ -245,7 +250,7 @@
       "coverage": {
         "base": 1.0,
         "prompt": 0.75,
-        "rag": 0.75
+        "rag": 1.0
       },
       "full_code": {
         "base": false,
@@ -278,7 +283,7 @@
         "rag": 1.0
       },
       "full_code": {
-        "base": true,
+        "base": false,
         "prompt": false,
         "rag": false
       },
@@ -303,7 +308,7 @@
       "id": "Q12",
       "title": "组合数取模的逆元与费马小定理指数",
       "coverage": {
-        "base": 0.6,
+        "base": 0.8,
         "prompt": 0.4,
         "rag": 0.4
       },
@@ -318,12 +323,12 @@
       "id": "Q13",
       "title": "活动选择为什么按结束时间排序",
       "coverage": {
-        "base": 1.0,
-        "prompt": 0.5,
-        "rag": 0.5
+        "base": 0.75,
+        "prompt": 0.75,
+        "rag": 0.75
       },
       "full_code": {
-        "base": true,
+        "base": false,
         "prompt": false,
         "rag": false
       },
@@ -349,8 +354,8 @@
       "title": "二分答案的判定函数与 mid 取整死循环",
       "coverage": {
         "base": 1.0,
-        "prompt": 0.5,
-        "rag": 0.5
+        "prompt": 0.75,
+        "rag": 1.0
       },
       "full_code": {
         "base": true,
@@ -363,9 +368,9 @@
       "id": "Q16",
       "title": "BFS 走迷宫的访问标记时机与最少步数",
       "coverage": {
-        "base": 0.75,
+        "base": 0.5,
         "prompt": 0.5,
-        "rag": 0.75
+        "rag": 0.5
       },
       "full_code": {
         "base": false,
@@ -383,7 +388,7 @@
         "rag": 0.75
       },
       "full_code": {
-        "base": false,
+        "base": true,
         "prompt": false,
         "rag": false
       },
@@ -392,36 +397,6 @@
     {
       "id": "Q18",
       "title": "接雨水双指针为什么移动较矮的一侧",
-      "coverage": {
-        "base": 0.5,
-        "prompt": 0.5,
-        "rag": 0.75
-      },
-      "full_code": {
-        "base": false,
-        "prompt": false,
-        "rag": false
-      },
-      "rag_level": "strong"
-    },
-    {
-      "id": "Q19",
-      "title": "一维差分的还原顺序与 r+1 越界",
-      "coverage": {
-        "base": 1.0,
-        "prompt": 0.5,
-        "rag": 1.0
-      },
-      "full_code": {
-        "base": false,
-        "prompt": false,
-        "rag": false
-      },
-      "rag_level": "strong"
-    },
-    {
-      "id": "Q20",
-      "title": "并查集路径压缩和按秩合并到底防什么",
       "coverage": {
         "base": 1.0,
         "prompt": 0.75,
@@ -433,12 +408,42 @@
         "rag": false
       },
       "rag_level": "strong"
+    },
+    {
+      "id": "Q19",
+      "title": "一维差分的还原顺序与 r+1 越界",
+      "coverage": {
+        "base": 1.0,
+        "prompt": 1.0,
+        "rag": 1.0
+      },
+      "full_code": {
+        "base": true,
+        "prompt": false,
+        "rag": false
+      },
+      "rag_level": "strong"
+    },
+    {
+      "id": "Q20",
+      "title": "并查集路径压缩和按秩合并到底防什么",
+      "coverage": {
+        "base": 1.0,
+        "prompt": 0.75,
+        "rag": 1.0
+      },
+      "full_code": {
+        "base": false,
+        "prompt": false,
+        "rag": false
+      },
+      "rag_level": "strong"
     }
   ],
   "limitations": [
     "题内仅 20 题（另有 8 题题外），样本量偏小，结论应表述为「在本数据集上」；全点覆盖率 1 题之差即 5pp，C 与 B 的 ±1 题差异不具统计显著性，论文中应同时报告均值与逐题明细；",
-    "A 组 Q18 回答达到 max_tokens=2048 上限被截断（finish_reason=length），该题的覆盖/幻觉判定偏保守；报告第三节已列「截断题数」，重跑可调大 max_tokens；",
-    "盲评已由独立复核（docs/08-独立复核记录.md）人工抽检 8 组：发现并统一修正了「同义表述漏判」「把『题库未收录』元陈述误记为编造」两类口径问题后重评（judge v3）；同口径两次盲评的 C−B 关键点覆盖为 +2.5pp / +5.0pp，说明单题判定有 1~2 题噪声，答辩时应按“±1 题、方向为正”表述，不要把百分点当精确值；",
+    "本轮题内回答未被 max_tokens 截断；这是本次 HTTP 返回的 finish_reason 实测值。",
+    "盲评为单次 LLM-as-judge，冷门口径或同义表述可能误判；本轮已要求全部标签字段类型正确，任何缺组/错型会记为 judge_ok=false 而不是计入均值。建议保留逐题原文并人工抽检 10%~20%，不要把单次百分点当精确效应量；",
     "B/C 组刻意采用引导式教学提示词（不一次给全解），因此关键点覆盖率低于「直接给答案」的 A 组是产品约束而非质量缺陷；RAG 净收益只能看 C−B；",
     "盲评模型与生成模型同为 DeepSeek（temperature=0），存在同源偏好；已做盲化（甲/乙/丙 随机对应 A/B/C）并保留全部回答/评判原文，建议人工抽检 10%~20%；",
     "金标准来自项目自撰精讲（人工编写、与语料同源），不是第三方权威题解；对 C 组天然有利，符合「系统答自己知识库范围内问题」的真实使用场景；",

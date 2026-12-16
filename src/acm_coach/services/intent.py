@@ -28,6 +28,7 @@ ALGORITHM_KEYWORDS = (
     "线段树", "树状数组", "递归", "回溯", "dfs", "bfs", "排序", "字符串", "数组", "链表",
     "栈", "队列", "acm", "竞赛", "蓝桥", "leetcode", "力扣", "网络流", "后缀数组", "2-sat",
     "博弈", "概率", "构造", "交互题", "fft", "ntt", "树链剖分", "莫队", "分块",
+    "kmp", "manacher", "trie", "lca", "spfa", "dijkstra", "floyd", "dinic", "tarjan",
 )
 
 STRATEGY_KEYWORDS = (
@@ -61,6 +62,31 @@ INTENT_LABELS = {
 }
 
 
+_GREETING_STRIP = re.compile(r"[\s，,。.!！?？~～、;；:：]+")
+
+
+def _is_pure_greeting(text: str) -> bool:
+    """只在整句都是问候/致谢时返回 True。
+
+    旧版 ``len<=12 and any(g in low)`` 会把「谢谢，那KMP呢」「你好，这题怎么改」
+    都判成问候，随后 ChatService 直接跳过检索——用户明明问了题却拿不到任何资料。
+    """
+    rest = _GREETING_STRIP.sub("", (text or "").strip().lower())
+    if not rest:
+        return False
+    # 先看整句是否恰好由一个/多个问候短语组成（“你好在吗”也算）。
+    words = sorted(GREETINGS, key=len, reverse=True)
+    changed = True
+    while rest and changed:
+        changed = False
+        for word in words:
+            if rest.startswith(word):
+                rest = rest[len(word):]
+                changed = True
+                break
+    return not rest
+
+
 def classify_intent(text: str) -> str:
     t = (text or "").strip()
     if not t:
@@ -69,7 +95,7 @@ def classify_intent(text: str) -> str:
 
     if any(p in low for p in CODE_REQUEST_PATTERNS):
         return "code_request"
-    if len(t) <= 12 and any(g in low for g in GREETINGS):
+    if _is_pure_greeting(t):
         return "greeting"
     if len(t) <= 12 and any(g in low for g in ("你是谁", "你叫什么", "介绍一下你", "能做什么", "有什么功能")):
         return "greeting"

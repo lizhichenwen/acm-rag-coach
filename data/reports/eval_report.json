@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-21 16:42:16",
+  "generated_at": "2026-12-17 00:27:11",
   "corpus_size": 8558,
   "vector_coverage": 8558,
-  "queries": 150,
+  "queries": 137,
   "semantics": {
     "jaccard_threshold": 0.5,
     "rel_scale": "2=目标条目, 1=同题标签相似, 0=未标注",
@@ -10,19 +10,19 @@
   },
   "configs": {
     "g1": {
-      "queries": 150,
-      "hit@1": 0.66,
-      "hit@3": 0.7267,
-      "hit@5": 0.74,
-      "hit@10": 0.7533,
-      "mrr@10": 0.6973,
-      "recall@100": 0.6073,
-      "ndcg@10": 0.6277,
-      "latency_p50_ms": 2.44,
-      "latency_p95_ms": 6.4,
+      "queries": 137,
+      "hit@1": 0.7226,
+      "hit@3": 0.7883,
+      "hit@5": 0.8029,
+      "hit@10": 0.8175,
+      "mrr@10": 0.7599,
+      "recall@100": 0.6559,
+      "ndcg@10": 0.6796,
+      "latency_p50_ms": 2.38,
+      "latency_p95_ms": 4.87,
       "empty_rate": 0.0,
       "level_distribution": {
-        "strong": 150,
+        "strong": 137,
         "weak": 0,
         "none": 0
       },
@@ -33,9 +33,9 @@
           "mrr@10": 0.8868
         },
         "concept": {
-          "n": 46,
-          "hit@5": 0.1957,
-          "mrr@10": 0.1725
+          "n": 33,
+          "hit@5": 0.2424,
+          "mrr@10": 0.2253
         },
         "solution": {
           "n": 51,
@@ -45,19 +45,19 @@
       }
     },
     "g2": {
-      "queries": 150,
-      "hit@1": 0.24,
-      "hit@3": 0.2933,
-      "hit@5": 0.3067,
-      "hit@10": 0.3267,
-      "mrr@10": 0.2701,
-      "recall@100": 0.2067,
-      "ndcg@10": 0.2189,
-      "latency_p50_ms": 12.87,
-      "latency_p95_ms": 18.35,
+      "queries": 137,
+      "hit@1": 0.2701,
+      "hit@3": 0.3285,
+      "hit@5": 0.3358,
+      "hit@10": 0.3577,
+      "mrr@10": 0.3012,
+      "recall@100": 0.2224,
+      "ndcg@10": 0.2438,
+      "latency_p50_ms": 12.51,
+      "latency_p95_ms": 14.4,
       "empty_rate": 0.0,
       "level_distribution": {
-        "strong": 150,
+        "strong": 137,
         "weak": 0,
         "none": 0
       },
@@ -68,31 +68,31 @@
           "mrr@10": 0.32
         },
         "concept": {
-          "n": 46,
-          "hit@5": 0.1304,
-          "mrr@10": 0.0663
+          "n": 33,
+          "hit@5": 0.1515,
+          "mrr@10": 0.0848
         },
         "solution": {
           "n": 51,
-          "hit@5": 0.4118,
-          "mrr@10": 0.402
+          "hit@5": 0.4314,
+          "mrr@10": 0.4216
         }
       }
     },
     "g3": {
-      "queries": 150,
-      "hit@1": 0.6533,
-      "hit@3": 0.7267,
-      "hit@5": 0.7467,
-      "hit@10": 0.7733,
-      "mrr@10": 0.696,
-      "recall@100": 0.6233,
-      "ndcg@10": 0.6272,
-      "latency_p50_ms": 16.06,
-      "latency_p95_ms": 20.09,
+      "queries": 137,
+      "hit@1": 0.7299,
+      "hit@3": 0.7883,
+      "hit@5": 0.8029,
+      "hit@10": 0.8175,
+      "mrr@10": 0.7647,
+      "recall@100": 0.6694,
+      "ndcg@10": 0.6818,
+      "latency_p50_ms": 16.19,
+      "latency_p95_ms": 20.55,
       "empty_rate": 0.0,
       "level_distribution": {
-        "strong": 150,
+        "strong": 137,
         "weak": 0,
         "none": 0
       },
@@ -100,34 +100,34 @@
         "mistake": {
           "n": 53,
           "hit@5": 0.9811,
-          "mrr@10": 0.8868
+          "mrr@10": 0.9104
         },
         "concept": {
-          "n": 46,
-          "hit@5": 0.2174,
-          "mrr@10": 0.1681
+          "n": 33,
+          "hit@5": 0.2424,
+          "mrr@10": 0.2235
         },
         "solution": {
           "n": 51,
           "hit@5": 0.9804,
-          "mrr@10": 0.9739
+          "mrr@10": 0.9636
         }
       }
     },
     "g4": {
-      "queries": 150,
-      "hit@1": 0.6333,
-      "hit@3": 0.7,
-      "hit@5": 0.7,
-      "hit@10": 0.7333,
-      "mrr@10": 0.6668,
-      "recall@100": 0.6233,
-      "ndcg@10": 0.6132,
-      "latency_p50_ms": 7458.42,
-      "latency_p95_ms": 8549.16,
+      "queries": 137,
+      "hit@1": 0.6861,
+      "hit@3": 0.7591,
+      "hit@5": 0.7664,
+      "hit@10": 0.7883,
+      "mrr@10": 0.7226,
+      "recall@100": 0.6676,
+      "ndcg@10": 0.6545,
+      "latency_p50_ms": 5910.62,
+      "latency_p95_ms": 6267.13,
       "empty_rate": 0.0,
       "level_distribution": {
-        "strong": 150,
+        "strong": 137,
         "weak": 0,
         "none": 0
       },
@@ -135,19 +135,20 @@
         "mistake": {
           "n": 53,
           "hit@5": 0.8679,
-          "mrr@10": 0.8101
+          "mrr@10": 0.8058
         },
         "concept": {
-          "n": 46,
-          "hit@5": 0.1739,
-          "mrr@10": 0.1431
+          "n": 33,
+          "hit@5": 0.2424,
+          "mrr@10": 0.1907
         },
         "solution": {
           "n": 51,
           "hit@5": 1.0,
-          "mrr@10": 0.9902
+          "mrr@10": 0.9804
         }
       }
     }
-  }
+  },
+  "notes": "g1-g3 generated 2026-12-17 00:13:30; g4 generated 2026-12-17 00:13:52-00:27; merged after both ran on the same 137 unique queries."
 }

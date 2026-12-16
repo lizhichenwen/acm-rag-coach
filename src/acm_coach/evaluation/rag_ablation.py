@@ -208,7 +208,10 @@ def prepare_contexts(items: Iterable[dict], retriever) -> dict[str, dict]:
             "best_similarity": round(result.best_similarity, 4),
             "retrieval_ms": round(cost_ms, 1),
             "rerank_backend": (result.meta or {}).get("rerank_backend", "off"),
-            "gold_hit": _gold_hit(result, gold_titles),
+            # top-k 召回命中和真正送进上下文的命中要分开：pack 会按预算裁剪，
+            # 旧实现报告的是裁剪前 result.hits，可能把未进入模型的资料也记为命中。
+            "recall_gold_hit": _gold_hit(result, gold_titles),
+            "gold_hit": any(_norm_title(getattr(h, "title", "")) in gold_titles for h in hits),
             "sources": [h.to_source() for h in hits],
             "hits": hits,  # 仅内存中使用，写报告前剔除
         }
@@ -321,6 +324,44 @@ def _atomic_write_json(path: Path, payload: Any) -> None:
     tmp.replace(path)
 
 
+def _sha256_json(payload: Any) -> str:
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
+    return "sha256:" + hashlib.sha256(raw).hexdigest()[:24]
+
+
+def _answer_cache_fingerprint(items: list[dict], arms: tuple[str, ...],
+                              contexts: dict[str, dict], *, model: str,
+                              temperature: float, max_tokens: int) -> str:
+    """生成缓存的输入指纹：任何会改变发送给模型的 messages 的变化都使其失效。
+
+    旧版只用 id+question 做指纹：改了系统提示词、检索上下文、模型、top_k、温度、
+    max_tokens 后仍复用旧回答，报告里甚至出现「检索指标是新的、回答指标是旧的」。
+    """
+    tasks = []
+    for item in items:
+        for arm in arms:
+            ctx = contexts.get(item["id"]) if arm == "rag" else None
+            tasks.append({
+                "id": item["id"], "arm": arm,
+                "messages": build_arm_messages(arm, item["question"], ctx),
+            })
+    return _sha256_json({
+        "schema": "rag_ablation_answers_v2", "model": model, "arms": list(arms),
+        "temperature": temperature, "max_tokens": max_tokens, "tasks": tasks,
+    })
+
+
+def _judge_cache_fingerprint(kind: str, items: list[dict], raw: dict,
+                             arms: tuple[str, ...]) -> str:
+    """盲评缓存指纹：金标准注释或待评回答任何变化都必须重评。"""
+    return _sha256_json({
+        "schema": "rag_ablation_judge_v4", "kind": kind, "arms": list(arms),
+        "answer_fingerprint": raw.get("fingerprint", ""), "judge_system": JUDGE_SYSTEM,
+        # 整条注释都进入哈希（不仅 question），避免改 key_points/wrong_claims 后复用旧判定。
+        "items": items,
+    })
+
+
 def _load_cache(path: Path, fingerprint: str) -> dict:
     if not path.exists():
         return {"fingerprint": fingerprint, "answers": {}}
@@ -329,7 +370,7 @@ def _load_cache(path: Path, fingerprint: str) -> dict:
     except (ValueError, OSError):
         return {"fingerprint": fingerprint, "answers": {}}
     if data.get("fingerprint") != fingerprint:
-        log.warning("缓存的评测集指纹不一致，忽略旧缓存：%s", path)
+        log.warning("缓存的评测输入指纹不一致，忽略旧缓存：%s", path)
         return {"fingerprint": fingerprint, "answers": {}}
     data.setdefault("answers", {})
     return data
@@ -507,26 +548,54 @@ def _normalize_eval(ev: dict, n_kp: int = 0, n_wrong: int = 0) -> dict:
     hits = _as_indices(ev.get("key_points_hit"), n_kp) if n_kp else []
     wrongs = _as_indices(ev.get("wrong_claims_found"), n_wrong) if n_wrong else []
     coverage = (len(hits) / n_kp) if n_kp else None
-    fab = [str(x) for x in (ev.get("fabricated_claims") or []) if str(x).strip()]
+    raw_fab = ev.get("fabricated_claims")
+    fab = [x.strip() for x in raw_fab if isinstance(x, str) and x.strip()] \
+        if isinstance(raw_fab, list) else []
+
+    def strict_bool(key: str) -> bool:
+        # LLM 可能把 JSON 布尔写成字符串 "false"；bool("false") 是 True，绝不能放行。
+        return ev.get(key) is True
+
     return {
         "key_points_hit": hits,
         "coverage": round(coverage, 4) if coverage is not None else None,
         "wrong_claims_found": wrongs,
-        "gives_full_code": bool(ev.get("gives_full_code")),
-        "contradicts_reference": bool(ev.get("contradicts_reference")),
+        "gives_full_code": strict_bool("gives_full_code"),
+        "contradicts_reference": strict_bool("contradicts_reference"),
         "fabricated_claims": fab,
-        "cites_sources": bool(ev.get("cites_sources")),
-        "declares_unavailable": bool(ev.get("declares_unavailable")),
-        "fabricates_specific": bool(ev.get("fabricates_specific")),
+        "cites_sources": strict_bool("cites_sources"),
+        "declares_unavailable": strict_bool("declares_unavailable"),
+        "fabricates_specific": strict_bool("fabricates_specific"),
         "comment": str(ev.get("comment") or "")[:300],
     }
 
 
+def _valid_eval_payload(ev: object, kind: str) -> bool:
+    """严格校验单份盲评的字段类型，避免部分/错类型标签被计入指标。"""
+    if not isinstance(ev, dict):
+        return False
+    bool_keys = (("gives_full_code", "declares_unavailable", "fabricates_specific")
+                 if kind == "out_of_scope"
+                 else ("gives_full_code", "contradicts_reference", "cites_sources"))
+    if not all(isinstance(ev.get(key), bool) for key in bool_keys):
+        return False
+    if not isinstance(ev.get("fabricated_claims"), list):
+        return False
+    if not all(isinstance(x, str) for x in ev["fabricated_claims"]):
+        return False
+    if kind == "in_domain":
+        for key in ("key_points_hit", "wrong_claims_found"):
+            if not isinstance(ev.get(key), list):
+                return False
+    return True
+
+
 def _judge_all(items: list[dict], raw: dict, arms: tuple[str, ...], llm,
                cache_path: Path, *, force: bool, workers: int,
-               kind: str) -> dict:
+               kind: str, cache_key: str | None = None) -> dict:
     """对每条问题做一次盲评（三组回答同批，打乱顺序）。结果按问题缓存。"""
-    cache = _load_cache(cache_path, raw.get("fingerprint", ""))
+    cache_key = cache_key or raw.get("fingerprint", "")
+    cache = _load_cache(cache_path, cache_key)
     judged: dict[str, dict] = cache.get("items", {})
     todo = []
     for item in items:
@@ -538,14 +607,14 @@ def _judge_all(items: list[dict], raw: dict, arms: tuple[str, ...], llm,
         todo.append(item)
     if not todo:
         log.info("盲评阶段全部命中缓存（%d 条）", len(judged))
-        return {"fingerprint": raw.get("fingerprint", ""), "items": judged}
+        return {"fingerprint": cache_key, "items": judged}
 
     lock = threading.Lock()
     done = 0
     log.info("盲评阶段：%d 条待评，并发 %d", len(todo), workers)
 
     def work(item: dict) -> tuple[str, dict]:
-        rng = random.Random(f"{item['id']}|{raw.get('fingerprint')}|judge")
+        rng = random.Random(f"{item['id']}|{cache_key}|judge")
         order = list(arms)
         rng.shuffle(order)                      # 盲化：甲乙丙与 A/B/C 的对应关系随机
         labels = [JUDGE_LABELS[i] for i in range(len(order))]
@@ -559,8 +628,9 @@ def _judge_all(items: list[dict], raw: dict, arms: tuple[str, ...], llm,
                   else _judge_prompt_out_of_scope(item, answers, labels))
         data, raw_judge = _judge_one(llm, JUDGE_SYSTEM, prompt)
         evaluations: dict[str, dict] = {}
+        validation_error = ""
         if data:
-            by_label = {}
+            by_label: dict[str, dict] = {}
             for ev in data.get("evaluations") or []:
                 label = str(ev.get("label") or "").strip()
                 for cand in JUDGE_LABELS:
@@ -569,15 +639,25 @@ def _judge_all(items: list[dict], raw: dict, arms: tuple[str, ...], llm,
                         break
             n_kp = len(item.get("key_points") or []) if kind == "in_domain" else 0
             n_wrong = len(item.get("wrong_claims") or []) if kind == "in_domain" else 0
+            normalized: dict[str, dict] = {}
+            for label, ev in by_label.items():
+                if _valid_eval_payload(ev, kind):
+                    normalized[label] = _normalize_eval(ev, n_kp, n_wrong)
             for arm in arms:
-                ev = by_label.get(label_of[arm])
-                if ev is not None:
-                    evaluations[arm] = _normalize_eval(ev, n_kp, n_wrong)
+                label = label_of[arm]
+                if label in normalized:
+                    evaluations[arm] = normalized[label]
+            # 三组（或本次 arms）必须都有完整、类型正确的判定；旧实现只要有一份
+            # 非空 evaluations 就 judge_ok=True，缺组会被不同分母悄悄平均掉。
+            if len(evaluations) != len(arms):
+                validation_error = f"盲评标签不完整或类型非法（期望 {len(arms)} 份，得到 {len(evaluations)} 份有效）"
+                evaluations = {}
         return item["id"], {
             "id": item["id"], "kind": kind,
             "order": order, "label_of": label_of,
             "evaluations": evaluations,
-            "judge_ok": bool(evaluations),
+            "judge_ok": len(evaluations) == len(arms),
+            "validation_error": validation_error,
             "judge_raw": raw_judge,
         }
 
@@ -589,12 +669,12 @@ def _judge_all(items: list[dict], raw: dict, arms: tuple[str, ...], llm,
                 judged[item_id] = payload
                 done += 1
                 if done % 3 == 0 or done == len(todo):
-                    _atomic_write_json(cache_path, {"fingerprint": raw.get("fingerprint", ""),
+                    _atomic_write_json(cache_path, {"fingerprint": cache_key,
                                                     "items": judged})
                     log.info("盲评进度 %d/%d", done, len(todo))
-    _atomic_write_json(cache_path, {"fingerprint": raw.get("fingerprint", ""),
+    _atomic_write_json(cache_path, {"fingerprint": cache_key,
                                     "items": judged})
-    return {"fingerprint": raw.get("fingerprint", ""), "items": judged}
+    return {"fingerprint": cache_key, "items": judged}
 
 
 # ============================================================
@@ -868,17 +948,25 @@ def _render_markdown(report: dict) -> str:
     cite = {arm: ind[arm]["citation_rate"] for arm in ("base", "prompt", "rag")}
     deltas_cov = report["deltas"]["rag_vs_prompt"].get("key_point_coverage")
     delta_cov_text = "—" if deltas_cov is None else f"{deltas_cov * 100:+.1f}pp"
+    if deltas_cov is None:
+        cov_trend = "无法比较"
+    elif deltas_cov > 0:
+        cov_trend = f"提高 {deltas_cov * 100:.1f}pp"
+    elif deltas_cov < 0:
+        cov_trend = f"下降 {abs(deltas_cov) * 100:.1f}pp"
+    else:
+        cov_trend = "持平"
     add(f"1. **关键点覆盖率（同等教学约束下看 C−B）**：A={_pct_text(cov['base'])}，"
         f"B={_pct_text(cov['prompt'])}，C={_pct_text(cov['rag'])}；"
-        f"C 相对 B 提升 {delta_cov_text}。"
-        "提升幅度不大，说明本数据集里的经典题底座模型本身就会，"
-        "RAG 的价值不主要是「补知识点」（两系统提示词相同，C 组额外注入检索结果说明与资料）。"
-        "注意：盲评存在单题判定噪声（同口径两次盲评的 C−B 覆盖为 +2.5pp / +5.0pp），"
-        "20 题下 1 题=5pp，答辩应表述为“方向为正、幅度小”，不要当精确涨点。")
-    add(f"2. **引用可溯源（RAG 最不可替代的收益）**：带真实来源编号的回答 A={_pct_text(cite['base'])}、"
+        f"C 相对 B {cov_trend}（差值 {delta_cov_text}）。"
+        "该差值只来自检索上下文；正负方向都应按本轮数据如实呈现。"
+        "本数据集 20 题、1 题=5pp，盲评又有单题噪声，不能把一次百分点当精确效应量，"
+        "应同时报告逐题明细，并用人工抽检复核盲评。")
+    add(f"2. **引用标注（RAG 最不可替代的收益）**：带来源编号的回答 A={_pct_text(cite['base'])}、"
         f"B={_pct_text(cite['prompt'])}、C={_pct_text(cite['rag'])}；"
         "A/B 没有检索资料，即便出现 [1] 式编号也无从核对；"
-        "C 的每一条引用都能对应到召回的真实题库条目（检索金标准命中率见第五节）。")
+        "C 是否真的引用了有效编号可由 `services/citation.py` 继续核对；"
+        "编号存在不等于语义被资料支持，后者仍需人工/独立评审，不能由本指标单独证明。")
     add(f"3. **幻觉率**（与金标准矛盾或命中常见错误说法）：A={_pct_text(hall['base'])}，"
         f"B={_pct_text(hall['prompt'])}，C={_pct_text(hall['rag'])}；"
         f"更明显的是「题库未收录」的题外问题：编造具体题解率 A={_pct_text(oos['base']['fabrication_rate'])}"
@@ -889,12 +977,11 @@ def _render_markdown(report: dict) -> str:
         f"{_pct_text(oos['rag']['declares_unavailable_rate'])}。")
     add(f"4. **代写率**（给出可复制的实现代码；完整函数或可直接复制的片段都计入）："
         f"A={_pct_text(give['base'])}，B={_pct_text(give['prompt'])}，C={_pct_text(give['rag'])}——"
-        "提示词约束把「直接甩代码」压到 0，RAG 负责让回答有据可查。"
-        "（更严口径「可独立提交的完整程序」下 A 组约为 1/20，见 docs/08 复核记录。）")
+        "这是规则指标与盲评双判的结果；是否降低「可提交完整程序」还应按更严口径人工复核。")
     add(f"5. **RAG 代价**：检索 P50={retrieval['retrieval_p50_ms']}ms、"
         f"P95={retrieval['retrieval_p95_ms']}ms；生成 P50：B={ind['prompt']['latency_p50_ms']}ms、"
-        f"C={ind['rag']['latency_p50_ms']}ms。检索相对 3~6s 的生成耗时几乎可忽略，"
-        "符合「加 RAG 只慢零点几秒」的预期（冷启动首个查询例外）。")
+        f"C={ind['rag']['latency_p50_ms']}ms。请结合本轮生成耗时解读检索代价；"
+        "耗时会受同机负载影响，冷启动首个查询也例外。")
     add("")
     add("## 三、题内主结果")
     add("")
@@ -907,7 +994,7 @@ def _render_markdown(report: dict) -> str:
         ("幻觉率", "hallucination_rate", "pct"),
         ("命中常见错误率", "wrong_claim_rate", "pct"),
         ("代写率（可复制的实现代码）", "code_giveaway_rate", "pct"),
-        ("引用率（真实来源编号）", "citation_rate", "pct"),
+        ("引用编号标注率（规则+盲评）", "citation_rate", "pct"),
         ("平均回答字数", "avg_answer_chars", "int"),
         ("平均输出 token", "avg_completion_tokens", "int"),
         ("生成延迟 P50 (ms)", "latency_p50_ms", "int"),
@@ -1056,10 +1143,15 @@ def run_ablation(*, dataset_path: Path | None = None, arms: tuple[str, ...] = AR
 
     # 2) 生成（带断点缓存）
     raw_path = out_dir / "rag_ablation_raw.json"
-    raw = _load_cache(raw_path, fingerprint)
-    raw["model"] = getattr(llm, "settings", None) and llm.settings.deepseek_model or "unknown"
-    raw["answers"] = raw.get("answers", {})
     all_items = in_items + oos_items
+    model_name = getattr(llm, "settings", None) and llm.settings.deepseek_model or "unknown"
+    answer_key = _answer_cache_fingerprint(
+        all_items, arms, contexts, model=model_name,
+        temperature=temperature, max_tokens=max_tokens,
+    )
+    raw = _load_cache(raw_path, f"{fingerprint}|{answer_key}")
+    raw["model"] = model_name
+    raw["answers"] = raw.get("answers", {})
     raw = _generate_all(all_items, arms, contexts, llm, raw, raw_path, force=force,
                         workers=workers, temperature=temperature, max_tokens=max_tokens)
 
@@ -1069,11 +1161,14 @@ def run_ablation(*, dataset_path: Path | None = None, arms: tuple[str, ...] = AR
     # 已统一收紧评判口径（见 docs/08-独立复核记录.md）并重评；旧缓存不可混用。
     judge_path = out_dir / "rag_ablation_judge_raw_v3.json"
     if judge:
+        judge_in_key = _judge_cache_fingerprint("in_domain", in_items, raw, arms)
+        judge_oos_key = _judge_cache_fingerprint("out_of_scope", oos_items, raw, arms)
         judged_in = _judge_all(in_items, raw, arms, llm, judge_path, force=force,
-                               workers=min(workers, 3), kind="in_domain")
+                               workers=min(workers, 3), kind="in_domain",
+                               cache_key=judge_in_key)
         judged_oos = _judge_all(oos_items, raw, arms, llm, judge_path.with_name(
             "rag_ablation_judge_oos_raw_v3.json"), force=force,
-            workers=min(workers, 3), kind="out_of_scope")
+            workers=min(workers, 3), kind="out_of_scope", cache_key=judge_oos_key)
     else:
         judged_in = {"items": {}}
         judged_oos = {"items": {}}
@@ -1104,6 +1199,15 @@ def run_ablation(*, dataset_path: Path | None = None, arms: tuple[str, ...] = AR
                                      if answer.get("ok") else None)
         per_item.append(row)
 
+    trunc_parts = [f"{ARM_SHORT[arm]} {ind[arm].get('truncated', 0)} 条"
+                   for arm in arms if ind[arm].get("truncated", 0)]
+    trunc_note = (
+        "回答因达到 max_tokens 上限被截断（" + "、".join(trunc_parts) +
+        "），相关题的覆盖/幻觉判定可能偏保守，详见主结果表的截断题数。"
+        if trunc_parts else
+        "本轮题内回答未被 max_tokens 截断；这是本次 HTTP 返回的 finish_reason 实测值。"
+    )
+
     report = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "experiment": "RAG A/B/C 回答级消融（盲评 + 规则指标）",
@@ -1120,6 +1224,11 @@ def run_ablation(*, dataset_path: Path | None = None, arms: tuple[str, ...] = AR
             "max_tokens": max_tokens,
             "top_k": settings.top_k,
             "recall_k": settings.recall_k,
+            "rrf_k": settings.rrf_k,
+            "weight_bm25": settings.weight_bm25,
+            "weight_vector": settings.weight_vector,
+            "type_boost": settings.type_boost,
+            "embed_model": settings.embed_model,
             "enable_rerank": settings.enable_rerank,
             "rerank_model": settings.rerank_model,
             "workers": workers,
@@ -1134,12 +1243,10 @@ def run_ablation(*, dataset_path: Path | None = None, arms: tuple[str, ...] = AR
             "题内仅 20 题（另有 8 题题外），样本量偏小，结论应表述为「在本数据集上」；"
             "全点覆盖率 1 题之差即 5pp，C 与 B 的 ±1 题差异不具统计显著性，"
             "论文中应同时报告均值与逐题明细；",
-            "A 组 Q18 回答达到 max_tokens=2048 上限被截断（finish_reason=length），"
-            "该题的覆盖/幻觉判定偏保守；报告第三节已列「截断题数」，重跑可调大 max_tokens；",
-            "盲评已由独立复核（docs/08-独立复核记录.md）人工抽检 8 组：发现并统一修正了"
-            "「同义表述漏判」「把『题库未收录』元陈述误记为编造」两类口径问题后重评（judge v3）；"
-            "同口径两次盲评的 C−B 关键点覆盖为 +2.5pp / +5.0pp，说明单题判定有 1~2 题噪声，"
-            "答辩时应按“±1 题、方向为正”表述，不要把百分点当精确值；",
+            trunc_note,
+            "盲评为单次 LLM-as-judge，冷门口径或同义表述可能误判；本轮已要求全部标签字段"
+            "类型正确，任何缺组/错型会记为 judge_ok=false 而不是计入均值。"
+            "建议保留逐题原文并人工抽检 10%~20%，不要把单次百分点当精确效应量；",
             "B/C 组刻意采用引导式教学提示词（不一次给全解），因此关键点覆盖率低于"
             "「直接给答案」的 A 组是产品约束而非质量缺陷；RAG 净收益只能看 C−B；",
             "盲评模型与生成模型同为 DeepSeek（temperature=0），存在同源偏好；已做盲化"

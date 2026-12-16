@@ -87,12 +87,17 @@ class Settings(BaseSettings):
     bm25_tags_weight: float = 2.0
     # 纯词法模式下把 BM25 分值映射到 0-1 的尺度（仅影响降级模式与 G1 消融）
     bm25_score_scale: float = 8.0
-    rrf_k: int = 60
+    # 2026-12-17：修复“最终又按 similarity 重排”的缺陷后，在 150 条检索评测集上
+    # 复标定：k=10、向量路权重 0.15 时混合排序略优于 BM25 单路，且对半切分稳定。
+    # 详见 data/reports/retrieval_reliability_check.json 与 docs/09-检索可靠性修复.md。
+    rrf_k: int = 10
     weight_bm25: float = 1.0
-    weight_vector: float = 1.0
-    # 精讲条目加权与配额：避免 8500 条薄条目把 120 条精讲挤出上下文
+    weight_vector: float = 0.15
+    # 精讲条目配额：强相关时若前 5 条全非精讲，则把一条可信精讲插入第 3 位。
+    # 注意：不再把 curated 的 RRF 分直接乘 1.15——RRF 分差只有 0.001 量级，
+    # 乘法加权会把 BM25 第 1 的正确条目压到十几名（已由评测与单测复现）。
     type_boost: bool = True
-    curated_weight: float = 1.15
+    curated_weight: float = 1.0  # 已停用，保留字段兼容旧环境变量
     curated_quota_ratio: float = 0.6
     rerank_top_n: int = 24
     # 送进 cross-encoder 的文档截断长度（字符）。注意真正的开销是 tokenizer 后的
@@ -122,6 +127,10 @@ class Settings(BaseSettings):
     gap_margin: float = 0.05
     context_char_budget: int = 4000
     query_rewrite: str = "auto"  # on / off / auto
+    # 多路查询融合（RAG-Fusion 思路）：主查询权重 1.0，扩展/代码信号等辅助查询
+    # 权重由该系数控制，避免自动扩展词喧宾夺主。0 等价于关闭辅助查询。
+    enable_multi_query: bool = True
+    query_variant_weight: float = 0.5
 
     # ---------------- 爬虫 ----------------
     crawler_user_agent: str = "ACM-Coach-Bot/4.0 (+educational; contact: student@example.edu)"

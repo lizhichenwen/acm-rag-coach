@@ -41,13 +41,23 @@ CODE_SIGNALS = (
     (r"while\s*\(\s*l\s*<\s*r", "二分答案"),
 )
 
-_FOLLOWUP_HINTS = ("为什么", "为啥", "那", "这", "它", "其中", "上面", "刚才", "还是",
-                   "如果", "换成", "改成", "反过来", "再", "继续", "呢", "吗", "意思",
-                   "具体", "举个例子", "不懂", "没懂", "哪里", "怎么改", "对不对", "这样")
+_FOLLOWUP_HINTS = ("为什么", "为啥", "其中", "上面", "刚才", "还是", "换成", "改成",
+                   "反过来", "继续", "呢", "吗", "意思", "具体", "举个例子", "不懂",
+                   "没懂", "哪里", "怎么改", "对不对", "这样")
+_FOLLOWUP_LEAD = re.compile(r"^(那|它|这(?:个|段|种|道|份|样|题)|如果|再|还)")
+# 含这些词说明学生已经在新问题里给出了话题锚点，不应再拼上一轮的旧话题。
+_OWN_TOPIC_TERMS = (
+    "背包", "动态规划", "dp", "并查集", "线段树", "树状数组", "最短路", "二分",
+    "贪心", "图论", "哈希", "字符串", "队列", "栈", "递归", "搜索", "kmp", "trie",
+    "lca", "spfa", "dijkstra", "floyd", "拓扑", "网络流", "数论", "组合数学",
+    "子序列", "子串", "前缀和", "差分", "滑动窗口", "双指针", "最小生成树",
+    "最大流", "快速幂", "矩阵", "概率", "博弈", "计算几何", "排序", "模拟",
+)
 _SMALLTALK = re.compile(
     r"^(你好|您好|hi|hello|在吗|谢谢|多谢|感谢|再见|拜拜|嗯+|哦+|好的|ok)[啊呀呢。！!.~]*$", re.I)
 
 MAX_QUERY_CHARS = 160
+MAX_VARIANT_CHARS = 240
 
 
 def _is_code_line(line: str) -> bool:
@@ -96,6 +106,15 @@ def is_followup(text: str) -> bool:
     if not t:
         return True
     low = t.lower()
+    if _FOLLOWUP_LEAD.search(low):
+        return True
+    if any(k in low for k in ("刚才", "上面", "这份", "那段", "其中", "继续", "还是")):
+        return True
+    # 带明确主题词的短问句是“新问题”，不是缺主语的追问。
+    # 旧版只按长度 <=8 判追问，把“线段树是什么”“并查集怎么写”拼上了上一轮的
+    # “01背包”锚点，检索直接被带偏。
+    if any(term in low for term in _OWN_TOPIC_TERMS):
+        return False
     if len(t) <= 24 and any(h in low for h in _FOLLOWUP_HINTS):
         return True
     return len(t) <= 8
@@ -147,16 +166,25 @@ def build_query(prompt: str, history: list[dict] | None = None,
     query = squash(" ".join(pieces))[:MAX_QUERY_CHARS]
     if not query:
         query = "代码 常见错误 调试"
-    query = expand_query(query)
 
-    queries = [query]
+    # 保留两路独立的查询视角，交给检索层做 RAG-Fusion 式多路 RRF：
+    # 1) 原查询负责精度与可解释性（也是重排/门控的主查询）；
+    # 2) 同义扩展查询只补充召回，不污染主查询的向量语义；
+    # 3) 代码信号查询只保留算法术语，处理“贴了代码但中文描述很少”的输入。
+    # 旧实现把所有同义词直接拼进唯一查询：扩展词会稀释主查询，
+    # 且 ASCII 缩写被当成子串匹配（如 recursion 触发 re）。现在拆成变体，
+    # 由 index.search 按名次加权融合，主查询始终占主导权重。
+    queries: list[str] = [query]
+    expanded = expand_query(query)[:MAX_VARIANT_CHARS]
+    if expanded != query:
+        queries.append(expanded)
     if signals and nl:
         alt = squash(" ".join(signals[:2]))
-        if alt and alt != query:
+        if alt and alt not in queries:
             queries.append(alt)
 
     return {
-        "query": query, "queries": queries, "mode": mode, "anchor": anchor,
+        "query": query, "queries": queries[:3], "mode": mode, "anchor": anchor,
         "signals": signals, "is_followup": followup, "is_code": looks_like_code(raw),
     }
 

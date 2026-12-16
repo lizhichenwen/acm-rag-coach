@@ -25,6 +25,7 @@ from acm_coach.db.repositories import ChatRepository, OpsRepository
 from acm_coach.rag.index import RetrievalResult, get_retriever
 from acm_coach.rag.packer import pack
 from acm_coach.rag.query import REWRITE_PROMPT, build_query, split_code
+from acm_coach.services.citation import check_citations
 from acm_coach.services.intent import INTENT_LABELS, classify_intent
 from acm_coach.services.llm import LLMClient, extractive_answer, get_llm_client
 
@@ -174,6 +175,7 @@ class ChatService:
         hits, packed_text = pack(result.hits, get_settings().context_char_budget)
         # pack 可能因预算丢弃条目，保持引用编号与实际上文一致
         messages = build_messages(history, prompt, hits, intent, result.level)
+        sources = [h.to_source() for h in hits]
 
         self.chat.add_message(session.id, "user", prompt, intent=intent)
         yield {
@@ -186,7 +188,7 @@ class ChatService:
                 "mode": mode,
                 "strategy": result.strategy,
                 "cost_ms": result.cost_ms,
-                "sources": [h.to_source() for h in hits],
+                "sources": sources,
             },
         }
 
@@ -204,12 +206,15 @@ class ChatService:
 
         answer = "".join(chunks).strip()
         latency = int((time.perf_counter() - started) * 1000)
+        citation_check = check_citations(answer, sources)
+        trace = result.to_dict()
+        trace["citation_check"] = citation_check
 
         msg = self.chat.add_message(
             session.id, "assistant", answer,
             matched=bool(hits), intent=intent, retrieval_query=query_text[:250],
-            sources_json=json.dumps([h.to_source() for h in hits], ensure_ascii=False),
-            trace_json=json.dumps(result.to_dict(), ensure_ascii=False),
+            sources_json=json.dumps(sources, ensure_ascii=False),
+            trace_json=json.dumps(trace, ensure_ascii=False),
             latency_ms=latency,
         )
         metrics.inc("chat_requests_total", {"level": result.level})
@@ -229,7 +234,7 @@ class ChatService:
             "data": {
                 "message_id": msg.id, "latency_ms": latency,
                 "matched": bool(hits), "level": result.level,
-                "sources": [h.to_source() for h in hits],
+                "sources": sources, "citation_check": citation_check,
             },
         }
 

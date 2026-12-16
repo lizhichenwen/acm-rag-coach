@@ -117,14 +117,61 @@ def loop_nesting(code: str, language: str = "cpp") -> int:
     return best
 
 
+def _balanced_body(code: str, after_open: int) -> str:
+    """从函数体左花括号之后取出配平的块，跳过字符串/字符字面量。
+
+    只扫描到当前函数自己的 ``}``，避免把后面 main 里调用普通 helper 误判成
+    helper 递归。输入通常已由 ``_strip_comments`` 去掉注释。
+    """
+    depth = 1
+    quote = ""
+    escaped = False
+    for i in range(after_open, len(code)):
+        ch = code[i]
+        if quote:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == quote:
+                quote = ""
+            continue
+        if ch in ('"', "'"):
+            quote = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return code[after_open:i]
+    return code[after_open:]
+
+
+def _python_function_body(code: str, match: re.Match) -> str:
+    """按缩进取 Python 函数体；同行 ``def f(): return f()`` 也覆盖。"""
+    line_start = code.rfind("\n", 0, match.start()) + 1
+    indent = match.start() - line_start
+    first = code[match.end():match.end() + 2000].split("\n", 1)[0]
+    parts = [first]
+    rest = code[match.end() + len(first) + 1:] if "\n" in code[match.end():] else ""
+    for line in rest.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            parts.append(line)
+            continue
+        if len(line) - len(line.lstrip(" \t")) <= indent:
+            break
+        parts.append(line)
+    return "\n".join(parts)
+
+
 def recursion_used(code: str, language: str = "cpp") -> tuple[bool, str]:
-    """检测是否存在自调用函数（函数体内出现同名标识符 + 括号）。"""
+    """检测是否存在自调用函数（仅在函数自己的函数体内找同名调用）。"""
     if language == "python":
-        pattern = r"^\s*def\s+(\w+)\s*\([^)]*\)\s*:"
+        pattern = r"^[ \t]*def\s+(\w+)\s*\([^)]*\)\s*:"
         for match in re.finditer(pattern, code, re.M):
             name = match.group(1)
-            body = code[match.end():]
-            if re.search(rf"\b{name}\s*\(", body[:4000]):
+            body = _python_function_body(code, match)
+            if re.search(rf"\b{name}\s*\(", body):
                 return True, name
         return False, ""
 
@@ -136,8 +183,8 @@ def recursion_used(code: str, language: str = "cpp") -> tuple[bool, str]:
 
     for match in re.finditer(pattern, code):
         name = match.group(1)
-        body = code[match.end():]
-        if re.search(rf"\b{name}\s*\(", body[:4000]):
+        body = _balanced_body(code, match.end())
+        if re.search(rf"\b{name}\s*\(", body):
             return True, name
     return False, ""
 
@@ -153,7 +200,6 @@ def extract_features(code: str, verdict: str = "WA", language: str = "cpp") -> d
 
     if lang == "python":
         array_sizes = [int(m) for m in re.findall(r"\[\s*0\s*\]\s*\*\s*(\d{5,})", clean)]
-        array_sizes += [int(m) for m in re.findall(r"range\(\s*(\d{5,})\s*\)", clean)]
         io = bool(re.search(r"\b(input|print)\s*\(", clean))
         long_long = False  # Python int 无限精度，不存在 long long 溢出概念
         sort_used = bool(re.search(r"\b(sorted|sort)\s*\(", clean))
@@ -196,7 +242,10 @@ def extract_features(code: str, verdict: str = "WA", language: str = "cpp") -> d
         "define_int_ll": mod_extra,
         "mod_usage": bool(re.search(r"%\s*(1000000007|1e9\s*\+\s*7|998244353|\w+MOD)", clean)),
         "division": bool(re.search(r"[^/\*]/[^/*=]", clean)),
-        "abs_int": bool(re.search(r"\babs\s*\(", clean)) and not re.search(r"\bllabs\s*\(|\bfabs\s*\(", clean),
+        # abs 溢出只是 C/C++ 的 int/long long 语义风险；Python 无限精度，Java 的
+        # Math.abs(int) 也不能仅凭一次 abs 调用就断言溢出，故只在 cpp 启用。
+        "abs_int": lang == "cpp" and bool(re.search(r"\babs\s*\(", clean))
+        and not re.search(r"\bllabs\s*\(|\bfabs\s*\(", clean),
         "sqrt_as_int": bool(re.search(r"\(\s*int\s*\)\s*sqrt|\bint\s+\w+\s*=\s*sqrt", clean)),
         "memset": memset,
         "large_array": array_sizes,
@@ -228,9 +277,10 @@ def detect_risks(f: dict, code: str) -> list[str]:
         risks.append(f"静态数组最大 {max(f['large_array'])}，注意内存上限")
     # Python 整数无限精度，不适用 long long 溢出提示
     if lang in ("cpp", "java") and not f["long_long"] and f["mod_usage"]:
-        risks.append("有取模运算但未见 long long，乘法可能溢出")
-    if f["sqrt_as_int"]:
+        type_name = "long long" if lang == "cpp" else "long"
+        risks.append(f"有取模运算但未见 {type_name}，乘法可能溢出")
+    if lang == "cpp" and f["sqrt_as_int"]:
         risks.append("sqrt 转 int 存在精度误差，需 ±1 校验")
-    if f["abs_int"] and lang in ("cpp", "java"):
+    if f["abs_int"] and lang == "cpp":
         risks.append("对 long long 使用 abs 可能溢出，应使用 llabs")
     return risks

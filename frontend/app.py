@@ -599,6 +599,30 @@ def render_trace(meta: dict) -> None:
             st.info("题库未命中：按系统约束，模型必须声明「题库未收录」并只给方向性提示——这是防幻觉设计，不是故障。")
         elif meta.get("level") == "weak":
             st.caption("仅弱相关条目，回答中应提示「相关度有限」。")
+        render_citation_check(meta.get("citation_check"))
+
+
+def render_citation_check(check: Any) -> None:
+    """显示后端确定性引用核验结果；只报告编号是否有效，不冒充语义正确性判断。"""
+    if not isinstance(check, dict):
+        return
+    status = check.get("status")
+    if status == "ok":
+        st.caption(
+            f"🔎 引用核验通过：{check.get('unique_markers', 0)} 个编号均在本轮资料范围内"
+            f"（{check.get('cited_sources', 0)}/{check.get('available_sources', 0)} 条被引用）。"
+        )
+    elif status == "invalid":
+        bad = "、".join(f"[{x}]" for x in check.get("invalid_markers", [])) or "有编号"
+        st.warning(
+            f"引用核验：回答出现了超出本轮资料范围的编号 {bad}"
+            f"（本轮只有 {check.get('available_sources', 0)} 条资料），请勿将其当作题库依据。"
+        )
+    elif status == "missing":
+        st.caption(
+            f"引用核验：本轮提供了 {check.get('available_sources', 0)} 条资料，"
+            "但回答未标注 [n] 来源编号（可展开引用来源人工核对）。"
+        )
 
 
 # ============================================================
@@ -665,6 +689,8 @@ def render_chat() -> None:
                     foot.append(f"生成 {msg['latency_ms']} ms")
                 if foot:
                     st.caption(" · ".join(foot))
+                if msg["role"] == "assistant":
+                    render_citation_check(msg.get("citation_check"))
                 if msg.get("sources"):
                     with st.expander(f"📎 引用来源（{len(msg['sources'])} 条）"):
                         render_sources(msg["sources"])
@@ -860,6 +886,13 @@ def render_diagnosis() -> None:
                     st.markdown("### 已通过 · 复盘建议")
                     for i, item in enumerate(result.get("suggestions") or [], 1):
                         st.markdown(f"{i}. {item}")
+                    ac_points = result.get("points") or []
+                    if ac_points:
+                        names = kp_name_map()
+                        st.markdown("**关联知识点（已按 AC 正向更新画像）**")
+                        st.markdown(" ".join(
+                            f'<span class="acm-tag">{esc(names.get(p, p))}</span>' for p in ac_points
+                        ), unsafe_allow_html=True)
                     st.caption("AC 提交不调用诊断模型、不产生错因与知识点扣分；记录仍保存在下方历史中。")
                 else:
                     st.markdown(f"### {esc(result.get('cause_label', '未分类'))}")
@@ -922,21 +955,21 @@ def render_profile() -> None:
         show_api_error(exc)
         return
 
-    note("掌握度口径：每命中一个知识点初始 0.3，之后按每次代码诊断的判题结果在 0–1 区间滑动更新，"
-         "同时累计尝试次数；数值越低代表越薄弱。数据来自 /api/v1/diagnosis/skills。")
+    note("掌握度口径：贝叶斯知识追踪（BKT）后验更新；初始 0.3，做对/做错按猜测与失误概率更新，"
+         "同时累计尝试次数。数值越低代表越薄弱；数据来自 /api/v1/diagnosis/skills。")
     if not skills:
         st.info("暂无知识点记录。请先到「代码诊断」提交一段代码，系统会据诊断结果建立画像。")
         return
 
     df = pd.DataFrame(skills)
-    weak = df[df["mastery"] < 0.25]
-    middle = df[(df["mastery"] >= 0.25) & (df["mastery"] <= 0.6)]
-    strong = df[df["mastery"] > 0.6]
+    weak = df[df["mastery"] < 0.35]
+    middle = df[(df["mastery"] >= 0.35) & (df["mastery"] < 0.80)]
+    strong = df[df["mastery"] >= 0.80]
     c1, c2, c3, c4 = st.columns(4)
     kpi(c1, len(df), "已建模知识点")
-    kpi(c2, len(weak), "薄弱（<0.25）")
+    kpi(c2, len(weak), "薄弱（<0.35）")
     kpi(c3, len(middle), "巩固中")
-    kpi(c4, len(strong), "已掌握（>0.6）")
+    kpi(c4, len(strong), "已掌握（≥0.80）")
     st.divider()
 
     left, right = st.columns([3, 2], gap="large")
@@ -945,9 +978,9 @@ def render_profile() -> None:
         chart = df.sort_values("mastery").set_index("point_name")[["mastery"]]
         st.bar_chart(chart)
         st.dataframe(
-            df[["point_id", "point_name", "mastery", "attempts"]].rename(columns={
+            df[[c for c in ("point_id", "point_name", "mastery", "level", "attempts") if c in df.columns]].rename(columns={
                 "point_id": "编号", "point_name": "知识点",
-                "mastery": "掌握度", "attempts": "尝试次数",
+                "mastery": "掌握度", "level": "分档", "attempts": "尝试次数",
             }),
             width="stretch", hide_index=True,
         )
@@ -971,67 +1004,69 @@ def render_profile() -> None:
 
 
 # ============================================================
-# 4. 薄弱点推荐（前端编排：skills → /knowledge 检索）
+# 4. 薄弱点推荐（后端 BKT + 规则推荐服务）
 # ============================================================
 def render_recommend() -> None:
     page_header("薄弱点推荐")
-    note("推荐逻辑（纯前端编排，不改后端）：取掌握度最低的 N 个知识点 → 用知识点名称作为关键词"
-         "调用现有 /api/v1/knowledge 检索 → 去重后按难度展示 → 可一键标记已练。"
-         "这样演示的是「画像驱动推荐」的完整闭环，而不需要新增后端接口。")
+    note("推荐由后端服务完成：取 BKT 掌握度最低的 N 个知识点 → 匹配知识点与题库标签 → "
+         "按「掌握度决定目标难度（简单/中等/困难）+ 未练优先 + 1 条精讲带练习」生成可解释的清单。")
     top_n = st.slider("选取薄弱知识点个数", 1, 6, 3, key="rec_top_n")
     per_point = st.slider("每个知识点推荐题数", 1, 10, 4, key="rec_size")
     st.divider()
 
     try:
-        skills = api("GET", "/api/v1/diagnosis/skills")
+        data = api("GET", "/api/v1/diagnosis/recommendations",
+                   params={"top_n_points": top_n, "per_point": per_point})
     except ApiError as exc:
         show_api_error(exc)
         return
-    if not skills:
+    if not data.get("has_skills"):
         st.info("画像为空：先到「代码诊断」提交代码，产生知识点掌握度后再来看推荐。")
         return
 
-    weak = sorted(skills, key=lambda s: s["mastery"])[:top_n]
-    seen: set[str] = set()
-    for idx, skill in enumerate(weak):
-        label = skill["point_name"]
-        mastery = float(skill["mastery"])
-        with st.expander(
-            f"🎯 {label}　·　掌握度 {mastery:.2f}　·　尝试 {skill['attempts']} 次",
-            expanded=(idx == 0),
-        ):
-            st.progress(1.0 - mastery, text="薄弱程度")
-            try:
-                data = api("GET", "/api/v1/knowledge",
-                           params={"q": label, "size": per_point, "page": 1})
-            except ApiError as exc:
-                show_api_error(exc)
-                continue
-            items = [i for i in data.get("items", []) if i["id"] not in seen]
-            if not items:
-                st.caption("题库中没有检索到该关键词的条目（可换个知识点或减少推荐数）")
-                continue
-            for item in items:
-                seen.add(item["id"])
-                c1, c2 = st.columns([6, 1])
-                with c1:
-                    kind = "精讲" if item.get("source") == "curated" else "考点提示"
-                    cls = "ok" if kind == "精讲" else "warn"
-                    st.markdown(
-                        f'<span class="acm-tag {cls}">{esc(kind)}</span>'
-                        f'**{esc(item["title"])}** '
-                        f'<span class="acm-tag gray">{esc(item.get("difficulty") or "未标注")}</span>'
-                        f'<br><span style="font-size:12px;color:#64748b">'
-                        f'{esc(item.get("tags") or "无标签")}</span>',
-                        unsafe_allow_html=True,
-                    )
-                with c2:
-                    if st.button("标记已练", key=f"rec_mark_{item['id']}"):
+    items = data.get("items") or []
+    if not items:
+        st.info("画像已有知识点，但题库暂未找到匹配的可见条目；可先录入对应精讲或换一个知识点。")
+    current_point = None
+    for item in items:
+        pid = item.get("point_id")
+        if pid != current_point:
+            current_point = pid
+            st.markdown(
+                f"### 🎯 {esc(item.get('point_name', ''))}　·　"
+                f"掌握度 {float(item.get('mastery', 0)):.2f}　·　"
+                f"目标难度：{esc(item.get('target_difficulty', ''))}"
+            )
+        kind = "精讲" if item.get("kind") == "guide" else "练习题"
+        cls = "ok" if kind == "精讲" else "warn"
+        with st.container(border=True):
+            c1, c2 = st.columns([7, 2])
+            with c1:
+                st.markdown(
+                    f'<span class="acm-tag {cls}">{esc(kind)}</span>'
+                    f'**{esc(item.get("title", ""))}** '
+                    f'<span class="acm-tag gray">{esc(item.get("difficulty") or "未标注")}</span>'
+                    f'<br><span style="font-size:12px;color:#64748b">'
+                    f'标签：{esc(item.get("tags") or "无标签")}　·　{esc(item.get("reason", ""))}</span>',
+                    unsafe_allow_html=True,
+                )
+                url = str(item.get("url") or "")
+                if url and urlparse(url).scheme in ("http", "https"):
+                    st.link_button("打开原题 ↗", url)
+            with c2:
+                if item.get("practiced"):
+                    st.caption("已练过")
+                else:
+                    if st.button("标记已练", key=f"rec_mark_{item['id']}", width="stretch"):
                         try:
                             api("POST", f"/api/v1/practice/{item['id']}")
                             st.toast("已加入练习记录")
+                            st.rerun()
                         except ApiError as exc:
                             show_api_error(exc)
+    if items:
+        st.caption("推荐算法：bkt_rule_v1（可解释规则版）。难度与理由可在答辩时逐条解释；"
+                   "它不等于已训练的强化学习推荐模型。")
 
     st.divider()
     st.markdown("**✅ 已练习条目**")
@@ -1046,7 +1081,6 @@ def render_recommend() -> None:
         }), width="stretch", hide_index=True)
     else:
         st.caption("还没有练习标记")
-
 
 # ============================================================
 # 5. 题库管理
@@ -1385,6 +1419,9 @@ DEMO_STEPS = [
 def render_demo() -> None:
     page_header("答辩演示指引")
     st.markdown("**🎬 完整演示流程（点按钮可直接跳转）**")
+    nav_warning = st.session_state.pop("_nav_warning", None)
+    if nav_warning:
+        st.warning(nav_warning)
     for i, (target, title, desc, mapping) in enumerate(DEMO_STEPS):
         st.markdown(
             f'<div class="acm-step"><div class="t">{esc(title)}</div>'
@@ -1392,12 +1429,11 @@ def render_demo() -> None:
             unsafe_allow_html=True,
         )
         c1, _ = st.columns([1, 6])
-        if c1.button(f"前往 {PAGE_ICONS[target]} {target}", key=f"jump_{i}"):
-            if target in available_pages():
-                st.session_state.nav_page = target
-                st.rerun()
-            else:
-                st.warning("当前角色无法访问该页面，请用 admin 账号登录")
+        # 必须用 on_click 回调改 radio 的 session_state：页面渲染时 radio(key="nav_page")
+        # 已在 sidebar 实例化，点击后在同一轮里再写 nav_page 会被 Streamlit 1.67 抛
+        # StreamlitWidgetAlreadyInstantiatedError（然后被 main 的兜底吞成前端渲染异常）。
+        c1.button(f"前往 {PAGE_ICONS[target]} {target}", key=f"jump_{i}",
+                  on_click=_navigate_to, args=(target,))
 
     st.divider()
     st.markdown("**🩺 环境自检**（无需登录即可调用）")
@@ -1453,6 +1489,14 @@ def render_demo() -> None:
 # ============================================================
 # 导航与主流程
 # ============================================================
+def _navigate_to(target: str) -> None:
+    """在按钮回调（下一轮脚本开始前）写入目标页；不适合直接写在按钮 if 分支内。"""
+    if target in available_pages():
+        st.session_state.nav_page = target
+    else:
+        st.session_state["_nav_warning"] = "当前角色无法访问该页面，请用 admin 账号登录。"
+
+
 PAGES = {
     "智能陪练": render_chat,
     "代码诊断": render_diagnosis,

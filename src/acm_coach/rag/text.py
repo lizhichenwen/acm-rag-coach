@@ -45,6 +45,14 @@ SYNONYMS = {
     "为什么": "原因 分析",
     "快读": "输入优化 常数",
     "对拍": "随机数据 验证",
+    # 常见别名：学生不一定说出题库里的标准名称（只在查询侧扩展，不改文档）
+    "最长上升子序列": "最长递增子序列",
+    "lis": "最长递增子序列",
+    "lcs": "最长公共子序列",
+    "lca": "最近公共祖先",
+    "scc": "强连通分量",
+    "状态压缩": "状压 DP",
+    "最小割": "最小割 最大流",
 }
 
 
@@ -88,9 +96,23 @@ def tokenize(text: str) -> list[str]:
 
 
 def expand_query(text: str) -> str:
-    """把口语缩写扩成标准术语，提升召回的稳定性。"""
+    """把口语缩写扩成标准术语，提升召回的稳定性。
+
+    ASCII 缩写必须作为独立词出现（两侧不能紧邻英文字母/数字/下划线）。
+    旧实现用 ``key in lowered``，把 ``recursion`` 里的 ``re`` 当成「运行错误」、
+    ``swap`` 里的 ``wa`` 当成「答案错误」、``bottle`` 里的 ``tle`` 当成「超时」，
+    无端把查询拉向数组越界/调试类文档。中文短语没有词边界，仍按包含关系匹配。
+    """
     lowered = normalize(text).lower()
-    extra = [syn for key, syn in SYNONYMS.items() if key in lowered]
+    extra: list[str] = []
+    for key, syn in SYNONYMS.items():
+        if key.isascii():
+            pattern = rf"(?<![a-z0-9_]){re.escape(key)}(?![a-z0-9_])"
+            matched = re.search(pattern, lowered) is not None
+        else:
+            matched = key in lowered
+        if matched:
+            extra.append(syn)
     if not extra:
         return text
     return f"{text} {' '.join(extra)}"

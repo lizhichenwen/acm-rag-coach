@@ -16,7 +16,10 @@ import re
 
 from acm_coach.core.logging import get_logger
 from acm_coach.diagnosis.features import extract_features, normalize_language
-from acm_coach.diagnosis.knowledge import ET_BY_ID, KP_BY_ID, et_name, et_prompt_list, kp_prompt_list
+from acm_coach.diagnosis.knowledge import (
+    ET_BY_ID, KP_BY_ID, et_name, et_prompt_list, infer_knowledge_points,
+    kp_name, kp_prompt_list,
+)
 
 log = get_logger("diagnosis")
 
@@ -74,14 +77,15 @@ def rule_candidates(features: dict) -> list[dict]:
             out.append({"cause_code": "ET03", "confidence": 0.5,
                         "evidence": [f"静态数组尺寸 {max(features['large_array'])}，注意下标与内存"],
                         "points": ["KP03"]})
-    if features["mod_usage"] and not features["long_long"]:
+    if lang in ("cpp", "java") and features["mod_usage"] and not features["long_long"]:
+        type_name = "long long" if lang == "cpp" else "long"
         out.append({"cause_code": "ET14", "confidence": 0.6,
-                    "evidence": ["有取模运算但未使用 long long，乘法可能溢出"],
+                    "evidence": [f"有取模运算但未使用 {type_name}，乘法可能溢出"],
                     "points": ["KP28"]})
-    if features["sqrt_as_int"]:
+    if lang == "cpp" and features["sqrt_as_int"]:
         out.append({"cause_code": "ET14", "confidence": 0.5,
                     "evidence": ["sqrt 转 int 未做 ±1 校验"], "points": ["KP28"]})
-    if features["abs_int"]:
+    if lang == "cpp" and features["abs_int"]:
         out.append({"cause_code": "ET14", "confidence": 0.45,
                     "evidence": ["对可能超 int 的值使用 abs"], "points": ["KP28"]})
     return out
@@ -146,12 +150,18 @@ def diagnose(code: str, verdict: str, problem_title: str = "", llm=None,
     # 旧版仍让模型「从 ET01–ET15 里选一个最可能的错因」，会在 AC 上凭空编造错误
     # 结论（例如「输出格式错误」），与用户的判题结果直接矛盾。这里短路为「已通过」，
     # 跳过规则候选与 LLM：既不编错因，也不产生知识点扣分，只给复盘建议。
+    # 同时从题目标题/代码保守归档关联知识点，让 AC 也能正向更新掌握度——
+    # 否则 Router 传 accepted=True + points=[]，做对永远不涨分（旧实现真实缺陷）。
     if (verdict or "").upper() == "AC":
+        points = infer_knowledge_points(code, problem_title)
+        evidence = ["判题结果为 AC：代码已通过全部测试点，无需错因诊断"]
+        if points:
+            evidence.append("按标题/代码信号归档关联知识点：" + "、".join(kp_name(p) for p in points))
         return {
             "cause_code": "AC",
             "cause_label": "已通过（AC）",
-            "points": [],
-            "evidence": ["判题结果为 AC：代码已通过全部测试点，无需错因诊断"],
+            "points": points,
+            "evidence": evidence,
             "suggestions": [
                 "把本题的关键思路与边界条件写进复盘笔记",
                 "尝试同知识点的变式题或更高难度题目，巩固掌握度",

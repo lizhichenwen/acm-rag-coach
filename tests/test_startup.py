@@ -72,3 +72,44 @@ class TestEnsureLoadedConcurrency:
         r._load_lock = threading.Lock()
         r.attach({"a": object()}, object(), None)
         assert r._load_event.is_set()
+
+
+class TestHotReload:
+    def test_failed_rebuild_keeps_old_retriever(self, monkeypatch):
+        import acm_coach.rag.index as index_mod
+
+        old = object()
+        monkeypatch.setattr(index_mod, "_retriever", old)
+
+        class BadFresh:
+            ready = False
+            docs = {}
+
+            def ensure_loaded(self):
+                return None
+
+        monkeypatch.setattr(index_mod, "HybridRetriever", BadFresh)
+        try:
+            index_mod.reload_retriever()
+            raise AssertionError("未就绪的新索引不应被切换")
+        except RuntimeError:
+            pass
+        assert index_mod.get_retriever() is old
+
+    def test_successful_rebuild_swaps_singleton(self, monkeypatch):
+        import acm_coach.rag.index as index_mod
+
+        old = object()
+        monkeypatch.setattr(index_mod, "_retriever", old)
+
+        class GoodFresh:
+            ready = True
+            docs = {"x": object()}
+
+            def ensure_loaded(self):
+                return None
+
+        fresh = GoodFresh()
+        monkeypatch.setattr(index_mod, "HybridRetriever", lambda: fresh)
+        assert index_mod.reload_retriever() is fresh
+        assert index_mod.get_retriever() is fresh

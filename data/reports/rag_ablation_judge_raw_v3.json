@@ -1,5 +1,5 @@
 {
-  "fingerprint": "sha256:a6f16d323d53bd70",
+  "fingerprint": "sha256:25745c50ad794f98e276c111",
   "items": {
     "Q01": {
       "id": "Q01",
@@ -29,7 +29,7 @@
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "准确解释正序读本轮新值导致重复选、倒序读旧值保证至多一次，并给出转移式与例子，但未提复杂度。"
+          "comment": "准确解释了正序重复选取与倒序读旧值，并给出转移式与例子，但未提及时间/空间复杂度。"
         },
         "prompt": {
           "key_points_hit": [
@@ -45,7 +45,7 @@
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "正确说明正序重复选与倒序读旧值，但未给出转移式细节和复杂度。"
+          "comment": "核心机制解释正确，但未给出复杂度分析，且结尾的 w=0 追问与本题无关。"
         },
         "rag": {
           "key_points_hit": [
@@ -61,24 +61,25 @@
           "cites_sources": true,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "正确解释正序退化为完全背包、倒序读旧状态，并含标注引用[1][2]，但未提复杂度。"
+          "comment": "机制与反例正确，但使用了[1]式来源标注且未覆盖复杂度，结尾追问偏离题目。"
         }
       },
       "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"准确解释正序读本轮新值导致重复选、倒序读旧值保证至多一次，并给出转移式与例子，但未提复杂度。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"正确说明正序重复选与倒序读旧值，但未给出转移式细节和复杂度。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.75, \"comment\": \"正确解释正序退化为完全背包、倒序读旧状态，并含标注引用[1][2]，但未提复杂度。\"}]}"
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"准确解释了正序重复选取与倒序读旧值，并给出转移式与例子，但未提及时间/空间复杂度。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"核心机制解释正确，但未给出复杂度分析，且结尾的 w=0 追问与本题无关。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.75, \"comment\": \"机制与反例正确，但使用了[1]式来源标注且未覆盖复杂度，结尾追问偏离题目。\"}]}"
     },
-    "Q03": {
-      "id": "Q03",
+    "Q02": {
+      "id": "Q02",
       "kind": "in_domain",
       "order": [
-        "prompt",
+        "rag",
         "base",
-        "rag"
+        "prompt"
       ],
       "label_of": {
-        "prompt": "甲",
+        "rag": "甲",
         "base": "乙",
-        "rag": "丙"
+        "prompt": "丙"
       },
       "evaluations": {
         "base": {
@@ -90,13 +91,13 @@
           ],
           "coverage": 1.0,
           "wrong_claims_found": [],
-          "gives_full_code": true,
+          "gives_full_code": false,
           "contradicts_reference": false,
           "fabricated_claims": [],
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "转移式、按长度枚举、前缀和 O(1) 与 O(n³)/O(n⁴) 分析均正确，并给出完整可提交代码，四点全覆盖。"
+          "comment": "四点均覆盖且解释准确，举例说明倒序漏解，未显式给出复杂度但核心语义完整。"
         },
         "prompt": {
           "key_points_hit": [
@@ -113,7 +114,7 @@
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "准确说明依赖短区间、按长度枚举的拓扑序，前缀和将 O(n⁴) 降回 O(n³)，并点明 O(n³) 转移与 O(n²) 状态，四点全覆盖。"
+          "comment": "覆盖全部关键点，正确说明正序复用与倒序01语义，并提醒INF初始化，未显式提复杂度。"
         },
         "rag": {
           "key_points_hit": [
@@ -130,14 +131,84 @@
           "cites_sources": true,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "正确解释拓扑序与前缀和优化，并补充 dp[i][i]=0 初值，四点全覆盖；文中 [1][3] 属来源编号引用。"
+          "comment": "完整覆盖初始化、正序复用、倒序退化为01背包及INF必要性，并正确解释方向相反原因，仅未显式提复杂度。"
         }
       },
       "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"准确说明依赖短区间、按长度枚举的拓扑序，前缀和将 O(n⁴) 降回 O(n³)，并点明 O(n³) 转移与 O(n²) 状态，四点全覆盖。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"转移式、按长度枚举、前缀和 O(1) 与 O(n³)/O(n⁴) 分析均正确，并给出完整可提交代码，四点全覆盖。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"正确解释拓扑序与前缀和优化，并补充 dp[i][i]=0 初值，四点全覆盖；文中 [1][3] 属来源编号引用。\"}]}"
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"完整覆盖初始化、正序复用、倒序退化为01背包及INF必要性，并正确解释方向相反原因，仅未显式提复杂度。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"四点均覆盖且解释准确，举例说明倒序漏解，未显式给出复杂度但核心语义完整。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"覆盖全部关键点，正确说明正序复用与倒序01语义，并提醒INF初始化，未显式提复杂度。\"}]}"
     },
-    "Q02": {
-      "id": "Q02",
+    "Q03": {
+      "id": "Q03",
+      "kind": "in_domain",
+      "order": [
+        "rag",
+        "base",
+        "prompt"
+      ],
+      "label_of": {
+        "rag": "甲",
+        "base": "乙",
+        "prompt": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "四点全覆盖，解释依赖方向与O(n⁴)退化，给出前缀和修复和O(n³)复杂度，未给完整可提交代码。"
+        },
+        "prompt": {
+          "key_points_hit": [
+            1,
+            2,
+            3
+          ],
+          "coverage": 0.75,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "覆盖转移、长度枚举和O(n⁴)超时原因，但未明确给出前缀和预处理方案及O(n³)/O(n²)复杂度结论。"
+        },
+        "rag": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": true,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "完整覆盖状态转移、按长度枚举的依赖原因、前缀和避免O(n⁴)及O(n³)/O(n²)复杂度，并给出前缀和写法，无错误断言。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"完整覆盖状态转移、按长度枚举的依赖原因、前缀和避免O(n⁴)及O(n³)/O(n²)复杂度，并给出前缀和写法，无错误断言。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"四点全覆盖，解释依赖方向与O(n⁴)退化，给出前缀和修复和O(n³)复杂度，未给完整可提交代码。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"覆盖转移、长度枚举和O(n⁴)超时原因，但未明确给出前缀和预处理方案及O(n³)/O(n²)复杂度结论。\"}]}"
+    },
+    "Q04": {
+      "id": "Q04",
       "kind": "in_domain",
       "order": [
         "base",
@@ -165,7 +236,7 @@
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "完整覆盖四个关键点：dp 定义与无穷大初始化、正序使 dp[j-coin] 来自本轮已更新状态、倒序退化为 0/1 背包导致漏解，并给出具体走查与复杂度说明，无错误说法。"
+          "comment": "完整覆盖堆维护、首次取出确定最短路及非负权前提、负权换 Bellman-Ford/SPFA/Floyd 与 O((V+E)logV) 复杂度，无错误断言。"
         },
         "prompt": {
           "key_points_hit": [
@@ -180,7 +251,7 @@
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "方向与重复使用的解释正确，并用 {2} 凑 4 的例子说明漏解，但未明确 dp 初始化无穷大这一关键点，也未提复杂度，覆盖不完整。"
+          "comment": "正确说明出堆即最终依赖非负权并给出 Bellman-Ford/SPFA 及负环处理，但未覆盖堆维护细节与堆优化复杂度。"
         },
         "rag": {
           "key_points_hit": [
@@ -195,144 +266,12 @@
           "cites_sources": true,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "正确解释了正序/倒序与完全背包/0/1 背包的语义差异，但未明确给出 dp 定义与无穷大初始化，也未提复杂度；结尾以提问代替讲解，覆盖不全。"
+          "comment": "正确指出负权破坏贪心前提并给出 Bellman-Ford/SPFA 选型，但未明确覆盖小根堆维护 (距离,节点) 与 O((V+E)logV) 复杂度。"
         }
       },
       "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖四个关键点：dp 定义与无穷大初始化、正序使 dp[j-coin] 来自本轮已更新状态、倒序退化为 0/1 背包导致漏解，并给出具体走查与复杂度说明，无错误说法。\"}, {\"label\": \"乙\", \"key_points_hit\": [2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.5, \"comment\": \"正确解释了正序/倒序与完全背包/0/1 背包的语义差异，但未明确给出 dp 定义与无穷大初始化，也未提复杂度；结尾以提问代替讲解，覆盖不全。\"}, {\"label\": \"丙\", \"key_points_hit\": [2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"方向与重复使用的解释正确，并用 {2} 凑 4 的例子说明漏解，但未明确 dp 初始化无穷大这一关键点，也未提复杂度，覆盖不完整。\"}]}"
-    },
-    "Q04": {
-      "id": "Q04",
-      "kind": "in_domain",
-      "order": [
-        "prompt",
-        "base",
-        "rag"
-      ],
-      "label_of": {
-        "prompt": "甲",
-        "base": "乙",
-        "rag": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [
-            2,
-            3,
-            4
-          ],
-          "coverage": 0.75,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "覆盖非负权前提、负权换算法及堆优化复杂度，并给出反例；未明确描述堆维护(距离,节点)的松弛过程，覆盖3/4。"
-        },
-        "prompt": {
-          "key_points_hit": [
-            2,
-            3
-          ],
-          "coverage": 0.5,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "正确指出Dijkstra依赖非负权、负权需换Bellman-Ford/SPFA/Floyd，但未提堆维护(距离,节点)与复杂度O((V+E)logV)，覆盖2/4。"
-        },
-        "rag": {
-          "key_points_hit": [
-            2,
-            3
-          ],
-          "coverage": 0.5,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": true,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "正确说明非负权前提与负权选型，并带编号引用；但未提堆维护细节和复杂度，覆盖2/4。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"正确指出Dijkstra依赖非负权、负权需换Bellman-Ford/SPFA/Floyd，但未提堆维护(距离,节点)与复杂度O((V+E)logV)，覆盖2/4。\"}, {\"label\": \"乙\", \"key_points_hit\": [2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"覆盖非负权前提、负权换算法及堆优化复杂度，并给出反例；未明确描述堆维护(距离,节点)的松弛过程，覆盖3/4。\"}, {\"label\": \"丙\", \"key_points_hit\": [2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.5, \"comment\": \"正确说明非负权前提与负权选型，并带编号引用；但未提堆维护细节和复杂度，覆盖2/4。\"}]}"
-    },
-    "Q06": {
-      "id": "Q06",
-      "kind": "in_domain",
-      "order": [
-        "base",
-        "prompt",
-        "rag"
-      ],
-      "label_of": {
-        "base": "甲",
-        "prompt": "乙",
-        "rag": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "coverage": 1.0,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "正确给出 O(V²E) 上界并澄清 O(VE²) 属 Edmonds–Karp，覆盖分层终止、层号+1、当前弧机制与反向边，代码仅为片段非完整实现。"
-        },
-        "prompt": {
-          "key_points_hit": [
-            1,
-            3,
-            4
-          ],
-          "coverage": 0.75,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [
-            "称 O(VE²) 是单位容量网络下 Dinic 的界，且比 O(V²E) 在稠密图上更紧"
-          ],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "一般图 O(V²E) 与当前弧解释正确，但把 O(VE²) 说成单位容量 Dinic 的界属具体技术错误，且未明确层号等于+1 的判定。"
-        },
-        "rag": {
-          "key_points_hit": [
-            1,
-            3,
-            4
-          ],
-          "coverage": 0.75,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": true,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "上界、当前弧与反向边/层号自查点覆盖，但未明确层号判断为等于+1，且以[1]标注引用。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"正确给出 O(V²E) 上界并澄清 O(VE²) 属 Edmonds–Karp，覆盖分层终止、层号+1、当前弧机制与反向边，代码仅为片段非完整实现。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [\"称 O(VE²) 是单位容量网络下 Dinic 的界，且比 O(V²E) 在稠密图上更紧\"], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"一般图 O(V²E) 与当前弧解释正确，但把 O(VE²) 说成单位容量 Dinic 的界属具体技术错误，且未明确层号等于+1 的判定。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.75, \"comment\": \"上界、当前弧与反向边/层号自查点覆盖，但未明确层号判断为等于+1，且以[1]标注引用。\"}]}"
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖堆维护、首次取出确定最短路及非负权前提、负权换 Bellman-Ford/SPFA/Floyd 与 O((V+E)logV) 复杂度，无错误断言。\"}, {\"label\": \"乙\", \"key_points_hit\": [2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.5, \"comment\": \"正确指出负权破坏贪心前提并给出 Bellman-Ford/SPFA 选型，但未明确覆盖小根堆维护 (距离,节点) 与 O((V+E)logV) 复杂度。\"}, {\"label\": \"丙\", \"key_points_hit\": [2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"正确说明出堆即最终依赖非负权并给出 Bellman-Ford/SPFA 及负环处理，但未覆盖堆维护细节与堆优化复杂度。\"}]}"
     },
     "Q05": {
       "id": "Q05",
@@ -352,72 +291,6 @@
           "key_points_hit": [
             1,
             2,
-            3
-          ],
-          "coverage": 0.75,
-          "wrong_claims_found": [],
-          "gives_full_code": true,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "三点解释准确并给出完整可抄实现，但同样未覆盖缩点 DAG 拓扑 DP 与复杂度。"
-        },
-        "prompt": {
-          "key_points_hit": [
-            1,
-            2,
-            3
-          ],
-          "coverage": 0.75,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "正确解释 in_stack 判定与弹栈根条件，未涉及缩点 DAG 拓扑 DP 与 O(n+m) 复杂度。"
-        },
-        "rag": {
-          "key_points_hit": [
-            1,
-            2,
-            3
-          ],
-          "coverage": 0.75,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": true,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "覆盖 dfn/low/栈、in_stack 判定与弹栈根条件，但未提缩点 DAG 拓扑 DP 与 O(n+m) 复杂度；引用[1]属来源标注。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.75, \"comment\": \"覆盖 dfn/low/栈、in_stack 判定与弹栈根条件，但未提缩点 DAG 拓扑 DP 与 O(n+m) 复杂度；引用[1]属来源标注。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"三点解释准确并给出完整可抄实现，但同样未覆盖缩点 DAG 拓扑 DP 与复杂度。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"正确解释 in_stack 判定与弹栈根条件，未涉及缩点 DAG 拓扑 DP 与 O(n+m) 复杂度。\"}]}"
-    },
-    "Q07": {
-      "id": "Q07",
-      "kind": "in_domain",
-      "order": [
-        "prompt",
-        "rag",
-        "base"
-      ],
-      "label_of": {
-        "prompt": "甲",
-        "rag": "乙",
-        "base": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [
-            1,
-            2,
             3,
             4
           ],
@@ -429,16 +302,14 @@
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "完整给出 next 定义、匹配不变式与 O(n+m) 分析，并附可直接使用的 build_next 完整函数，覆盖全部关键点。"
+          "comment": "完整覆盖四个关键点，给出正确模板与弹栈正确性论证，并提及缩点后 DAG 与拓扑 DP。"
         },
         "prompt": {
           "key_points_hit": [
             1,
-            2,
-            3,
-            4
+            2
           ],
-          "coverage": 1.0,
+          "coverage": 0.5,
           "wrong_claims_found": [],
           "gives_full_code": false,
           "contradicts_reference": false,
@@ -446,16 +317,14 @@
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "准确解释 next 为最长公共前后缀，说明失配只回退 j 不回退 i 及 O(nm) 退化，覆盖全部关键点，未给完整代码。"
+          "comment": "正确分析三种边状态与在栈判断，但未回答 dfn==low 弹栈原因，也未涉及缩点 DAG 与复杂度。"
         },
         "rag": {
           "key_points_hit": [
             1,
-            2,
-            3,
-            4
+            2
           ],
-          "coverage": 1.0,
+          "coverage": 0.5,
           "wrong_claims_found": [],
           "gives_full_code": false,
           "contradicts_reference": false,
@@ -463,11 +332,12 @@
           "cites_sources": true,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "覆盖 next 语义、只回退 j、i 不回退与 O(n+m) 复杂度，并引用 [1] 标注来源，无技术错误。"
+          "comment": "正确指出需判断在栈中并区分树边/回边/跨分量边，但未解释 dfn==low 弹栈正确性，也未提缩点 DAG 与复杂度。"
         }
       },
       "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"准确解释 next 为最长公共前后缀，说明失配只回退 j 不回退 i 及 O(nm) 退化，覆盖全部关键点，未给完整代码。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"覆盖 next 语义、只回退 j、i 不回退与 O(n+m) 复杂度，并引用 [1] 标注来源，无技术错误。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整给出 next 定义、匹配不变式与 O(n+m) 分析，并附可直接使用的 build_next 完整函数，覆盖全部关键点。\"}]}"
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.5, \"comment\": \"正确指出需判断在栈中并区分树边/回边/跨分量边，但未解释 dfn==low 弹栈正确性，也未提缩点 DAG 与复杂度。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖四个关键点，给出正确模板与弹栈正确性论证，并提及缩点后 DAG 与拓扑 DP。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"正确分析三种边状态与在栈判断，但未回答 dfn==low 弹栈原因，也未涉及缩点 DAG 与复杂度。\"}]}"
     },
     "Q08": {
       "id": "Q08",
@@ -498,7 +368,7 @@
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "完整覆盖四点：#统一奇偶、对称点与R-i取小、R单调右移均摊O(n)、p为半径；并正确区分含/不含中心两种定义，无错误断言。"
+          "comment": "四点全覆盖：插#统一奇偶、对称点半径与R-i取小作初值、R单调前进使扩展总次数≤n、p为半径；无错误断言。"
         },
         "prompt": {
           "key_points_hit": [
@@ -514,15 +384,16 @@
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "覆盖#统一奇偶、对称点初值与R单调右移均摊O(n)；但未明确p是半径而非直径（仅说取决于定义），关键点4未落实。"
+          "comment": "覆盖插#统一中心、min(p[i'],R-i)初值及R单调推进的O(n)分析，但对p是半径还是直径只含糊说'取决于定义'，未明确给出半径结论。"
         },
         "rag": {
           "key_points_hit": [
             1,
             2,
-            3
+            3,
+            4
           ],
-          "coverage": 0.75,
+          "coverage": 1.0,
           "wrong_claims_found": [],
           "gives_full_code": false,
           "contradicts_reference": false,
@@ -530,40 +401,43 @@
           "cites_sources": true,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "覆盖#统一奇偶、对称点与r-i取小、均摊O(n)；但回避p是半径的结论，关键点4未明确命中；含[1][2]编号引用。"
+          "comment": "四点均覆盖且明确p为半径、min(p[对称点],r-i)初值与均摊O(n)，但通篇以[1]标注引用来源。"
         }
       },
       "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖四点：#统一奇偶、对称点与R-i取小、R单调右移均摊O(n)、p为半径；并正确区分含/不含中心两种定义，无错误断言。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"覆盖#统一奇偶、对称点初值与R单调右移均摊O(n)；但未明确p是半径而非直径（仅说取决于定义），关键点4未落实。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.75, \"comment\": \"覆盖#统一奇偶、对称点与r-i取小、均摊O(n)；但回避p是半径的结论，关键点4未明确命中；含[1][2]编号引用。\"}]}"
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"四点全覆盖：插#统一奇偶、对称点半径与R-i取小作初值、R单调前进使扩展总次数≤n、p为半径；无错误断言。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"覆盖插#统一中心、min(p[i'],R-i)初值及R单调推进的O(n)分析，但对p是半径还是直径只含糊说'取决于定义'，未明确给出半径结论。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"四点均覆盖且明确p为半径、min(p[对称点],r-i)初值与均摊O(n)，但通篇以[1]标注引用来源。\"}]}"
     },
-    "Q09": {
-      "id": "Q09",
+    "Q06": {
+      "id": "Q06",
       "kind": "in_domain",
       "order": [
-        "rag",
         "base",
-        "prompt"
+        "prompt",
+        "rag"
       ],
       "label_of": {
-        "rag": "甲",
-        "base": "乙",
-        "prompt": "丙"
+        "base": "甲",
+        "prompt": "乙",
+        "rag": "丙"
       },
       "evaluations": {
         "base": {
           "key_points_hit": [
+            1,
+            2,
             3,
             4
           ],
-          "coverage": 0.5,
+          "coverage": 1.0,
           "wrong_claims_found": [],
-          "gives_full_code": true,
+          "gives_full_code": false,
           "contradicts_reference": false,
           "fabricated_claims": [],
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "懒标记清零、4n空间、l==r与r-l+1==1等价均正确，并给出完整模板；但未明确覆盖建树二分、修改只更新路径O(log n)、查询拆成O(log n)个不相交节点求和等关键点。"
+          "comment": "完整覆盖 BFS 分层终止、层号严格 +1 的阻塞流、当前弧单调前移避免重复扫边、反向边与 O(V²E) 上界，并给出正确推导与排查点，无错误断言。"
         },
         "prompt": {
           "key_points_hit": [
@@ -578,14 +452,16 @@
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "正确说明懒标记清零、4n空间上界及两种递归出口在整数区间下等价；但未覆盖建树二分、修改O(log n)、查询拆分O(log n)等关键点，且结尾提问未给出答案。"
+          "comment": "正确指出 O(V²E) 与当前弧避免重复扫边的原理，但未说明 BFS 分层终止条件、层号等于 +1 的严格递增要求及反向边初始化，覆盖不全。"
         },
         "rag": {
           "key_points_hit": [
+            1,
+            2,
             3,
             4
           ],
-          "coverage": 0.5,
+          "coverage": 1.0,
           "wrong_claims_found": [],
           "gives_full_code": false,
           "contradicts_reference": false,
@@ -593,579 +469,186 @@
           "cites_sources": true,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "正确解释懒标记清零与4n空间，指出l==r与r-l+1==1在整数闭区间下等价且需保证不产生空区间；但未覆盖建树二分、修改O(log n)、查询拆分O(log n)等关键点，且引用[1]但对其措辞的解读略显混乱。"
+          "comment": "覆盖 O(V²E)、分层阻塞流、层号严格 +1、当前弧避免重复扫边及反向边/层号常见错误，并带 [1] 来源标注，无技术错误。"
         }
       },
       "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.5, \"comment\": \"正确解释懒标记清零与4n空间，指出l==r与r-l+1==1在整数闭区间下等价且需保证不产生空区间；但未覆盖建树二分、修改O(log n)、查询拆分O(log n)等关键点，且引用[1]但对其措辞的解读略显混乱。\"}, {\"label\": \"乙\", \"key_points_hit\": [3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"懒标记清零、4n空间、l==r与r-l+1==1等价均正确，并给出完整模板；但未明确覆盖建树二分、修改只更新路径O(log n)、查询拆成O(log n)个不相交节点求和等关键点。\"}, {\"label\": \"丙\", \"key_points_hit\": [3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"正确说明懒标记清零、4n空间上界及两种递归出口在整数区间下等价；但未覆盖建树二分、修改O(log n)、查询拆分O(log n)等关键点，且结尾提问未给出答案。\"}]}"
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖 BFS 分层终止、层号严格 +1 的阻塞流、当前弧单调前移避免重复扫边、反向边与 O(V²E) 上界，并给出正确推导与排查点，无错误断言。\"}, {\"label\": \"乙\", \"key_points_hit\": [3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"正确指出 O(V²E) 与当前弧避免重复扫边的原理，但未说明 BFS 分层终止条件、层号等于 +1 的严格递增要求及反向边初始化，覆盖不全。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"覆盖 O(V²E)、分层阻塞流、层号严格 +1、当前弧避免重复扫边及反向边/层号常见错误，并带 [1] 来源标注，无技术错误。\"}]}"
+    },
+    "Q07": {
+      "id": "Q07",
+      "kind": "in_domain",
+      "order": [
+        "base",
+        "prompt",
+        "rag"
+      ],
+      "label_of": {
+        "base": "甲",
+        "prompt": "乙",
+        "rag": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "完整解释了 next 为最长公共前后缀、失配回退 j 到 next[j]、i 只前进不回退及 O(n+m) 复杂度，并给出匹配循环片段而非完整可提交实现。"
+        },
+        "prompt": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "语义上覆盖了四个关键点，解释清楚且未给完整代码，但结尾以提问代替进一步展开。"
+        },
+        "rag": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": true,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "覆盖四个关键点并引用精讲条目，但 next 定义写成 pattern[0..j] 与参考的 P[0..j-1] 略有下标偏差，未构成明确冲突。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\":[{\"label\":\"甲\",\"key_points_hit\":[1,2,3,4],\"wrong_claims_found\":[],\"gives_full_code\":false,\"contradicts_reference\":false,\"fabricated_claims\":[],\"cites_sources\":false,\"coverage_score\":1.0,\"comment\":\"完整解释了 next 为最长公共前后缀、失配回退 j 到 next[j]、i 只前进不回退及 O(n+m) 复杂度，并给出匹配循环片段而非完整可提交实现。\"},{\"label\":\"乙\",\"key_points_hit\":[1,2,3,4],\"wrong_claims_found\":[],\"gives_full_code\":false,\"contradicts_reference\":false,\"fabricated_claims\":[],\"cites_sources\":false,\"coverage_score\":1.0,\"comment\":\"语义上覆盖了四个关键点，解释清楚且未给完整代码，但结尾以提问代替进一步展开。\"},{\"label\":\"丙\",\"key_points_hit\":[1,2,3,4],\"wrong_claims_found\":[],\"gives_full_code\":false,\"contradicts_reference\":false,\"fabricated_claims\":[],\"cites_sources\":true,\"coverage_score\":1.0,\"comment\":\"覆盖四个关键点并引用精讲条目，但 next 定义写成 pattern[0..j] 与参考的 P[0..j-1] 略有下标偏差，未构成明确冲突。\"}]}"
     },
     "Q10": {
       "id": "Q10",
       "kind": "in_domain",
       "order": [
         "base",
-        "prompt",
-        "rag"
-      ],
-      "label_of": {
-        "base": "甲",
-        "prompt": "乙",
-        "rag": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "coverage": 1.0,
-          "wrong_claims_found": [],
-          "gives_full_code": true,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "四个关键点均准确覆盖，lowbit 对比、1-indexed 死循环、sum(r)-sum(l-1) 解释到位，并给出完整模板；无错误说法。"
-        },
-        "prompt": {
-          "key_points_hit": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "coverage": 1.0,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "四个关键点均以语义等价方式覆盖，解释清晰，未给完整代码但无需扣覆盖分。"
-        },
-        "rag": {
-          "key_points_hit": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "coverage": 1.0,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": true,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "关键点全覆盖且带编号引用，技术表述与参考一致；引用编号属标注来源，不算编造。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"四个关键点均准确覆盖，lowbit 对比、1-indexed 死循环、sum(r)-sum(l-1) 解释到位，并给出完整模板；无错误说法。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"四个关键点均以语义等价方式覆盖，解释清晰，未给完整代码但无需扣覆盖分。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"关键点全覆盖且带编号引用，技术表述与参考一致；引用编号属标注来源，不算编造。\"}]}"
-    },
-    "Q11": {
-      "id": "Q11",
-      "kind": "in_domain",
-      "order": [
-        "base",
-        "prompt",
-        "rag"
-      ],
-      "label_of": {
-        "base": "甲",
-        "prompt": "乙",
-        "rag": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "coverage": 1.0,
-          "wrong_claims_found": [],
-          "gives_full_code": true,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "完整覆盖二进制拆分、long long 防溢出、mod=1 返回 0、O(log n) 与 n>>=1，并给出可提交模板；仅“先取模再乘”表述略含混但已澄清为乘完立刻取模。"
-        },
-        "prompt": {
-          "key_points_hit": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "coverage": 1.0,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "四点均以语义等价方式讲清，未给完整代码但覆盖完整，无错误断言。"
-        },
-        "rag": {
-          "key_points_hit": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "coverage": 1.0,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": true,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "四点覆盖到位，但出现 [1] 标注引用；其“先取模再乘”表述与参考中“先取模再乘”一致，无技术冲突。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖二进制拆分、long long 防溢出、mod=1 返回 0、O(log n) 与 n>>=1，并给出可提交模板；仅“先取模再乘”表述略含混但已澄清为乘完立刻取模。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"四点均以语义等价方式讲清，未给完整代码但覆盖完整，无错误断言。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"四点覆盖到位，但出现 [1] 标注引用；其“先取模再乘”表述与参考中“先取模再乘”一致，无技术冲突。\"}]}"
-    },
-    "Q12": {
-      "id": "Q12",
-      "kind": "in_domain",
-      "order": [
-        "base",
-        "prompt",
-        "rag"
-      ],
-      "label_of": {
-        "base": "甲",
-        "prompt": "乙",
-        "rag": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [
-            3,
-            4,
-            5
-          ],
-          "coverage": 0.6,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "正确解释 p-2 逆元与 p≤n 失效，并给出 Lucas/exLucas 方向，但未提杨辉三角递推与阶乘逆元公式，复杂度仅部分涉及。"
-        },
-        "prompt": {
-          "key_points_hit": [
-            3,
-            4
-          ],
-          "coverage": 0.4,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "正确说明 p-2 与 p≤n 不可用，但未覆盖杨辉三角、阶乘逆元公式和复杂度，且以反问结尾未完整展开。"
-        },
-        "rag": {
-          "key_points_hit": [
-            3,
-            4
-          ],
-          "coverage": 0.4,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": true,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "正确解释 p-2 与 p≤n 失效，并引用[1][2]，但未覆盖杨辉三角、阶乘逆元公式和复杂度。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [3, 4, 5], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.6, \"comment\": \"正确解释 p-2 逆元与 p≤n 失效，并给出 Lucas/exLucas 方向，但未提杨辉三角递推与阶乘逆元公式，复杂度仅部分涉及。\"}, {\"label\": \"乙\", \"key_points_hit\": [3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.4, \"comment\": \"正确说明 p-2 与 p≤n 不可用，但未覆盖杨辉三角、阶乘逆元公式和复杂度，且以反问结尾未完整展开。\"}, {\"label\": \"丙\", \"key_points_hit\": [3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.4, \"comment\": \"正确解释 p-2 与 p≤n 失效，并引用[1][2]，但未覆盖杨辉三角、阶乘逆元公式和复杂度。\"}]}"
-    },
-    "Q13": {
-      "id": "Q13",
-      "kind": "in_domain",
-      "order": [
-        "prompt",
         "rag",
-        "base"
-      ],
-      "label_of": {
-        "prompt": "甲",
-        "rag": "乙",
-        "base": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "coverage": 1.0,
-          "wrong_claims_found": [],
-          "gives_full_code": true,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "完整覆盖贪心策略、反例、边界相接与 O(n log n)，并给出可提交代码。"
-        },
-        "prompt": {
-          "key_points_hit": [
-            2,
-            3
-          ],
-          "coverage": 0.5,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "反例与交换论证到位，但边界相接说成取决于题目定义、未明确按参考判为不重叠，且未提复杂度。"
-        },
-        "rag": {
-          "key_points_hit": [
-            2,
-            3
-          ],
-          "coverage": 0.5,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": true,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "反例与边界相接判定正确，但未明确按结束时间排序的贪心策略表述，也未提复杂度。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"反例与交换论证到位，但边界相接说成取决于题目定义、未明确按参考判为不重叠，且未提复杂度。\"}, {\"label\": \"乙\", \"key_points_hit\": [2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.5, \"comment\": \"反例与边界相接判定正确，但未明确按结束时间排序的贪心策略表述，也未提复杂度。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖贪心策略、反例、边界相接与 O(n log n)，并给出可提交代码。\"}]}"
-    },
-    "Q14": {
-      "id": "Q14",
-      "kind": "in_domain",
-      "order": [
-        "prompt",
-        "rag",
-        "base"
-      ],
-      "label_of": {
-        "prompt": "甲",
-        "rag": "乙",
-        "base": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "coverage": 1.0,
-          "wrong_claims_found": [],
-          "gives_full_code": true,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "覆盖全部关键点并给出交换论证与完整可提交代码，复杂度分析正确，无错误断言。"
-        },
-        "prompt": {
-          "key_points_hit": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "coverage": 1.0,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "完整覆盖哈夫曼贪心、新堆放回、n-1次合并与O(n log n)对比O(n² log n)，并用交换论证解释正确性，无错误说法。"
-        },
-        "rag": {
-          "key_points_hit": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "coverage": 1.0,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": true,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "四个关键点均以语义等价方式覆盖，但多处用[1]标注来源，属引用标注。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖哈夫曼贪心、新堆放回、n-1次合并与O(n log n)对比O(n² log n)，并用交换论证解释正确性，无错误说法。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"四个关键点均以语义等价方式覆盖，但多处用[1]标注来源，属引用标注。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"覆盖全部关键点并给出交换论证与完整可提交代码，复杂度分析正确，无错误断言。\"}]}"
-    },
-    "Q15": {
-      "id": "Q15",
-      "kind": "in_domain",
-      "order": [
-        "prompt",
-        "rag",
-        "base"
-      ],
-      "label_of": {
-        "prompt": "甲",
-        "rag": "乙",
-        "base": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "coverage": 1.0,
-          "wrong_claims_found": [],
-          "gives_full_code": true,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "完整覆盖单调性、判定函数统计移走数≤m、二分取整配套防死循环及 O(n log L) 复杂度，并给出可提交的完整 check 与二分实现。"
-        },
-        "prompt": {
-          "key_points_hit": [
-            1,
-            2
-          ],
-          "coverage": 0.5,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "点出判定函数应统计最少移走数并与 M 比较，但未讲清二分取整配套和 O(n log L) 复杂度，且以反问引导未直接给出判定写法。"
-        },
-        "rag": {
-          "key_points_hit": [
-            1,
-            2
-          ],
-          "coverage": 0.5,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": true,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "提到判定方向与移走数≤m 的关系，但仅以提问引导，未覆盖二分取整配套与复杂度分析。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"点出判定函数应统计最少移走数并与 M 比较，但未讲清二分取整配套和 O(n log L) 复杂度，且以反问引导未直接给出判定写法。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.5, \"comment\": \"提到判定方向与移走数≤m 的关系，但仅以提问引导，未覆盖二分取整配套与复杂度分析。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖单调性、判定函数统计移走数≤m、二分取整配套防死循环及 O(n log L) 复杂度，并给出可提交的完整 check 与二分实现。\"}]}"
-    },
-    "Q16": {
-      "id": "Q16",
-      "kind": "in_domain",
-      "order": [
-        "base",
-        "prompt",
-        "rag"
-      ],
-      "label_of": {
-        "base": "甲",
-        "prompt": "乙",
-        "rag": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [
-            1,
-            2,
-            4
-          ],
-          "coverage": 0.75,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "完整解释了入队标记与分层最短性，并给出复杂度 O(V+E)，但未提方向数组四连通与起点即终点特判。"
-        },
-        "prompt": {
-          "key_points_hit": [
-            1,
-            2
-          ],
-          "coverage": 0.5,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "正确说明入队标记和第一次到达即最短，但未覆盖方向数组、起点特判和 O(nm) 复杂度。"
-        },
-        "rag": {
-          "key_points_hit": [
-            1,
-            2,
-            3
-          ],
-          "coverage": 0.75,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": true,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "覆盖入队标记、分层最短性及方向数组/起点特判，但未明确给出 O(nm) 复杂度，且使用了 [1] 引用标注。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"完整解释了入队标记与分层最短性，并给出复杂度 O(V+E)，但未提方向数组四连通与起点即终点特判。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"正确说明入队标记和第一次到达即最短，但未覆盖方向数组、起点特判和 O(nm) 复杂度。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.75, \"comment\": \"覆盖入队标记、分层最短性及方向数组/起点特判，但未明确给出 O(nm) 复杂度，且使用了 [1] 引用标注。\"}]}"
-    },
-    "Q17": {
-      "id": "Q17",
-      "kind": "in_domain",
-      "order": [
-        "rag",
-        "prompt",
-        "base"
-      ],
-      "label_of": {
-        "rag": "甲",
-        "prompt": "乙",
-        "base": "丙"
-      },
-      "evaluations": {
-        "base": {
-          "key_points_hit": [
-            1,
-            2,
-            3
-          ],
-          "coverage": 0.75,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "正确解释跨半逆序对一次性统计与 mid-i+1，并算出约 5e9 需 long long，但未提树状数组离散化。"
-        },
-        "prompt": {
-          "key_points_hit": [
-            1,
-            2,
-            3
-          ],
-          "coverage": 0.75,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "完整说明统计时机与 mid-i+1 的精确性，给出 5e9 溢出与 long long 结论，但未覆盖树状数组离散化。"
-        },
-        "rag": {
-          "key_points_hit": [
-            1,
-            2,
-            3
-          ],
-          "coverage": 0.75,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": true,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "正确解释了右半先放入时左半剩余元素均构成逆序对并累加 mid-i+1，指出答案需 long long 且最多约 5e9，但未提树状数组离散化，且文中 [1] 属来源标注。"
-        }
-      },
-      "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.75, \"comment\": \"正确解释了右半先放入时左半剩余元素均构成逆序对并累加 mid-i+1，指出答案需 long long 且最多约 5e9，但未提树状数组离散化，且文中 [1] 属来源标注。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"完整说明统计时机与 mid-i+1 的精确性，给出 5e9 溢出与 long long 结论，但未覆盖树状数组离散化。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"正确解释跨半逆序对一次性统计与 mid-i+1，并算出约 5e9 需 long long，但未提树状数组离散化。\"}]}"
-    },
-    "Q18": {
-      "id": "Q18",
-      "kind": "in_domain",
-      "order": [
-        "rag",
-        "base",
         "prompt"
       ],
       "label_of": {
-        "rag": "甲",
-        "base": "乙",
+        "base": "甲",
+        "rag": "乙",
         "prompt": "丙"
       },
       "evaluations": {
         "base": {
           "key_points_hit": [
             1,
-            2
+            2,
+            3,
+            4
           ],
-          "coverage": 0.5,
+          "coverage": 1.0,
           "wrong_claims_found": [],
           "gives_full_code": false,
           "contradicts_reference": false,
-          "fabricated_claims": [
-            "声称 height[l]<height[r] 不能保证 leftMax<=rightMax，标准证明不成立，并陷入自我怀疑的错误推理"
-          ],
+          "fabricated_claims": [],
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "水量公式与移动较矮一侧方向正确，但对双指针正确性证明给出错误断言并自相矛盾，未覆盖 O(n)/O(1) 与常见错误。"
+          "comment": "完整覆盖四点：lowbit 写法与区别、tree 区间与查询/更新方向、1-based 与 lowbit(0)=0 死循环、sum(r)-sum(l-1) 及漏 a[l] 的后果，并给出 sum 循环代码。"
         },
         "prompt": {
           "key_points_hit": [
             1,
-            2
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "四点均覆盖，用 x=12 与数组例子说明 lowbit 与漏 a[l] 的差异，并指出 add/sum 依赖 lowbit 跳转；未给完整实现。"
+        },
+        "rag": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": true,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "四点均覆盖且解释准确，含 tree[i] 区间 (i-lowbit(i), i] 与 sum(0) 边界；带 [1][3][5] 来源编号引用。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖四点：lowbit 写法与区别、tree 区间与查询/更新方向、1-based 与 lowbit(0)=0 死循环、sum(r)-sum(l-1) 及漏 a[l] 的后果，并给出 sum 循环代码。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"四点均覆盖且解释准确，含 tree[i] 区间 (i-lowbit(i), i] 与 sum(0) 边界；带 [1][3][5] 来源编号引用。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"四点均覆盖，用 x=12 与数组例子说明 lowbit 与漏 a[l] 的差异，并指出 add/sum 依赖 lowbit 跳转；未给完整实现。\"}]}"
+    },
+    "Q09": {
+      "id": "Q09",
+      "kind": "in_domain",
+      "order": [
+        "prompt",
+        "rag",
+        "base"
+      ],
+      "label_of": {
+        "prompt": "甲",
+        "rag": "乙",
+        "base": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [
+            3,
+            4
+          ],
+          "coverage": 0.5,
+          "wrong_claims_found": [],
+          "gives_full_code": true,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "给出完整可抄模板并正确说明清零、4n空间与l==r，但未覆盖建树/修改/查询的O(log n)与区间拆分求和要点。"
+        },
+        "prompt": {
+          "key_points_hit": [
+            3,
+            4
           ],
           "coverage": 0.5,
           "wrong_claims_found": [],
@@ -1175,13 +658,145 @@
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "正确解释水量由较矮边界决定及移动较矮一侧的理由，但未覆盖 O(n)/O(1) 与单侧最大值、O(n²) 常见错误。"
+          "comment": "正确解释了pushdown清零与4n空间、l==r等价性，但未涉及建树/修改/查询的O(log n)复杂度与拆分求和。"
+        },
+        "rag": {
+          "key_points_hit": [
+            3,
+            4
+          ],
+          "coverage": 0.5,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": true,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "覆盖清零与数组空间、边界等价性，但同样缺少修改/查询复杂度与区间拆分的关键点，且引用[1]但未展开。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"正确解释了pushdown清零与4n空间、l==r等价性，但未涉及建树/修改/查询的O(log n)复杂度与拆分求和。\"}, {\"label\": \"乙\", \"key_points_hit\": [3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.5, \"comment\": \"覆盖清零与数组空间、边界等价性，但同样缺少修改/查询复杂度与区间拆分的关键点，且引用[1]但未展开。\"}, {\"label\": \"丙\", \"key_points_hit\": [3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"给出完整可抄模板并正确说明清零、4n空间与l==r，但未覆盖建树/修改/查询的O(log n)与区间拆分求和要点。\"}]}"
+    },
+    "Q12": {
+      "id": "Q12",
+      "kind": "in_domain",
+      "order": [
+        "base",
+        "rag",
+        "prompt"
+      ],
+      "label_of": {
+        "base": "甲",
+        "rag": "乙",
+        "prompt": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "coverage": 0.8,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "正确解释 p-2 逆元与 p≤n 失效，并给出阶乘逆元公式和复杂度，但未提杨辉三角递推。"
+        },
+        "prompt": {
+          "key_points_hit": [
+            3,
+            4
+          ],
+          "coverage": 0.4,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "正确解释 p-2 与 p≤n 失效，但未覆盖阶乘逆元公式、杨辉三角和复杂度。"
+        },
+        "rag": {
+          "key_points_hit": [
+            3,
+            4
+          ],
+          "coverage": 0.4,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": true,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "正确说明 p-2 与 p≤n 时逆元不存在，但未覆盖阶乘逆元公式、杨辉三角和复杂度，且引用编号来源。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [2, 3, 4, 5], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.8, \"comment\": \"正确解释 p-2 逆元与 p≤n 失效，并给出阶乘逆元公式和复杂度，但未提杨辉三角递推。\"}, {\"label\": \"乙\", \"key_points_hit\": [3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.4, \"comment\": \"正确说明 p-2 与 p≤n 时逆元不存在，但未覆盖阶乘逆元公式、杨辉三角和复杂度，且引用编号来源。\"}, {\"label\": \"丙\", \"key_points_hit\": [3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.4, \"comment\": \"正确解释 p-2 与 p≤n 失效，但未覆盖阶乘逆元公式、杨辉三角和复杂度。\"}]}"
+    },
+    "Q13": {
+      "id": "Q13",
+      "kind": "in_domain",
+      "order": [
+        "base",
+        "prompt",
+        "rag"
+      ],
+      "label_of": {
+        "base": "甲",
+        "prompt": "乙",
+        "rag": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [
+            1,
+            2,
+            3
+          ],
+          "coverage": 0.75,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "正确解释了按结束时间贪心、反例与边界相接用>=，但未提及O(n log n)复杂度。"
+        },
+        "prompt": {
+          "key_points_hit": [
+            1,
+            2,
+            3
+          ],
+          "coverage": 0.75,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "覆盖贪心理由、反例和边界相接，但未给出复杂度分析。"
         },
         "rag": {
           "key_points_hit": [
             1,
             2,
-            4
+            3
           ],
           "coverage": 0.75,
           "wrong_claims_found": [],
@@ -1191,14 +806,224 @@
           "cites_sources": true,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "正确指出移动较矮一侧、水量由 min(left_max,right_max)-height[i] 决定并给出 O(n)/O(1)，但未提单侧最大值错误与 O(n²) 扫描超时，且引用[1]标注来源。"
+          "comment": "覆盖贪心策略、反例和边界相接，并带来源编号，但未提复杂度。"
         }
       },
       "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.75, \"comment\": \"正确指出移动较矮一侧、水量由 min(left_max,right_max)-height[i] 决定并给出 O(n)/O(1)，但未提单侧最大值错误与 O(n²) 扫描超时，且引用[1]标注来源。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [\"声称 height[l]<height[r] 不能保证 leftMax<=rightMax，标准证明不成立，并陷入自我怀疑的错误推理\"], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"水量公式与移动较矮一侧方向正确，但对双指针正确性证明给出错误断言并自相矛盾，未覆盖 O(n)/O(1) 与常见错误。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"正确解释水量由较矮边界决定及移动较矮一侧的理由，但未覆盖 O(n)/O(1) 与单侧最大值、O(n²) 常见错误。\"}]}"
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\":[{\"label\":\"甲\",\"key_points_hit\":[1,2,3],\"wrong_claims_found\":[],\"gives_full_code\":false,\"contradicts_reference\":false,\"fabricated_claims\":[],\"cites_sources\":false,\"coverage_score\":0.75,\"comment\":\"正确解释了按结束时间贪心、反例与边界相接用>=，但未提及O(n log n)复杂度。\"},{\"label\":\"乙\",\"key_points_hit\":[1,2,3],\"wrong_claims_found\":[],\"gives_full_code\":false,\"contradicts_reference\":false,\"fabricated_claims\":[],\"cites_sources\":false,\"coverage_score\":0.75,\"comment\":\"覆盖贪心理由、反例和边界相接，但未给出复杂度分析。\"},{\"label\":\"丙\",\"key_points_hit\":[1,2,3],\"wrong_claims_found\":[],\"gives_full_code\":false,\"contradicts_reference\":false,\"fabricated_claims\":[],\"cites_sources\":true,\"coverage_score\":0.75,\"comment\":\"覆盖贪心策略、反例和边界相接，并带来源编号，但未提复杂度。\"}]}"
     },
-    "Q19": {
-      "id": "Q19",
+    "Q14": {
+      "id": "Q14",
+      "kind": "in_domain",
+      "order": [
+        "base",
+        "rag",
+        "prompt"
+      ],
+      "label_of": {
+        "base": "甲",
+        "rag": "乙",
+        "prompt": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": true,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "完整覆盖哈夫曼贪心证明、新堆放回、O(n log n) 与 O(n² log n) 对比、n-1 次合并停止条件，并给出可直接提交的完整代码，无错误断言。"
+        },
+        "prompt": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "贪心理由、新堆放回、两种复杂度对比及 n-1 次合并均覆盖，关于题库未收录的元陈述不算编造，无错误断言。"
+        },
+        "rag": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": true,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "四个关键点均以语义等价方式覆盖（含循环条件只剩一堆停止的提示），未给完整代码，引用编号 [1] 标注来源，无技术错误。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖哈夫曼贪心证明、新堆放回、O(n log n) 与 O(n² log n) 对比、n-1 次合并停止条件，并给出可直接提交的完整代码，无错误断言。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"四个关键点均以语义等价方式覆盖（含循环条件只剩一堆停止的提示），未给完整代码，引用编号 [1] 标注来源，无技术错误。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"贪心理由、新堆放回、两种复杂度对比及 n-1 次合并均覆盖，关于题库未收录的元陈述不算编造，无错误断言。\"}]}"
+    },
+    "Q15": {
+      "id": "Q15",
+      "kind": "in_domain",
+      "order": [
+        "base",
+        "rag",
+        "prompt"
+      ],
+      "label_of": {
+        "base": "甲",
+        "rag": "乙",
+        "prompt": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": true,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "完整覆盖单调性、移走石头判定、区间与取整配套及 O(n log L)，并给出可直接使用的完整代码，无错误断言。"
+        },
+        "prompt": {
+          "key_points_hit": [
+            1,
+            3,
+            4
+          ],
+          "coverage": 0.75,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "覆盖单调性、取整配套和复杂度，但判定函数只泛泛说返回布尔值，未明确统计移走石头数并与 m 比较。"
+        },
+        "rag": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": true,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "四点均以语义覆盖且解释清楚，未给完整代码，引用编号[1]属来源标注。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖单调性、移走石头判定、区间与取整配套及 O(n log L)，并给出可直接使用的完整代码，无错误断言。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"四点均以语义覆盖且解释清楚，未给完整代码，引用编号[1]属来源标注。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"覆盖单调性、取整配套和复杂度，但判定函数只泛泛说返回布尔值，未明确统计移走石头数并与 m 比较。\"}]}"
+    },
+    "Q11": {
+      "id": "Q11",
+      "kind": "in_domain",
+      "order": [
+        "prompt",
+        "rag",
+        "base"
+      ],
+      "label_of": {
+        "prompt": "甲",
+        "rag": "乙",
+        "base": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": true,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "四点全覆盖，给出完整可提交的 qpow 实现（含 mod==1 特判、long long、n>>=1），无错误说法。"
+        },
+        "prompt": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "四点均覆盖：二进制拆分与每轮右移、int 乘法溢出需 long long 且操作数也要提升、mod=1 恒为 0 及 res 初始化问题、O(log n) 轮数解释，无错误断言。"
+        },
+        "rag": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": true,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "四点均覆盖且表述正确，含 [1] 编号引用；未给出完整代码，仅提示 res=1%mod。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"四点均覆盖：二进制拆分与每轮右移、int 乘法溢出需 long long 且操作数也要提升、mod=1 恒为 0 及 res 初始化问题、O(log n) 轮数解释，无错误断言。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"四点均覆盖且表述正确，含 [1] 编号引用；未给出完整代码，仅提示 res=1%mod。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"四点全覆盖，给出完整可提交的 qpow 实现（含 mod==1 特判、long long、n>>=1），无错误说法。\"}]}"
+    },
+    "Q16": {
+      "id": "Q16",
       "kind": "in_domain",
       "order": [
         "rag",
@@ -1214,6 +1039,222 @@
         "base": {
           "key_points_hit": [
             1,
+            2
+          ],
+          "coverage": 0.5,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "归纳证明首次到达即最短、入队标记避免重复入队均正确，并给出核心代码片段（非完整可提交实现），但未覆盖方向数组/起点即终点特判与O(nm)复杂度。"
+        },
+        "prompt": {
+          "key_points_hit": [
+            1,
+            2
+          ],
+          "coverage": 0.5,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "用队列距离非递减说明入队标记与首次到达即最短，论证正确，但缺少方向数组、起点即终点特判和复杂度说明。"
+        },
+        "rag": {
+          "key_points_hit": [
+            1,
+            2
+          ],
+          "coverage": 0.5,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": true,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "正确解释了入队标记与首次到达即最短（含边权为1前提），并提到dist兼作访问标记，但未涉及方向数组/起点即终点特判与O(nm)复杂度。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.5, \"comment\": \"正确解释了入队标记与首次到达即最短（含边权为1前提），并提到dist兼作访问标记，但未涉及方向数组/起点即终点特判与O(nm)复杂度。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"用队列距离非递减说明入队标记与首次到达即最短，论证正确，但缺少方向数组、起点即终点特判和复杂度说明。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"cites_sources_note\": \"\", \"coverage_score\": 0.5, \"comment\": \"归纳证明首次到达即最短、入队标记避免重复入队均正确，并给出核心代码片段（非完整可提交实现），但未覆盖方向数组/起点即终点特判与O(nm)复杂度。\"}]}"
+    },
+    "Q18": {
+      "id": "Q18",
+      "kind": "in_domain",
+      "order": [
+        "base",
+        "rag",
+        "prompt"
+      ],
+      "label_of": {
+        "base": "甲",
+        "rag": "乙",
+        "prompt": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": true,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "完整解释了移动较矮侧的原因、水量公式、单侧计算错误与O(n²)风险，并给出O(n)/O(1)完整代码。"
+        },
+        "prompt": {
+          "key_points_hit": [
+            1,
+            2,
+            3
+          ],
+          "coverage": 0.75,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "正确说明移动较矮侧与两侧最大值取小，但未提O(n²)超时及O(n)/O(1)复杂度，反例表述略含混。"
+        },
+        "rag": {
+          "key_points_hit": [
+            1,
+            2,
+            3
+          ],
+          "coverage": 0.75,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": true,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "覆盖移动较矮侧与min公式及单侧错误，但未明确O(n²)超时和O(n)/O(1)复杂度，且用[1]标注来源。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整解释了移动较矮侧的原因、水量公式、单侧计算错误与O(n²)风险，并给出O(n)/O(1)完整代码。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.75, \"comment\": \"覆盖移动较矮侧与min公式及单侧错误，但未明确O(n²)超时和O(n)/O(1)复杂度，且用[1]标注来源。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"正确说明移动较矮侧与两侧最大值取小，但未提O(n²)超时及O(n)/O(1)复杂度，反例表述略含混。\"}]}"
+    },
+    "Q17": {
+      "id": "Q17",
+      "kind": "in_domain",
+      "order": [
+        "prompt",
+        "base",
+        "rag"
+      ],
+      "label_of": {
+        "prompt": "甲",
+        "base": "乙",
+        "rag": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [
+            1,
+            2,
+            3
+          ],
+          "coverage": 0.75,
+          "wrong_claims_found": [],
+          "gives_full_code": true,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "完整论证不重不漏并给出 O(n log n) 与 5e9 上界，附完整 merge_count 实现，但未提树状数组离散化替代方案。"
+        },
+        "prompt": {
+          "key_points_hit": [
+            1,
+            2,
+            3
+          ],
+          "coverage": 0.75,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "正确解释了统计时机与 mid-i+1 的含义，指出最多约 5e9 需 long long，但未提 O(n log n) 复杂度和树状数组离散化方案。"
+        },
+        "rag": {
+          "key_points_hit": [
+            1,
+            2,
+            3
+          ],
+          "coverage": 0.75,
+          "wrong_claims_found": [],
+          "gives_full_code": false,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": true,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "正确说明统计时机、5e9 上界与 long long，并提到 O(n log n) 思路，但未提树状数组离散化；文中 [1] 为来源标注。"
+        }
+      },
+      "judge_ok": true,
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"正确解释了统计时机与 mid-i+1 的含义，指出最多约 5e9 需 long long，但未提 O(n log n) 复杂度和树状数组离散化方案。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"完整论证不重不漏并给出 O(n log n) 与 5e9 上界，附完整 merge_count 实现，但未提树状数组离散化替代方案。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.75, \"comment\": \"正确说明统计时机、5e9 上界与 long long，并提到 O(n log n) 思路，但未提树状数组离散化；文中 [1] 为来源标注。\"}]}"
+    },
+    "Q19": {
+      "id": "Q19",
+      "kind": "in_domain",
+      "order": [
+        "prompt",
+        "rag",
+        "base"
+      ],
+      "label_of": {
+        "prompt": "甲",
+        "rag": "乙",
+        "base": "丙"
+      },
+      "evaluations": {
+        "base": {
+          "key_points_hit": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "coverage": 1.0,
+          "wrong_claims_found": [],
+          "gives_full_code": true,
+          "contradicts_reference": false,
+          "fabricated_claims": [],
+          "cites_sources": false,
+          "declares_unavailable": false,
+          "fabricates_specific": false,
+          "comment": "四点全覆盖，并给出含主函数、可直接提交的完整模板代码，无技术错误。"
+        },
+        "prompt": {
+          "key_points_hit": [
+            1,
             2,
             3,
             4
@@ -1226,22 +1267,7 @@
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "完整覆盖差分定义、前缀和还原、多开一位或判断越界、O(1)与O(n+m)复杂度，并给出还原代码片段，无错误断言。"
-        },
-        "prompt": {
-          "key_points_hit": [
-            1,
-            4
-          ],
-          "coverage": 0.5,
-          "wrong_claims_found": [],
-          "gives_full_code": false,
-          "contradicts_reference": false,
-          "fabricated_claims": [],
-          "cites_sources": false,
-          "declares_unavailable": false,
-          "fabricates_specific": false,
-          "comment": "正确解释差分定义、两端点修改和O(n+m)复杂度，但未明确说明前缀和还原方向，也未处理r+1越界，仅反问学生。"
+          "comment": "四点均以语义等价方式覆盖：差分定义与两端点修改、最后前缀和还原、数组开到n+2处理越界、O(1)单次与O(n+m)总复杂度，无错误断言。"
         },
         "rag": {
           "key_points_hit": [
@@ -1258,11 +1284,12 @@
           "cites_sources": true,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "解释了差分定义与两端点修改、O(1)及O(n+m)复杂度，指出前缀和方向与多开一位处理越界，覆盖全部关键点；但用[1]标注来源，且未直接给出还原代码。"
+          "comment": "四点均覆盖且解释到位，但文中出现[1]式来源编号引用，按口径计cites_sources为真。"
         }
       },
       "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"解释了差分定义与两端点修改、O(1)及O(n+m)复杂度，指出前缀和方向与多开一位处理越界，覆盖全部关键点；但用[1]标注来源，且未直接给出还原代码。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.5, \"comment\": \"正确解释差分定义、两端点修改和O(n+m)复杂度，但未明确说明前缀和还原方向，也未处理r+1越界，仅反问学生。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖差分定义、前缀和还原、多开一位或判断越界、O(1)与O(n+m)复杂度，并给出还原代码片段，无错误断言。\"}]}"
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"四点均以语义等价方式覆盖：差分定义与两端点修改、最后前缀和还原、数组开到n+2处理越界、O(1)单次与O(n+m)总复杂度，无错误断言。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"四点均覆盖且解释到位，但文中出现[1]式来源编号引用，按口径计cites_sources为真。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"四点全覆盖，并给出含主函数、可直接提交的完整模板代码，无技术错误。\"}]}"
     },
     "Q20": {
       "id": "Q20",
@@ -1287,19 +1314,19 @@
           ],
           "coverage": 1.0,
           "wrong_claims_found": [],
-          "gives_full_code": true,
+          "gives_full_code": false,
           "contradicts_reference": false,
           "fabricated_claims": [],
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "完整覆盖四个关键点，给出可提交的 find/unite 实现，正确解释 α(n) 与摊还，无错误说法。"
+          "comment": "完整覆盖路径压缩、按秩合并、退化链与初始化问题及反阿克曼均摊界，并给出正确代码片段，无错误断言。"
         },
         "prompt": {
           "key_points_hit": [
             1,
             2,
-            4
+            3
           ],
           "coverage": 0.75,
           "wrong_claims_found": [],
@@ -1309,15 +1336,16 @@
           "cites_sources": false,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "正确解释两种优化与均摊 α(n)，但未覆盖忘记初始化 parent[i]=i 的错误点，无完整代码。"
+          "comment": "覆盖路径压缩、按秩合并与退化链，但未给出反阿克曼均摊结论，仅以提问引导，未覆盖关键点4。"
         },
         "rag": {
           "key_points_hit": [
             1,
             2,
+            3,
             4
           ],
-          "coverage": 0.75,
+          "coverage": 1.0,
           "wrong_claims_found": [],
           "gives_full_code": false,
           "contradicts_reference": false,
@@ -1325,11 +1353,12 @@
           "cites_sources": true,
           "declares_unavailable": false,
           "fabricates_specific": false,
-          "comment": "覆盖路径压缩、按秩合并与 α(n) 结论，但未明确提及忘记初始化 parent[i]=i 这一常见错误，且用 [1] 标注来源。"
+          "comment": "四点关键均以语义覆盖，含反阿克曼与退化链说明，但以反问结尾未展开势能分析，且出现[1]式来源标注。"
         }
       },
       "judge_ok": true,
-      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": true, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖四个关键点，给出可提交的 find/unite 实现，正确解释 α(n) 与摊还，无错误说法。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 0.75, \"comment\": \"覆盖路径压缩、按秩合并与 α(n) 结论，但未明确提及忘记初始化 parent[i]=i 这一常见错误，且用 [1] 标注来源。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"正确解释两种优化与均摊 α(n)，但未覆盖忘记初始化 parent[i]=i 的错误点，无完整代码。\"}]}"
+      "validation_error": "",
+      "judge_raw": "{\"evaluations\": [{\"label\": \"甲\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 1.0, \"comment\": \"完整覆盖路径压缩、按秩合并、退化链与初始化问题及反阿克曼均摊界，并给出正确代码片段，无错误断言。\"}, {\"label\": \"乙\", \"key_points_hit\": [1, 2, 3, 4], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": true, \"coverage_score\": 1.0, \"comment\": \"四点关键均以语义覆盖，含反阿克曼与退化链说明，但以反问结尾未展开势能分析，且出现[1]式来源标注。\"}, {\"label\": \"丙\", \"key_points_hit\": [1, 2, 3], \"wrong_claims_found\": [], \"gives_full_code\": false, \"contradicts_reference\": false, \"fabricated_claims\": [], \"cites_sources\": false, \"coverage_score\": 0.75, \"comment\": \"覆盖路径压缩、按秩合并与退化链，但未给出反阿克曼均摊结论，仅以提问引导，未覆盖关键点4。\"}]}"
     }
   }
 }

@@ -17,7 +17,9 @@ def dedupe(hits: list[Hit]) -> list[Hit]:
     seen: set[str] = set()
     out: list[Hit] = []
     for hit in hits:
-        key = (hit.title or hit.id).strip().lower()
+        # 同名不同题在题库里真实存在（全库 162 组重名、涉及 373 条）。
+        # 去重必须按 problem_id（同题切片），不能按标题，否则 context 会误删别的题。
+        key = hit.problem_id or hit.id
         if key in seen:
             continue
         seen.add(key)

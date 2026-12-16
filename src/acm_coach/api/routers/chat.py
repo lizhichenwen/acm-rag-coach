@@ -21,6 +21,7 @@ from acm_coach.api.schemas import (
 from acm_coach.core.errors import NotFound
 from acm_coach.db.repositories import ChatRepository
 from acm_coach.db.session import session_scope
+from acm_coach.services.citation import check_citations
 from acm_coach.services.chat_service import ChatService
 
 router = APIRouter(prefix="/api/v1", tags=["chat"])
@@ -72,6 +73,8 @@ def list_messages(session_id: int, db: DbSession, user: CurrentUser):
         out.append(MessageResponse(
             id=m.id, role=m.role, content=m.content, intent=m.intent,
             matched=bool(m.matched), sources=sources, latency_ms=m.latency_ms,
+            citation_check=(check_citations(m.content, sources)
+                            if m.role == "assistant" else None),
             created_at=m.created_at.strftime("%Y-%m-%d %H:%M"),
         ))
     return out
@@ -119,5 +122,9 @@ def send_message(session_id: int, payload: ChatRequest, request: Request,
 
 @router.post("/messages/{message_id}/feedback", status_code=204)
 def feedback(message_id: int, payload: FeedbackRequest, db: DbSession, user: CurrentUser):
-    ChatRepository(db).upsert_feedback(message_id, user.id, payload.rating, payload.comment)
+    repo = ChatRepository(db)
+    if not repo.owns_message(message_id, user.id):
+        # 不区分不存在与属于他人：均 404，避免探测消息 ID。
+        raise NotFound("消息不存在")
+    repo.upsert_feedback(message_id, user.id, payload.rating, payload.comment)
     db.commit()
